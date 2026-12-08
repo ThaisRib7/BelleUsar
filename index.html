@@ -91,6 +91,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 .art{background:var(--soft);aspect-ratio:4/5;display:grid;place-items:center;position:relative}
 .art svg{width:62%;height:auto}
 .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.art{overflow:hidden}
+@media (hover:hover) and (pointer:fine){.art:has(img){cursor:zoom-in}.art img{transition:transform .25s ease-out;will-change:transform}.art.zoom img{transform:scale(2.2);transition:transform .12s ease-out}.art.zoom .tag{opacity:0}}
 .art .tag{z-index:1}
 .tag{position:absolute;top:12px;left:12px;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card)}
 .body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
@@ -291,6 +293,13 @@ $('cepok').onclick=calcBag;$('cep').onkeydown=e=>{if(e.key==='Enter')calcBag()};
 $('fops').onchange=e=>{const i=+e.target.value;const x=opcoes(cepBag,bag.length).ops[i];frete={n:x[0],v:x[1],p:x[2]};renderBag()};
 const calc2=()=>{const c=limpaCep($('cep2').value);if(c.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(c)].nome,local:'secao'});$('cep2').value=fmtCep(c);$('fops2').innerHTML=htmlOps(c,1,false);if(c.length===8&&!cepBag){$('cep').value=fmtCep(c);calcBag();}};
 $('cepok2').onclick=calc2;$('cep2').onkeydown=e=>{if(e.key==='Enter')calc2()};
+// zoom interativo na foto (só com mouse)
+if(matchMedia('(hover:hover) and (pointer:fine)').matches){
+ const grid=$('grid');
+ grid.addEventListener('mousemove',e=>{const a=e.target.closest('.art');grid.querySelectorAll('.art.zoom').forEach(x=>{if(x!==a)x.classList.remove('zoom')});if(!a)return;const img=a.querySelector('img');if(!img)return;
+  const r=a.getBoundingClientRect();img.style.transformOrigin=`${((e.clientX-r.left)/r.width*100).toFixed(1)}% ${((e.clientY-r.top)/r.height*100).toFixed(1)}%`;a.classList.add('zoom')});
+ grid.addEventListener('mouseleave',()=>grid.querySelectorAll('.art.zoom').forEach(x=>x.classList.remove('zoom')));
+}
 chips();render();renderBag();
 }
 </script>
