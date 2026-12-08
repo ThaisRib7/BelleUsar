@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Catálogo Belle Usar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion, hushed and elegant: a boutique's printed lookbook
+   IDEA a lingerie boutique's catalogue card set, tied with ribbon, with a lace scallop edge
+   PICTURE rosé band with the brand name and a lace fringe; each piece drawn in its own colour on a blush card
+   COLOUR blush ground, rosé field, deep rose accents, rosé support, gold-champagne accent for prices
+   TYPE Gilda Display + Jost
+   LAYOUT band ~30% then filters and a grid of cards (3-4 cols laptop, 2 at 720, 1-2 on phone); floating bag */
+:root{color-scheme:light;--bg:light-dark(#fbf1ef,#1d0e14);--ink:light-dark(#3a0f1f,#f6e6e8);--wine:light-dark(#2e2a2b,#f8b6b6);--pink:light-dark(#fac7c6,#4a2530);--pink2:#f8b6b6;--pinkink:light-dark(#2e2a2b,#fbe9ea);--pinkmute:light-dark(#5a4a4c,#ecc7cc);--onwine:light-dark(#fbf1ef,#1d0e14);--rose:light-dark(#e9c3c4,#6b2a40);--card:light-dark(#ffffff,#2a141c);--soft:light-dark(#f4dcdb,#3a1a26);--gold:light-dark(#9a6a2c,#e2b978);--mute:light-dark(#7d5560,#c9a5ae);--wa:#1f8f4e}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;overflow-x:hidden}
+html{overflow-x:clip}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
+(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
+</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--pink);color:var(--pinkink);position:relative;padding:clamp(36px,6vw,72px) 0 clamp(52px,7vw,84px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px;align-items:center}
+.brand{font-size:clamp(48px,9vw,96px)}
+.hero p{max-width:34ch;margin:14px 0 22px;font-size:17px;color:var(--pinkmute)}
+.wa{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--wa);color:#fff;text-decoration:none;font-weight:500}
+.wa svg{width:20px;height:20px;flex:none}
+.facts{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.facts li{display:flex;gap:12px;align-items:baseline;border-bottom:1px solid color-mix(in srgb,var(--pinkink) 18%,transparent);padding-bottom:10px;color:var(--pinkink)}
+.facts b{font-family:"Gilda Display",serif;font-weight:400;font-size:22px;color:var(--wine);min-width:3.2em;white-space:nowrap}
+.lace{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:22px;display:block}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <h1 class="brand">Belle Usar</h1>
+      <p>Pijamas, babydolls e lingerie com delicadeza e elegância. Escolha o modelo, o tamanho e a cor, e finalize pelo WhatsApp.</p>
+      <a class="wa" href="https://wa.me/5562992316145?text=Ol%C3%A1%2C%20Belle%20Usar!%20Vi%20o%20cat%C3%A1logo%20e%20quero%20tirar%20uma%20d%C3%BAvida." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.1 5.1 0 0 0 1.1 2.7 11.6 11.6 0 0 0 4.4 3.9c1.6.7 2.3.8 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>Falar no WhatsApp</a>
+    </div>
+    <ul class="facts">
+      <li><b>P–GG</b>Muitas peças a pronta entrega</li>
+      <li><b>2 sem.</b>Encomendas de outros modelos e tamanhos</li>
+      <li><b>Presente</b>Embalagem especial sob pedido</li>
+      <li><b>Brasil</b>Enviamos para fora de Goiânia, frete à parte</li>
+    </ul>
+  </div>
+  <svg class="lace" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="sc" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 22 Q20 -6 40 22Z" fill="var(--bg)"/><circle cx="20" cy="10" r="2.2" fill="var(--pink2)"/></pattern></defs><rect width="1200" height="22" fill="url(#sc)"/></svg>
+</header>
+
+<style>
+.bar{padding:26px 0 8px}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
+.grp{display:flex;flex-direction:column;gap:8px}
+.grp span{font-size:14px;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rose);background:transparent;font-size:15px}
+.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--onwine)}
+.note{font-size:13px;color:var(--mute);margin:14px 0 0}
+</style>
+<section class="bar" aria-label="Filtros">
+  <div class="wrap">
+    <div class="grp"><span>Categoria</span><div class="chips" id="cats"></div></div>
+    <div class="grp"><span>Tamanho a pronta entrega</span><div class="chips" id="sizes"></div></div>
+  </div>
+  </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:18px 0 120px}
+.card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--rose) 55%,transparent)}
+.art{background:var(--soft);aspect-ratio:4/5;display:grid;place-items:center;position:relative}
+.art svg{width:62%;height:auto}
+.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
+.art .tag{z-index:1}
+.tag{position:absolute;top:12px;left:12px;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.card h3{font-size:22px}
+.price{font-family:"Gilda Display",serif;font-size:22px;color:var(--gold);white-space:nowrap}
+.desc{margin:0;font-size:15px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lbl{font-size:13px;color:var(--mute);width:100%}
+.sz{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--rose);background:transparent;font-weight:500}
+.sz.enc{border-style:dashed;color:var(--mute)}
+.sz[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink);border-style:solid}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:transparent;padding:4px}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid #0002}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.hint{font-size:13px;color:var(--mute);margin:0;min-height:1.3em}
+.acts{display:flex;gap:8px;margin-top:auto}
+.buy{flex:1;min-height:46px;border-radius:999px;border:0;background:var(--wa);color:#fff;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;padding:0 12px}
+.add{min-height:46px;border-radius:999px;border:1px solid var(--wine);background:transparent;padding:0 14px;font-size:15px;white-space:nowrap}
+.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
+</style>
+<main class="wrap"><div class="grid" id="grid" aria-live="polite"></div></main>
+
+<style>
+.bag{position:fixed;right:max(16px,3vw);bottom:18px;z-index:5;display:flex;gap:8px;align-items:center;background:var(--wine);color:var(--onwine);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 8px 24px #0004;transform:translateY(140%);transition:transform .3s}
+.bag.on{transform:none}
+.bag button{min-height:44px;border-radius:999px;border:0;padding:0 14px;background:color-mix(in srgb,var(--onwine) 18%,transparent);color:inherit}
+.bag a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--wa);color:#fff;text-decoration:none;font-weight:500}
+.panel{position:fixed;right:max(16px,3vw);bottom:80px;z-index:6;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rose);border-radius:18px;padding:16px;box-shadow:0 12px 32px #0003;display:none}
+.panel.on{display:block;max-height:calc(100vh - 110px);overflow:auto}
+.panel h3{font-size:20px;margin-bottom:8px}
+.panel ul{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+.panel li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft);font-size:15px}
+.panel li button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--mute)}
+.tot{display:flex;justify-content:space-between;padding-top:10px;font-weight:600}
+.frete label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+.cepr{display:flex;gap:8px}
+.cepr input{flex:1;min-height:44px;border:1px solid var(--rose);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
+.cepr button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--wine);color:var(--onwine);font-weight:500}
+.fops{display:grid;gap:6px;margin-top:10px}
+.fops .reg{font-size:14px;color:var(--mute)}
+.frete label.fop{display:flex;margin:0;color:var(--ink);justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--rose);border-radius:12px;font-size:15px;background:var(--card)}
+.fop input{width:18px;height:18px;accent-color:var(--wine);margin-right:8px}
+.fop small{display:block;color:var(--mute);font-size:13px}
+.fop b{font-weight:600;white-space:nowrap}
+.fsec{padding:8px 0 40px}
+.cad{display:grid;gap:12px}
+.cad .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.cad label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
+.cad input,.cad select{min-height:44px;border:1px solid var(--rose);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);width:100%}
+.cad .ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink)}
+.cad .ok input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--wine);flex:none}
+.cad .enviar{min-height:48px;border-radius:999px;border:0;background:var(--wa);color:#fff;font-weight:500;font-size:16px}
+.cad .err{color:#a8243a;font-size:14px;margin:0;min-height:1.2em}
+.fsec .box{max-width:520px;background:var(--card);border:1px solid var(--rose);border-radius:18px;padding:18px}
+.fsec h2{font-size:26px}
+footer{background:var(--pink);color:var(--pinkmute);padding:32px 0 100px;font-size:15px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
+footer b{font-family:"Gilda Display",serif;font-weight:400;font-size:24px;color:var(--pinkink)}
+</style>
+<div class="panel" id="panel" role="dialog" aria-label="Sua sacola"><h3>Sua sacola</h3><ul id="items"></ul><div class="frete"><label for="cep">Calcule o frete</label><div class="cepr"><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok">Calcular</button></div><div class="fops" id="fops"></div></div><div class="tot"><span>Total</span><span id="tot"></span></div><p class="hint">Frete estimado. Confirmamos o valor exato no WhatsApp.</p></div>
+<div class="bag" id="bag"><span id="cnt"></span><button id="see" type="button">Ver</button><a id="send" href="#" target="_blank" rel="noopener">Enviar pedido</a></div>
+
+<section class="fsec" aria-label="Cadastro"><div class="wrap"><div class="box"><h2>Cadastre-se</h2><p class="hint" style="margin:6px 0 14px">Receba novidades, lançamentos e condições especiais pelo WhatsApp.</p>
+<form class="cad" id="cad" novalidate>
+<label>Nome<input id="cnome" autocomplete="name" required></label>
+<label>WhatsApp<input id="ctel" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000" required></label>
+<div class="two"><label>Cidade<input id="ccid" autocomplete="address-level2"></label><label>Aniversário<input id="cniv" inputmode="numeric" placeholder="dd/mm" maxlength="5"></label></div>
+<label>Tamanho que você usa<select id="ctam"><option value="">Escolha</option><option>P</option><option>M</option><option>G</option><option>GG</option></select></label>
+<label class="ok"><input type="checkbox" id="cok"> Aceito receber mensagens da Belle Usar pelo WhatsApp e posso pedir para sair quando quiser.</label>
+<p class="err" id="cerr"></p>
+<button type="submit" class="enviar">Enviar cadastro pelo WhatsApp</button>
+</form></div></div></section>
+<section class="fsec" aria-label="Frete"><div class="wrap"><div class="box frete"><h2>Quanto fica o frete?</h2><label for="cep2">Digite seu CEP</label><div class="cepr"><input id="cep2" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok2">Calcular</button></div><div class="fops" id="fops2"></div><p class="hint" style="margin-top:10px">Valores de referência para 1 peça. Confirmamos o frete exato no WhatsApp.</p></div></div></section>
+<footer><div class="wrap"><div><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div></div></footer>
+
+<script>
+{
+const PHONE='5562992316145';
+const SIZES=['P','M','G','GG'];
+// Edite aqui: estoque = tamanhos a pronta entrega; os demais saem por encomenda (até 2 semanas)
+// cores: [nome, tom, foto da cor] — gerado a partir da Gestão Belle Usar
+const P=[
+{id:'americano',n:'Pijama Americano',c:'Pijamas',p:94.9,d:'Short doll de botões em malha mesclada, com debrum preto na gola, mangas e short.',k:'pij',cores:[['Rosé mesclado','#b88d7c','fotos/pijama-americano.jpg']],estoque:[],novo:1},
+{id:'listrado',n:'Pijama Listrado Marinho',c:'Pijamas',p:94.9,d:'Short doll de botões em malha listrada azul-marinho e branco, com debrum branco.',k:'pij',cores:[['Marinho listrado','#1f2a5c','fotos/pijama-listrado-marinho.jpg']],estoque:[],novo:1},
+{id:'natal',n:'Pijama Americano Especial de Natal',c:'Pijamas',p:109.9,d:'Short doll de botões com estampa natalina e debrum vinho.',k:'pij',cores:[['Verde','#1f5a34','fotos/pijama-americano-natal.jpg']],estoque:['P','M','GG'],novo:1},
+{id:'bell',n:'Camisola Bell',c:'Camisolas',p:159.9,d:'Confeccionada em cetim de alta qualidade, a camisola Bell traz um caimento impecável e um brilho suave que valoriza cada movimento.',k:'cami',cores:[['Champanhe','#efe4d2','fotos/camisola-bell-champanhe.jpg'],['Marinho','#1f2a5c','fotos/camisola-bell-marinho.jpg']],estoque:['P']},
+{id:'maria',n:'Baby Doll Maria',c:'Babydolls',p:174.99,d:'Confeccionado totalmente em cetim de alta qualidade, o baby doll Maria tem caimento leve, toque macio e aquele brilho irresistível que valoriza a peça.',k:'baby',cores:[['Vinho','#700011','fotos/baby-doll-maria.jpg']],estoque:['P']},
+];
+const ART={
+pij:'<path d="M30 14 L48 8 Q60 18 72 8 L90 14 L106 34 L94 42 L88 36 L88 62 L32 62 L32 36 L26 42 L14 34Z"/><path d="M48 8 Q60 18 72 8 L66 26 L60 18 L54 26Z" opacity=".6"/><circle cx="60" cy="36" r="2" fill="var(--card)"/><circle cx="60" cy="48" r="2" fill="var(--card)"/><path d="M30 68 L90 68 L96 104 L66 104 L60 84 L54 104 L24 104Z" opacity=".85"/>',
+pijl:'<path d="M34 8 L50 4 Q60 14 70 4 L86 8 L104 52 L94 56 L84 30 L84 52 L36 52 L36 30 L26 56 L16 52Z"/><path d="M50 4 Q60 14 70 4 L64 20 L60 14 L56 20Z" opacity=".6"/><path d="M38 58 L82 58 L86 116 L66 116 L60 76 L54 116 L34 116Z" opacity=".85"/>',
+baby:'<path d="M42 6 L42 26 M78 6 L78 26" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M32 30 Q46 18 60 30 Q74 18 88 30 L88 38 Q100 62 106 76 Q60 86 14 76 Q20 62 32 38Z"/><path d="M32 30 Q46 18 60 30 Q74 18 88 30 L88 40 Q60 46 32 40Z" opacity=".7"/><path d="M56 42 Q60 38 64 42 Q60 48 56 42Z" fill="var(--card)"/><path d="M34 88 L86 88 L84 98 Q72 104 66 116 L54 116 Q48 104 36 98Z" opacity=".8"/>',
+sut:'<path d="M14 58 Q30 24 58 52 Q40 70 14 58Z"/><path d="M106 58 Q90 24 62 52 Q80 70 106 58Z"/><path d="M14 58 Q60 80 106 58 L106 66 Q60 88 14 66Z" opacity=".75"/><path d="M28 40 L36 10 M92 40 L84 10" stroke="currentColor" stroke-width="2.5" fill="none"/>',
+cal:'<path d="M14 34 L106 34 L104 44 Q84 58 70 92 L50 92 Q36 58 16 44Z"/><path d="M14 34 L106 34 L105 40 L15 40Z" opacity=".7"/>',
+conj:'<g transform="translate(18 0) scale(.7)"><path d="M14 58 Q30 24 58 52 Q40 70 14 58Z"/><path d="M106 58 Q90 24 62 52 Q80 70 106 58Z"/><path d="M14 58 Q60 80 106 58 L106 66 Q60 88 14 66Z" opacity=".75"/><path d="M28 40 L36 10 M92 40 L84 10" stroke="currentColor" stroke-width="3" fill="none"/></g><g transform="translate(25 58) scale(.58)"><path d="M14 34 L106 34 L104 44 Q84 58 70 92 L50 92 Q36 58 16 44Z"/></g>',
+body:'<path d="M38 8 L40 34 M82 8 L80 34" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M28 50 Q38 26 60 44 Q82 26 92 50 Q88 70 84 82 L100 96 Q80 104 66 112 L54 112 Q40 104 20 96 L36 82 Q32 70 28 50Z"/><path d="M28 50 Q38 26 60 44 Q82 26 92 50 Q60 62 28 50Z" opacity=".7"/>',
+cami:'<path d="M42 6 L42 30 M78 6 L78 30" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M34 34 Q46 22 60 34 Q74 22 86 34 Q88 70 100 114 L20 114 Q32 70 34 34Z"/><path d="M34 34 Q46 22 60 34 Q74 22 86 34 L86 44 Q60 50 34 44Z" opacity=".7"/>'
+};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+// ===== FRETE — cotado no Melhor Envio em 07/12/2026, 1 peça (300 g, 20x16x4 cm).
+// [modalidade, preço R$, prazo]. Mini Envios só aparece para 1 peça. EXTRA = acréscimo por peça adicional (PAC/SEDEX).
+const EXTRA=4.5;
+const FRETE={
+ local:{nome:'Goiânia e região',ops:[['Motoboy / Uber Flash',12,'no mesmo dia'],['Retirada combinada',0,'a combinar']]},
+ go:{nome:'Interior de Goiás',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
+ co:{nome:'Centro-Oeste e DF',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
+ se:{nome:'Sudeste',ops:[['Mini Envios',18.59,'até 10 dias úteis'],['PAC',23.24,'até 7 dias úteis'],['SEDEX',52.17,'até 3 dias úteis']]},
+ su:{nome:'Sul',ops:[['Mini Envios',22.16,'até 11 dias úteis'],['PAC',27.83,'até 8 dias úteis'],['SEDEX',60.83,'até 4 dias úteis']]},
+ ne:{nome:'Nordeste',ops:[['Mini Envios',22.16,'até 10 dias úteis'],['PAC',27.83,'até 7 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]},
+ no:{nome:'Norte',ops:[['Mini Envios',22.16,'até 22 dias úteis'],['PAC',27.83,'até 19 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]}
+};
+function regiao(cep){const n=+cep.slice(0,5);
+ if(n>=74000&&n<=74999)return 'local';
+ if((n>=72800&&n<=72999)||(n>=73700&&n<=76799))return 'go';
+ if(n<40000)return 'se'; if(n<66000)return 'ne'; if(n<70000)return 'no';
+ if(n<73700)return 'co'; if(n<78000)return 'no'; if(n<80000)return 'co'; return 'su';}
+const limpaCep=v=>String(v||'').replace(/\D/g,'').slice(0,8);
+const fmtCep=c=>c.length>5?c.slice(0,5)+'-'+c.slice(5):c;
+function opcoes(cep,qtd){const r=FRETE[regiao(cep)];const k=Math.max(0,(qtd||1)-1);return {nome:r.nome,ops:r.ops.filter(o=>!(o[0]==='Mini Envios'&&qtd>1)).map(o=>/PAC|SEDEX/.test(o[0])?[o[0],Math.round((o[1]+k*EXTRA)*100)/100,o[2]]:o)}}
+let frete=null,cepBag='';
+function htmlOps(cep,qtd,sel){
+ const c=limpaCep(cep);if(c.length!==8)return '<p class="hint">Digite os 8 números do CEP.</p>';
+ const o=opcoes(c,qtd);
+ return `<span class="reg">${o.nome} · CEP ${fmtCep(c)}</span>`+o.ops.map((x,i)=>`<label class="fop">${sel?`<span><input type="radio" name="fr" value="${i}" ${frete&&frete.n===x[0]?'checked':''}>`:'<span>'}${x[0]}<small>${x[2]}</small></span><b>${x[1]?brl(x[1]):'Grátis'}</b></label>`).join('');
+}
+const wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
+const sel={};P.forEach(x=>sel[x.id]={s:x.estoque[0]||'M',c:0});
+let cat='Todos',size='Todos',bag=[];
+const cats=['Todos',...new Set(P.map(x=>x.c))];
+const $=id=>document.getElementById(id);
+
+function chips(){
+  $('cats').innerHTML=cats.map(c=>`<button class="chip" type="button" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
+  $('sizes').innerHTML=['Todos',...SIZES].map(s=>`<button class="chip" type="button" data-size="${s}" aria-pressed="${s===size}">${s}</button>`).join('');
+}
+function line(x){const s=sel[x.id];return `${x.n} – tam. ${s.s}, cor ${x.cores[s.c][0]} (${brl(x.p)})${x.estoque.includes(s.s)?'':' – por encomenda'}`}
+function card(x){
+  const s=sel[x.id];const pronta=x.estoque.includes(s.s);
+  return `<article class="card"><div class="art"><span class="tag">${x.novo?'Novidade':x.c}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy">`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
+  <div class="body"><div class="top"><h3>${x.n}</h3><span class="price">${brl(x.p)}</span></div><p class="desc">${x.d}</p>
+  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>`<button type="button" class="sz${x.estoque.includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${x.estoque.includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
+  <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
+  <p class="hint">${pronta?'Pronta entrega':'Por encomenda, até 2 semanas'}</p>
+  <div class="acts"><a class="buy" href="${wa('Olá, Belle Usar! Quero comprar: '+line(x))}" target="_blank" rel="noopener">Comprar no WhatsApp</a><button type="button" class="add" data-add="${x.id}">+ Sacola</button></div></div></article>`;
+}
+function render(){
+  const list=P.filter(x=>(cat==='Todos'||x.c===cat)&&(size==='Todos'||x.estoque.includes(size)));
+  $('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>';
+}
+function calcBag(){cepBag=limpaCep($('cep').value);if(cepBag.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(cepBag)].nome,local:'sacola'});$('cep').value=fmtCep(cepBag);frete=null;
+ if(cepBag.length===8){const o=opcoes(cepBag,bag.length);const x=o.ops.find(p=>p[0]==='PAC')||o.ops[0];frete={n:x[0],v:x[1],p:x[2]};}
+ renderBag();}
+function renderBag(){
+  if(cepBag.length===8&&frete){const o=opcoes(cepBag,bag.length);const x=o.ops.find(p=>p[0]===frete.n)||o.ops.find(p=>p[0]==='PAC')||o.ops[0];frete={n:x[0],v:x[1],p:x[2]};}
+  $('fops').innerHTML=cepBag?htmlOps(cepBag,bag.length,true):'';
+  const n=bag.length,t=bag.reduce((a,b)=>a+b.p,0);
+  $('bag').classList.toggle('on',n>0);if(!n)$('panel').classList.remove('on');
+  $('cnt').textContent=n+(n>1?' peças · ':' peça · ')+brl(t);
+  $('items').innerHTML=bag.map((b,i)=>`<li><span>${b.t}</span><button type="button" data-rm="${i}" aria-label="Remover">✕</button></li>`).join('');
+  const tf=t+(frete?frete.v:0);
+  $('tot').textContent=brl(tf)+(frete?'':' + frete');
+  $('send').href=wa('Olá, Belle Usar! Quero fazer este pedido:\n'+bag.map(b=>'• '+b.t).join('\n')+(frete?`\nFrete estimado: ${frete.n} (${frete.p}) – ${frete.v?brl(frete.v):'grátis'} – CEP ${fmtCep(cepBag)}\nTotal: ${brl(tf)}`:'\nTotal: '+brl(t)+' + frete'));
+}
+const ev=(n,tags)=>{try{if(!window.clarity)return;for(const k in tags||{})clarity('set',k,String(tags[k]));clarity('event',n)}catch(_){}};
+try{const q=new URLSearchParams(location.search);const o=q.get('origem')||q.get('utm_source');if(o)ev('origem_'+o.replace(/\W/g,'').slice(0,20),{origem:o})}catch(_){}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('a');
+  if(a){if(a.classList.contains('buy'))ev('clique_comprar_whatsapp',{produto:(a.closest('.card')?.querySelector('h3')?.textContent)||''});
+   else if(a.id==='send')ev('clique_enviar_pedido',{pecas_sacola:bag.length,frete:frete?frete.n:'sem'});
+   else if(a.classList.contains('wa'))ev('clique_whatsapp_duvida');return}
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.cat)ev('filtro_categoria',{categoria:b.dataset.cat});
+  else if(b.dataset.size)ev('filtro_tamanho',{tamanho:b.dataset.size});
+  else if(b.dataset.s)ev('escolheu_tamanho',{produto:b.dataset.id,tamanho:b.dataset.s});
+  else if(b.dataset.c){const x=P.find(p=>p.id===b.dataset.id);ev('escolheu_cor',{produto:b.dataset.id,cor:x?x.cores[+b.dataset.c][0]:''})}
+  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);ev('adicionou_sacola',{produto:x?x.n:b.dataset.add,tamanho:sel[b.dataset.add].s})}
+  if(b.dataset.cat){cat=b.dataset.cat;chips();render()}
+  else if(b.dataset.size){size=b.dataset.size;chips();render()}
+  else if(b.dataset.s){sel[b.dataset.id].s=b.dataset.s;render()}
+  else if(b.dataset.c){sel[b.dataset.id].c=+b.dataset.c;render()}
+  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);bag.push({t:line(x),p:x.p});renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
+  else if(b.dataset.rm){bag.splice(+b.dataset.rm,1);renderBag()}
+  else if(b.id==='see'){$('panel').classList.toggle('on')}
+});
+$('ctel').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d};
+$('cniv').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
+$('cad').onsubmit=e=>{e.preventDefault();
+ const n=$('cnome').value.trim(),t=$('ctel').value.replace(/\D/g,'');
+ if(!n){$('cerr').textContent='Escreva seu nome.';return}
+ if(t.length<10){$('cerr').textContent='Confira o número de WhatsApp com DDD.';return}
+ if(!$('cok').checked){$('cerr').textContent='Marque a autorização para receber mensagens.';return}
+ $('cerr').textContent='';
+ const msg=['Olá, Belle Usar! Quero me cadastrar para receber novidades:','• Nome: '+n,'• WhatsApp: '+$('ctel').value,$('ccid').value.trim()&&'• Cidade: '+$('ccid').value.trim(),$('cniv').value&&'• Aniversário: '+$('cniv').value,$('ctam').value&&'• Tamanho: '+$('ctam').value,'• Autorizo receber mensagens.'].filter(Boolean).join('\n');
+ ev('cadastro_enviado',{tamanho:$('ctam').value||'nao_informado'});
+ window.open(wa(msg),'_blank','noopener');};
+$('cepok').onclick=calcBag;$('cep').onkeydown=e=>{if(e.key==='Enter')calcBag()};
+$('fops').onchange=e=>{const i=+e.target.value;const x=opcoes(cepBag,bag.length).ops[i];frete={n:x[0],v:x[1],p:x[2]};renderBag()};
+const calc2=()=>{const c=limpaCep($('cep2').value);if(c.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(c)].nome,local:'secao'});$('cep2').value=fmtCep(c);$('fops2').innerHTML=htmlOps(c,1,false);if(c.length===8&&!cepBag){$('cep').value=fmtCep(c);calcBag();}};
+$('cepok2').onclick=calc2;$('cep2').onkeydown=e=>{if(e.key==='Enter')calc2()};
+chips();render();renderBag();
+}
+</script>
+</body>
+</html>
