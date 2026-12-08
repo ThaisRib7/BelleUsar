@@ -69,15 +69,23 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
 </header>
 <style>
 html{scroll-behavior:smooth}
-[id]{scroll-margin-top:64px}
-.menu{position:sticky;top:0;z-index:8;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--rose) 60%,transparent)}
-.menu .wrap{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;min-height:54px}
-.menu .wrap::-webkit-scrollbar{display:none}
-.menu a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:999px;color:var(--ink);text-decoration:none;font-size:15px;white-space:nowrap}
+[id]{scroll-margin-top:16px}
+.menu-btn{position:fixed;top:12px;left:12px;z-index:12;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pinkink) 20%,transparent);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 16px #0000001a;color:var(--ink);font-size:15px}
+.menu-btn svg{width:20px;height:20px}
+.menu-fundo{position:fixed;inset:0;z-index:13;background:#2e2a2b66;opacity:0;pointer-events:none;transition:opacity .25s}
+.menu{position:fixed;top:0;left:0;bottom:0;z-index:14;width:min(280px,82vw);background:var(--card);box-shadow:4px 0 24px #0000002a;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;padding:16px 14px;overflow-y:auto}
+body.menu-on .menu{transform:none}
+body.menu-on .menu-fundo{opacity:1;pointer-events:auto}
+.menu .topo{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 14px}
+.menu .topo b{font-family:Montserrat,Jost,sans-serif;font-weight:500;font-size:22px}
+.menu .fechar{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;color:var(--ink)}
+.menu a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:16px}
 .menu a:hover{background:var(--soft)}
-.menu a.on{background:var(--wine);color:var(--onwine)}
-.menu .mz{margin-left:auto;background:var(--wa);color:#fff}
+.menu a.on{background:var(--pink);color:var(--pinkink);font-weight:500}
+.menu .mz{margin-top:auto;justify-content:center;background:var(--wa);color:#fff;border-radius:999px}
 .menu .mz:hover{background:var(--wa);filter:brightness(1.08)}
+.hero{padding-top:clamp(64px,7vw,72px)!important}
+@media(min-width:900px){.hero{padding-top:clamp(20px,3vw,32px)!important}}
 .sec{padding:clamp(28px,5vw,56px) 0}
 .sec.alt{background:var(--card)}
 .sec h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
@@ -101,9 +109,11 @@ html{scroll-behavior:smooth}
 .qs li b{font-family:"Gilda Display",serif;font-weight:400;font-size:19px;display:block}
 @media(max-width:700px){.qs{grid-template-columns:minmax(0,1fr)}}
 </style>
-<nav class="menu" aria-label="Menu"><div class="wrap">
+<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
+<div class="menu-fundo" aria-hidden="true"></div>
+<nav class="menu" id="menu" aria-label="Menu"><div class="topo"><b>BelleUsar</b><button class="fechar" type="button" aria-label="Fechar menu">✕</button></div>
 <a href="#inicio">Início</a><a href="#catalogo">Catálogo</a><a href="#tamanhos">Guia de tamanhos</a><a href="#pagamento">Pagamento e entrega</a><a href="#quem-somos">Quem somos</a><a href="#cadastro">Cadastro</a><a class="mz" href="https://wa.me/5562992316145?text=Ol%C3%A1%2C%20Belle%20Usar!%20Vim%20pelo%20site." target="_blank" rel="noopener">WhatsApp</a>
-</div></nav>
+</nav>
 
 
 <style>
@@ -446,8 +456,13 @@ else{ // caixinha de zoom ao lado do card, sem clicar
  });
  $('grid').addEventListener('mouseleave',off);addEventListener('scroll',off,{passive:true});
 }
-try{const ls=[...document.querySelectorAll('.menu a[href^="#"]')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){ls.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));const a=ls.find(l=>l.classList.contains('on'));a&&a.scrollIntoView({block:'nearest',inline:'nearest'})}})},{rootMargin:'-45% 0px -50% 0px'});ls.forEach(l=>{const t=document.querySelector(l.getAttribute('href'));t&&io.observe(t)})}catch(_){}
+try{const ls=[...document.querySelectorAll('.menu a[href^="#"]')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){ls.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-45% 0px -50% 0px'});ls.forEach(l=>{const t=document.querySelector(l.getAttribute('href'));t&&io.observe(t)})}catch(_){}
 document.querySelector('.menu .mz').addEventListener('click',()=>ev('clique_whatsapp_menu'));
+{const btn=document.querySelector('.menu-btn'),abre=o=>{document.body.classList.toggle('menu-on',o);btn.setAttribute('aria-expanded',o);if(o){document.querySelector('.menu .fechar').focus();ev('abriu_menu')}};
+btn.onclick=()=>abre(!document.body.classList.contains('menu-on'));
+document.querySelector('.menu .fechar').onclick=()=>abre(false);document.querySelector('.menu-fundo').onclick=()=>abre(false);
+document.querySelectorAll('.menu a').forEach(l=>l.addEventListener('click',()=>abre(false)));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});}
 chips();render();renderBag();
 }
 </script>
