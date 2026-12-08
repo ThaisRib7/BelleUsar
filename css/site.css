@@ -212,3 +212,23 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .atal .cartao:hover{border-color:var(--wine)}
 @media(hover:hover) and (pointer:fine){.slide .txt{padding-left:clamp(72px,7vw,96px)}}
 @media(max-width:560px){.mini{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.mc .mt b,.mc .mt span{font-size:15px}}
+/* celular: cabeçalho compacto para o carrossel aparecer logo */
+@media(max-width:600px){
+ .hero{padding:58px 0 30px!important}
+ .hero .wrap{gap:12px!important}
+ .hero .logo svg{width:46px}
+ .hero .logo .nm{font-size:32px;margin-top:2px}
+ .hero .logo .tg{font-size:11px;margin-top:2px}
+ .hero p{font-size:14px;line-height:1.45;margin:0 auto 10px;max-width:34ch}
+ .hero .wa{min-height:42px;padding:0 18px;font-size:15px}
+ .hero .facts{display:flex;grid-template-columns:none;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 0;padding:0 16px;scroll-snap-type:x proximity}
+ .hero .facts::-webkit-scrollbar{display:none}
+ .hero .facts li{flex:0 0 auto;white-space:nowrap;border-left:0;background:#ffffff73;border-radius:14px;padding:8px 12px;font-size:12.5px;scroll-snap-align:start}
+ .hero .facts b{font-size:15px}
+ .carr{margin-top:14px}
+ .slide{aspect-ratio:1/1}
+ .slide h2{font-size:26px}
+ .slide p{font-size:14px}
+ .slide .txt{gap:8px;padding:18px}
+ .slide .cta{min-height:42px;padding:0 18px}
+}
