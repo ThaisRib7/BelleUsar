@@ -235,3 +235,11 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
  .slide .txt{gap:8px;padding:18px}
  .slide .cta{min-height:42px;padding:0 18px}
 }
+/* profundidade do cabeçalho: luz suave no centro, bordas do rosé mais fundas, renda e logo com sombra leve */
+.hero,.pghead{background:radial-gradient(ellipse 70% 85% at 50% 18%,color-mix(in srgb,var(--pink) 55%,#fff) 0%,transparent 70%),linear-gradient(180deg,color-mix(in srgb,var(--pink) 88%,#fff) 0%,var(--pink) 45%,color-mix(in srgb,var(--pink) 90%,var(--rose)) 100%);background-color:var(--pink);box-shadow:inset 0 -18px 30px -24px #3a0f1f33}
+.hero .logo svg,.pghead .logo svg{filter:drop-shadow(0 6px 8px #3a0f1f26)}
+.hero .logo .nm,.pghead .logo .nm{text-shadow:0 1px 0 #ffffff8c,0 8px 22px #3a0f1f1f}
+.pghead h1{text-shadow:0 1px 0 #ffffff80}
+.lace{filter:drop-shadow(0 -3px 4px #3a0f1f1a)}
+.hero .facts li{box-shadow:0 1px 0 #ffffffb3 inset,0 6px 16px -8px #3a0f1f40}
+.hero .wa{box-shadow:0 8px 20px -8px #1f8f4e99}
