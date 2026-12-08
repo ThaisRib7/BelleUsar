@@ -42,6 +42,9 @@ body.menu-on .menu{transform:none}
 body.menu-on .menu-fundo{opacity:1;pointer-events:auto}
 .menu .topo{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 14px}
 .menu .topo b{font-family:Montserrat,Jost,sans-serif;font-weight:500;font-size:22px}
+.menu .marca{display:flex;align-items:center;gap:10px;color:var(--pinkink)}
+.menu .marca .cabide{width:40px;height:auto;flex:none}
+.menu .marca span{color:var(--ink)}
 .menu .fechar{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;color:var(--ink)}
 .menu a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:16px}
 .menu a:hover{background:var(--soft)}
