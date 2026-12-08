@@ -2,7 +2,9 @@
 
 Vitrine pública da Belle Usar: pijamas, babydolls e camisolas, com compra pelo WhatsApp.
 
-- `index.html`: a página inteira (estilos, produtos, frete e cadastro).
+- `index.html`: início e catálogo (produtos, sacola, frete na sacola).
+- `tamanhos.html`, `pagamento.html`, `quem-somos.html`, `cadastro.html`: páginas do menu.
+- `css/site.css`: visual de todas as páginas. `js/comum.js`: menu lateral, WhatsApp e eventos do Clarity. `js/frete.js`: tabela de frete.
 - `fotos/`: fotos das peças.
 
 ## Como atualizar
@@ -12,7 +14,7 @@ As peças são cadastradas na página **Gestão Belle Usar** (no Claude). Depois
 ## Onde editar no `index.html`
 
 - `const P=[...]`: lista de produtos.
-- `const FRETE={...}`: tabela de frete por região (cotada no Melhor Envio).
+- `js/frete.js`: tabela de frete por região (cotada no Melhor Envio).
 - `const PHONE=`: WhatsApp que recebe os pedidos.
 - Microsoft Clarity: projeto `zpka8mhp7g`, no `<head>`.
 
@@ -24,4 +26,4 @@ Uma tarefa agendada no Claude lê a Gestão e roda `tools/sync.py`:
 2. `python3 tools/sync.py foto <fotoId> <arquivo>`: recorta bordas pretas e salva `fotos/<fotoId>.jpg`.
 3. `python3 tools/sync.py gerar produtos.json`: reescreve a lista de produtos do `index.html`. Responde `SEM_MUDANCAS` se nada mudou.
 
-Depois publica aqui (GitHub) e no catálogo do Claude.
+Depois publica aqui (GitHub) e no catálogo do Claude (todos os arquivos: páginas .html, css/, js/ e fotos/).

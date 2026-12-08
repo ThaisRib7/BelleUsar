@@ -6,51 +6,14 @@
 <title>Catálogo Belle Usar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&family=Montserrat:wght@400;500&display=swap" rel="stylesheet">
-<style>
-/* VOICE occasion, hushed and elegant: a boutique's printed lookbook
-   IDEA a lingerie boutique's catalogue card set, tied with ribbon, with a lace scallop edge
-   PICTURE rosé band with the brand name and a lace fringe; each piece drawn in its own colour on a blush card
-   COLOUR blush ground, rosé field, deep rose accents, rosé support, gold-champagne accent for prices
-   TYPE Gilda Display + Jost
-   LAYOUT band ~30% then filters and a grid of cards (3-4 cols laptop, 2 at 720, 1-2 on phone); floating bag */
-:root{color-scheme:light;--bg:light-dark(#fbf1ef,#1d0e14);--ink:light-dark(#3a0f1f,#f6e6e8);--wine:light-dark(#2e2a2b,#f8b6b6);--pink:light-dark(#fac7c6,#4a2530);--pink2:#f8b6b6;--pinkink:light-dark(#2e2a2b,#fbe9ea);--pinkmute:light-dark(#5a4a4c,#ecc7cc);--onwine:light-dark(#fbf1ef,#1d0e14);--rose:light-dark(#e9c3c4,#6b2a40);--card:light-dark(#ffffff,#2a141c);--soft:light-dark(#f4dcdb,#3a1a26);--gold:light-dark(#9a6a2c,#e2b978);--mute:light-dark(#7d5560,#c9a5ae);--wa:#1f8f4e}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0;overflow-x:hidden}
-html{overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Jost,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;letter-spacing:-.01em;line-height:1.05;margin:0}
-.wrap{max-width:1240px;margin:0 auto;padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
 <script>
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
+<link rel="stylesheet" href="css/site.css">
 </head>
 <body>
 
-<style>
-.hero{background:var(--pink);color:var(--pinkink);position:relative;padding:clamp(20px,3vw,32px) 0 clamp(36px,4vw,44px)}
-.hero .wrap{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,44px);align-items:center}
-.logo{display:flex;flex-direction:column;align-items:center;text-align:center;color:var(--pinkink);font-family:Montserrat,Jost,sans-serif}
-.logo svg{width:clamp(64px,7vw,84px);height:auto}
-.logo .nm{font-family:Montserrat,Jost,sans-serif;font-weight:500;font-size:clamp(34px,4.2vw,46px);letter-spacing:.01em;line-height:1.05;margin:4px 0 0}
-.logo .tg{font-size:13px;letter-spacing:.14em;margin-top:4px}
-.hero .intro{text-align:left}
-.brand{font-size:clamp(48px,9vw,96px)}
-.hero p{max-width:36ch;margin:0 0 14px;font-size:15px;color:var(--pinkmute)}
-.wa{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--wa);color:#fff;text-decoration:none;font-weight:500}
-.wa svg{width:20px;height:20px;flex:none}
-.facts{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px}
-.facts li{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--pink2);padding:2px 0 2px 10px;color:var(--pinkink);font-size:13px;line-height:1.35}
-.facts b{font-family:"Gilda Display",serif;font-weight:400;font-size:17px;color:var(--wine);white-space:nowrap}
-.lace{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:22px;display:block}
-@media(max-width:900px){.hero .wrap{grid-template-columns:auto minmax(0,1fr)}.hero .facts{grid-column:1/-1}}
-@media(max-width:600px){.hero .wrap{grid-template-columns:minmax(0,1fr);gap:16px}.hero .intro{text-align:center}.hero p{margin:0 auto 12px}}
-</style>
 <header class="hero" id="inicio">
     <div class="wrap">
     <div class="logo"><svg viewBox="8.4 4.8 101.2 68.4" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M108.50 64.25 L108.42 64.17 L108.42 63.75 L108.33 63.67 L108.25 63.00 L108.17 62.92 L107.83 61.75 L107.42 60.92 L106.67 59.92 L106.17 59.42 L105.42 58.92 L103.25 57.83 L103.08 57.67 L102.58 57.42 L102.42 57.42 L101.83 57.08 L101.67 57.08 L99.00 55.75 L98.42 55.33 L97.17 54.75 L96.58 54.33 L95.00 53.58 L94.83 53.42 L94.17 53.08 L94.00 53.08 L93.25 52.67 L93.08 52.67 L92.92 52.50 L92.00 52.08 L91.83 51.92 L89.83 50.92 L89.67 50.92 L89.17 50.67 L89.00 50.50 L87.42 49.75 L86.75 49.25 L85.00 48.42 L84.83 48.25 L79.75 45.83 L79.00 45.33 L77.67 44.67 L77.25 44.33 L76.08 43.75 L75.92 43.75 L75.58 43.50 L74.75 43.08 L74.58 43.08 L73.42 42.50 L73.25 42.33 L68.17 39.83 L67.17 39.17 L66.33 38.83 L65.58 38.33 L63.08 37.08 L62.92 37.08 L62.67 36.92 L61.75 36.75 L61.67 36.83 L61.42 36.83 L61.17 37.00 L61.00 37.25 L60.92 37.67 L60.83 37.75 L60.92 37.92 L60.92 38.25 L61.42 38.83 L62.17 39.25 L62.33 39.42 L62.58 39.50 L62.75 39.67 L67.00 41.75 L67.17 41.92 L67.75 42.17 L67.92 42.33 L68.42 42.58 L68.58 42.58 L69.17 42.92 L69.33 42.92 L69.83 43.17 L70.00 43.33 L71.67 44.08 L72.50 44.67 L73.25 45.00 L73.42 45.17 L74.00 45.42 L74.17 45.58 L75.25 46.08 L75.42 46.25 L75.92 46.50 L76.08 46.50 L76.67 46.83 L76.83 46.83 L77.42 47.17 L77.58 47.17 L79.42 48.08 L80.17 48.58 L81.25 49.08 L82.08 49.67 L91.17 54.17 L92.00 54.75 L92.83 55.08 L93.58 55.58 L96.58 57.08 L96.75 57.08 L98.00 57.75 L98.17 57.75 L98.33 57.92 L98.92 58.17 L99.08 58.33 L100.50 59.00 L101.58 59.75 L101.92 59.83 L102.33 60.08 L102.50 60.08 L104.42 61.17 L105.08 61.83 L105.42 62.33 L105.92 63.67 L105.92 63.92 L106.00 64.00 L106.00 64.58 L106.08 64.67 L106.00 66.00 L105.92 66.08 L105.92 66.42 L105.83 66.50 L105.75 66.92 L105.25 67.83 L104.75 68.42 L104.67 68.42 L104.33 68.75 L103.75 69.00 L103.58 69.17 L102.50 69.67 L101.67 69.75 L101.58 69.83 L69.00 69.83 L68.92 69.75 L68.17 69.75 L68.08 69.67 L67.42 69.67 L67.33 69.58 L66.33 69.58 L66.25 69.50 L41.08 69.50 L41.00 69.58 L40.25 69.58 L40.17 69.50 L33.42 69.50 L33.33 69.58 L32.50 69.58 L32.42 69.50 L31.50 69.50 L31.42 69.42 L30.42 69.33 L30.33 69.25 L16.50 69.25 L16.42 69.17 L16.08 69.17 L16.00 69.08 L15.67 69.08 L15.58 69.00 L15.00 68.92 L14.17 68.58 L13.58 68.17 L12.67 67.17 L12.17 66.25 L12.08 65.75 L12.00 65.67 L12.00 65.25 L11.92 65.17 L11.92 64.25 L12.00 64.17 L12.00 63.83 L12.08 63.75 L12.08 63.50 L12.25 63.25 L12.25 63.08 L13.08 61.75 L14.33 60.50 L15.50 59.75 L16.17 59.17 L18.92 57.83 L19.08 57.67 L20.50 57.00 L20.67 56.83 L20.83 56.83 L22.83 55.83 L23.58 55.33 L25.00 54.67 L26.08 53.92 L29.00 52.50 L29.17 52.33 L32.83 50.50 L33.00 50.33 L34.08 49.83 L34.25 49.67 L34.67 49.50 L35.42 49.00 L36.17 48.67 L36.75 48.25 L39.75 46.83 L39.92 46.67 L40.50 46.42 L40.67 46.25 L41.17 46.00 L41.33 46.00 L42.50 45.42 L42.67 45.25 L43.67 44.75 L44.50 44.17 L45.42 43.75 L45.58 43.58 L46.33 43.25 L46.50 43.08 L49.67 41.58 L49.83 41.42 L50.42 41.17 L50.75 40.92 L50.92 40.92 L51.92 40.42 L52.08 40.25 L52.67 40.00 L52.83 39.83 L53.50 39.50 L53.92 39.17 L54.50 38.92 L54.67 38.75 L54.83 38.75 L56.67 37.83 L57.25 37.42 L58.08 37.00 L58.25 37.00 L59.83 36.17 L60.00 36.17 L60.42 35.92 L60.58 35.92 L61.08 35.67 L62.00 35.00 L63.17 34.42 L63.50 34.17 L64.00 33.58 L64.08 33.42 L64.08 33.08 L64.17 33.00 L64.08 32.92 L64.00 32.50 L63.50 32.08 L62.92 32.00 L62.83 32.08 L62.58 32.08 L62.50 32.17 L62.08 32.25 L61.50 32.58 L61.33 32.58 L61.00 32.75 L60.83 32.92 L60.08 33.25 L59.92 33.42 L58.33 34.17 L57.75 34.58 L56.42 35.25 L55.67 35.75 L48.92 39.17 L48.75 39.33 L48.50 39.42 L47.92 39.83 L47.17 40.17 L47.00 40.33 L46.17 40.75 L46.00 40.92 L45.67 41.00 L43.00 42.33 L42.83 42.50 L42.08 42.92 L41.92 42.92 L41.50 43.17 L41.33 43.17 L40.67 43.50 L40.50 43.67 L39.92 43.92 L38.50 44.83 L37.42 45.33 L36.83 45.75 L30.17 49.08 L30.00 49.25 L29.75 49.33 L29.33 49.67 L28.50 50.08 L28.33 50.25 L26.08 51.33 L25.92 51.50 L23.67 52.58 L23.50 52.75 L21.92 53.50 L21.75 53.67 L20.00 54.50 L18.92 55.25 L16.33 56.50 L16.17 56.67 L15.58 56.92 L15.42 57.08 L13.92 57.83 L12.25 59.08 L11.42 60.00 L10.67 61.00 L10.00 62.25 L9.92 62.67 L9.75 62.92 L9.75 63.17 L9.67 63.25 L9.58 63.83 L9.50 63.92 L9.50 64.33 L9.42 64.42 L9.42 65.33 L9.50 65.42 L9.58 66.08 L9.67 66.17 L10.00 67.33 L10.58 68.42 L11.50 69.58 L13.00 70.67 L13.83 71.08 L14.00 71.08 L14.33 71.25 L14.58 71.25 L14.67 71.33 L14.92 71.33 L15.00 71.42 L15.25 71.42 L15.33 71.50 L15.58 71.50 L15.67 71.58 L16.08 71.58 L16.17 71.67 L26.83 71.67 L26.92 71.75 L27.08 71.75 L27.17 71.67 L31.83 71.67 L31.92 71.75 L33.33 71.75 L33.42 71.83 L34.83 71.83 L34.92 71.92 L69.83 71.92 L69.92 72.00 L70.75 72.00 L70.83 72.08 L102.17 72.08 L102.25 72.00 L102.67 72.00 L102.75 71.92 L103.67 71.75 L105.17 71.08 L106.17 70.42 L107.00 69.58 L107.50 68.83 L107.58 68.58 L107.75 68.42 L107.83 68.08 L108.17 67.42 L108.17 67.17 L108.33 66.75 L108.33 66.42 L108.42 66.33 L108.42 66.00 L108.50 65.92 Z M63.42 28.00 L63.00 27.58 L62.33 27.42 L62.25 27.50 L61.83 27.50 L61.75 27.58 L61.58 27.58 L59.50 28.58 L59.33 28.75 L58.33 29.25 L57.67 29.75 L56.08 30.50 L55.58 30.83 L55.42 30.83 L54.25 31.42 L53.75 31.75 L53.25 32.25 L53.08 32.58 L53.08 33.25 L53.17 33.42 L53.67 33.83 L54.50 33.83 L54.58 33.75 L54.75 33.75 L59.17 31.58 L59.33 31.42 L59.83 31.17 L60.00 31.17 L61.33 30.50 L61.50 30.33 L62.58 29.83 L63.25 29.25 L63.50 28.75 L63.50 28.25 L63.42 28.17 Z M57.08 5.75 L57.00 5.83 L56.50 5.83 L56.42 5.92 L55.42 6.00 L55.33 6.08 L54.75 6.17 L54.08 6.50 L53.92 6.50 L52.67 7.17 L51.92 7.83 L51.83 7.83 L50.92 8.75 L50.00 10.08 L49.33 11.50 L49.33 11.67 L49.17 12.00 L49.17 12.25 L49.08 12.33 L49.00 13.08 L48.92 13.17 L48.92 14.25 L49.00 14.33 L49.08 14.75 L49.50 15.17 L49.67 15.25 L50.33 15.25 L50.58 15.08 L50.92 14.67 L50.92 14.50 L51.08 14.17 L51.08 13.92 L51.17 13.83 L51.17 13.50 L51.25 13.42 L51.42 12.75 L51.58 12.50 L51.58 12.33 L51.75 12.08 L51.75 11.92 L52.42 10.75 L52.75 10.42 L53.08 9.92 L53.75 9.25 L54.25 8.92 L54.75 8.67 L54.92 8.67 L55.33 8.42 L55.50 8.42 L55.75 8.25 L56.00 8.25 L56.42 8.08 L57.00 8.08 L57.08 8.00 L58.75 8.00 L58.83 8.08 L59.17 8.08 L59.25 8.17 L59.75 8.25 L60.83 8.75 L61.00 8.92 L61.50 9.17 L62.92 10.67 L63.67 12.08 L63.67 12.25 L63.83 12.58 L63.92 13.33 L64.00 13.42 L64.00 15.58 L63.92 15.67 L63.83 16.42 L63.75 16.50 L63.67 16.92 L63.00 18.08 L61.58 19.58 L61.00 20.00 L60.33 20.33 L60.17 20.33 L59.75 20.58 L59.58 20.58 L59.25 20.75 L59.00 20.75 L58.92 20.83 L58.67 20.83 L58.58 20.92 L58.17 20.92 L58.08 21.00 L57.58 21.08 L57.25 21.25 L56.83 21.67 L56.58 22.33 L56.58 25.58 L56.75 26.00 L57.08 26.33 L57.25 26.42 L57.92 26.42 L58.25 26.25 L58.58 25.75 L58.58 25.58 L58.67 25.50 L58.67 25.08 L58.75 25.00 L58.75 24.25 L59.00 23.58 L59.50 23.08 L60.00 22.83 L61.17 22.50 L62.17 22.00 L63.17 21.33 L64.08 20.42 L64.08 20.33 L64.75 19.58 L65.58 18.17 L65.58 18.00 L65.75 17.75 L65.75 17.58 L66.00 17.00 L66.00 16.75 L66.08 16.67 L66.08 16.42 L66.17 16.33 L66.17 16.08 L66.33 15.67 L66.33 15.17 L66.42 15.08 L66.42 13.83 L66.33 13.75 L66.33 13.33 L66.25 13.25 L66.17 12.50 L66.08 12.42 L66.08 12.17 L66.00 12.08 L65.75 11.17 L65.00 9.67 L64.33 8.75 L63.33 7.75 L62.33 7.00 L60.25 6.08 L59.58 6.00 L59.50 5.92 L59.08 5.92 L59.00 5.83 L58.58 5.83 L58.50 5.75 Z"/></svg><h1 class="nm">BelleUsar</h1><div class="tg">Desperte sua essência</div></div>
@@ -67,65 +30,8 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offse
   </div>
   <svg class="lace" viewBox="0 0 1200 22" preserveAspectRatio="none" aria-hidden="true"><defs><pattern id="sc" width="40" height="22" patternUnits="userSpaceOnUse"><path d="M0 22 Q20 -6 40 22Z" fill="var(--bg)"/><circle cx="20" cy="10" r="2.2" fill="var(--pink2)"/></pattern></defs><rect width="1200" height="22" fill="url(#sc)"/></svg>
 </header>
-<style>
-html{scroll-behavior:smooth}
-[id]{scroll-margin-top:16px}
-.menu-btn{position:fixed;top:12px;left:12px;z-index:12;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pinkink) 20%,transparent);background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 4px 16px #0000001a;color:var(--ink);font-size:15px}
-.menu-btn svg{width:20px;height:20px}
-.menu-fundo{position:fixed;inset:0;z-index:13;background:#2e2a2b66;opacity:0;pointer-events:none;transition:opacity .25s}
-.menu{position:fixed;top:0;left:0;bottom:0;z-index:14;width:min(280px,82vw);background:var(--card);box-shadow:4px 0 24px #0000002a;transform:translateX(-102%);transition:transform .28s ease;display:flex;flex-direction:column;padding:16px 14px;overflow-y:auto}
-body.menu-on .menu{transform:none}
-body.menu-on .menu-fundo{opacity:1;pointer-events:auto}
-.menu .topo{display:flex;align-items:center;justify-content:space-between;margin:2px 4px 14px}
-.menu .topo b{font-family:Montserrat,Jost,sans-serif;font-weight:500;font-size:22px}
-.menu .fechar{width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:18px;color:var(--ink)}
-.menu a{display:flex;align-items:center;min-height:46px;padding:0 14px;border-radius:12px;color:var(--ink);text-decoration:none;font-size:16px}
-.menu a:hover{background:var(--soft)}
-.menu a.on{background:var(--pink);color:var(--pinkink);font-weight:500}
-.menu .mz{margin-top:auto;justify-content:center;background:var(--wa);color:#fff;border-radius:999px}
-.menu .mz:hover{background:var(--wa);filter:brightness(1.08)}
-.hero{padding-top:clamp(64px,7vw,72px)!important}
-@media(min-width:900px){.hero{padding-top:clamp(20px,3vw,32px)!important}}
-.sec{padding:clamp(28px,5vw,56px) 0}
-.sec.alt{background:var(--card)}
-.sec h2{font-size:clamp(28px,4vw,38px);margin-bottom:6px}
-.sec .sub{color:var(--mute);margin:0 0 22px;max-width:62ch}
-.tab{width:100%;max-width:720px;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--rose)}
-.tab th,.tab td{padding:10px 12px;text-align:center;border-bottom:1px solid var(--soft)}
-.tab th{background:var(--pink);color:var(--pinkink);font-weight:500}
-.tab td:first-child,.tab th:first-child{text-align:left;font-weight:600}
-.tabw{overflow-x:auto}
-.medir{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:22px;max-width:900px}
-.cartao{background:var(--card);border:1px solid color-mix(in srgb,var(--rose) 70%,transparent);border-radius:16px;padding:16px 18px}
-.sec.alt .cartao{background:var(--bg)}
-.cartao h3{font-size:20px;margin-bottom:6px}
-.cartao p{margin:0;color:var(--mute);font-size:15px}
-.pags{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:960px}
-.pags .ic{font-size:26px;line-height:1;margin-bottom:8px}
-.qs{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start;max-width:1000px}
-.qs p{margin:0 0 12px;font-size:16px}
-.qs ul{margin:0;padding:0;list-style:none;display:grid;gap:10px}
-.qs li{background:var(--pink);color:var(--pinkink);border-radius:14px;padding:12px 16px}
-.qs li b{font-family:"Gilda Display",serif;font-weight:400;font-size:19px;display:block}
-@media(max-width:700px){.qs{grid-template-columns:minmax(0,1fr)}}
-</style>
-<button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>Menu</button>
-<div class="menu-fundo" aria-hidden="true"></div>
-<nav class="menu" id="menu" aria-label="Menu"><div class="topo"><b>BelleUsar</b><button class="fechar" type="button" aria-label="Fechar menu">✕</button></div>
-<a href="#inicio">Início</a><a href="#catalogo">Catálogo</a><a href="#tamanhos">Guia de tamanhos</a><a href="#pagamento">Pagamento e entrega</a><a href="#quem-somos">Quem somos</a><a href="#cadastro">Cadastro</a><a class="mz" href="https://wa.me/5562992316145?text=Ol%C3%A1%2C%20Belle%20Usar!%20Vim%20pelo%20site." target="_blank" rel="noopener">WhatsApp</a>
-</nav>
 
 
-<style>
-.bar{padding:26px 0 8px}
-.bar .wrap{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;justify-content:space-between}
-.grp{display:flex;flex-direction:column;gap:8px}
-.grp span{font-size:14px;color:var(--mute)}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--rose);background:transparent;font-size:15px}
-.chip[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:var(--onwine)}
-.note{font-size:13px;color:var(--mute);margin:14px 0 0}
-</style>
 <section class="bar" id="catalogo" aria-label="Filtros">
   <div class="wrap">
     <div class="grp"><span>Categoria</span><div class="chips" id="cats"></div></div>
@@ -133,163 +39,19 @@ body.menu-on .menu-fundo{opacity:1;pointer-events:auto}
   </div>
   </section>
 
-<style>
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:18px 0 120px}
-.card{background:var(--card);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;border:1px solid color-mix(in srgb,var(--rose) 55%,transparent)}
-.art{background:var(--soft);aspect-ratio:4/5;display:grid;place-items:center;position:relative}
-.art svg{width:62%;height:auto}
-.art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 30%}
-.art{overflow:hidden}
-.art:has(img){cursor:zoom-in}
-.zp{position:fixed;z-index:15;width:300px;height:375px;border-radius:14px;border:1px solid var(--rose);box-shadow:0 12px 32px #0003;background:#fff no-repeat;pointer-events:none;display:none}
-.zp.on{display:block}
-.art .lens{position:absolute;z-index:1;border:1px solid #fff;background:#ffffff40;box-shadow:0 0 0 1px #0002;pointer-events:none;display:none}
-.art.zm .lens{display:block}
-@media (hover:hover) and (pointer:fine){.art .lupa{display:none!important}.art:has(img){cursor:crosshair}}
-.art .lupa{position:absolute;right:10px;bottom:10px;z-index:1;width:36px;height:36px;border-radius:50%;background:#ffffffd9;display:grid;place-items:center;pointer-events:none}
-.art .lupa svg{width:18px;height:18px}
-.lb{position:fixed;inset:0;z-index:20;background:rgba(30,20,22,.86);display:none;align-items:center;justify-content:center;padding:16px}
-.lb.on{display:flex}
-.lb .box{background:var(--card);border-radius:18px;overflow:hidden;width:min(94vw,620px);max-height:94vh;display:flex;flex-direction:column}
-.lb .stage{position:relative;overflow:hidden;background:var(--soft);flex:1;min-height:0;display:grid;place-items:center;touch-action:pinch-zoom}
-.lb .stage img{display:block;max-width:100%;max-height:74vh;width:auto;height:auto;transition:transform .2s ease-out}
-@media (hover:hover) and (pointer:fine){.lb .stage{cursor:zoom-in}.lb .stage.zoom{cursor:zoom-out}.lb .stage.zoom img{transform:scale(2.4);transition:transform .08s ease-out}}
-.lb .cap{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;padding:12px 16px}
-.lb .cap h3{font-size:20px}
-.lb .cap .price{font-size:20px}
-.lb .th{display:flex;gap:8px}
-.lb .th button{width:44px;height:54px;padding:0;border-radius:8px;border:2px solid transparent;overflow:hidden;background:var(--soft)}
-.lb .th button[aria-pressed=true]{border-color:var(--ink)}
-.lb .th img{width:100%;height:100%;object-fit:cover}
-.lb .x{position:absolute;top:10px;right:10px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:#fffffff0;font-size:20px;color:#2e2a2b}
-.lb .dica{font-size:13px;color:var(--mute);padding:0 16px 12px;margin:0}
-.art .tag{z-index:1}
-.tag{position:absolute;top:12px;left:12px;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--card)}
-.body{padding:16px 18px 18px;display:flex;flex-direction:column;gap:12px;flex:1}
-.top{display:flex;flex-direction:column;gap:4px}
-.card h3{font-size:22px}
-.price{font-family:"Gilda Display",serif;font-size:22px;color:var(--gold);white-space:nowrap}
-.desc{margin:0;font-size:15px;color:var(--mute)}
-.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.lbl{font-size:13px;color:var(--mute);width:100%}
-.sz{min-width:44px;min-height:44px;border-radius:10px;border:1px solid var(--rose);background:transparent;font-weight:500}
-.sz.enc{border-style:dashed;color:var(--mute)}
-.sz[aria-pressed=true]{background:var(--ink);color:var(--card);border-color:var(--ink);border-style:solid}
-.sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:transparent;padding:4px}
-.sw i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid #0002}
-.sw[aria-pressed=true]{border-color:var(--ink)}
-.hint{font-size:13px;color:var(--mute);margin:0;min-height:1.3em}
-.acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:auto}
-.buy{min-height:46px;text-align:center;white-space:nowrap;border-radius:999px;border:0;background:var(--wa);color:#fff;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;padding:0 12px}
-.add{min-height:44px;border-radius:999px;border:1px solid var(--wine);background:transparent;padding:0 14px;font-size:15px;white-space:nowrap;width:100%}
-.empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
-</style>
 <main class="wrap"><div class="grid" id="grid" aria-live="polite"></div></main>
-<section class="sec alt" id="tamanhos" aria-labelledby="t-tam"><div class="wrap">
-<h2 id="t-tam">Guia de tamanhos</h2>
-<p class="sub">Medidas do corpo em centímetros. Se ficar entre dois tamanhos, escolha o maior para peças de malha e cetim. As medidas podem variar um pouco de peça para peça: na dúvida, chame no WhatsApp que a gente confere a peça para você.</p>
-<div class="tabw"><table class="tab">
-<thead><tr><th>Tamanho</th><th>Busto</th><th>Cintura</th><th>Quadril</th></tr></thead>
-<tbody>
-<tr><td>P</td><td>84 a 88</td><td>64 a 68</td><td>92 a 96</td></tr>
-<tr><td>M</td><td>89 a 94</td><td>69 a 74</td><td>97 a 102</td></tr>
-<tr><td>G</td><td>95 a 100</td><td>75 a 80</td><td>103 a 108</td></tr>
-<tr><td>GG</td><td>101 a 106</td><td>81 a 86</td><td>109 a 114</td></tr>
-</tbody></table></div>
-<div class="medir">
-<div class="cartao"><h3>Busto</h3><p>Passe a fita na parte mais cheia do busto, sem apertar, mantendo-a reta nas costas.</p></div>
-<div class="cartao"><h3>Cintura</h3><p>Meça a parte mais fina do tronco, geralmente um pouco acima do umbigo.</p></div>
-<div class="cartao"><h3>Quadril</h3><p>Com os pés juntos, meça a parte mais larga do quadril e do bumbum.</p></div>
-</div>
-</div></section>
-
-<section class="sec" id="pagamento" aria-labelledby="t-pag"><div class="wrap">
-<h2 id="t-pag">Pagamento e entrega</h2>
-<p class="sub">Você escolhe as peças aqui no site e finaliza o pedido pelo WhatsApp. Combinamos tudo por lá, sem complicação.</p>
-<div class="pags">
-<div class="cartao"><div class="ic" aria-hidden="true">✦</div><h3>Pix</h3><p>Rápido e sem taxa. Enviamos a chave na conversa.</p></div>
-<div class="cartao"><div class="ic" aria-hidden="true">✦</div><h3>Cartão de crédito</h3><p>Consulte as condições de parcelamento no WhatsApp.</p></div>
-<div class="cartao"><div class="ic" aria-hidden="true">✦</div><h3>Cartão de débito</h3><p>Combinamos a forma de pagamento pelo WhatsApp.</p></div>
-<div class="cartao"><div class="ic" aria-hidden="true">✦</div><h3>Dinheiro na entrega</h3><p>Para pedidos em Goiânia.</p></div>
-</div>
-<div class="pags" style="margin-top:14px">
-<div class="cartao"><h3>Pronta entrega</h3><p>Muitas peças do P ao GG prontas para envio.</p></div>
-<div class="cartao"><h3>Encomendas</h3><p>Outros modelos e tamanhos chegam em até 2 semanas.</p></div>
-<div class="cartao"><h3>Para presentear</h3><p>Embalagem especial sob pedido.</p></div>
-<div class="cartao"><h3>Envio</h3><p>Entregamos em Goiânia e enviamos para todo o Brasil. <a href="#frete">Calcule o frete</a>.</p></div>
-</div>
-</div></section>
-
-<section class="sec alt" id="quem-somos" aria-labelledby="t-qs"><div class="wrap">
-<h2 id="t-qs">Quem somos</h2>
-<div class="qs">
-<div>
-<p>A Belle Usar nasceu em 2023, em Goiânia, da vontade de duas sócias de oferecer moda íntima que une delicadeza, elegância e confiança.</p>
-<p>Acreditamos que a lingerie começa na relação de cada mulher com a própria imagem. Por isso escolhemos cada peça com cuidado, pelo toque do tecido, pelo caimento e pelos detalhes, para que você se sinta bonita para você mesma.</p>
-<p>Atendemos de perto, pelo WhatsApp e pelo Instagram, e cuidamos de cada pedido como um presente.</p>
-</div>
-<ul>
-<li><b>Delicadeza</b>Rendas, cetins e acabamentos pensados nos detalhes.</li>
-<li><b>Elegância</b>Peças sofisticadas para o dia a dia e para ocasiões especiais.</li>
-<li><b>Confiança</b>Do P ao GG, para você se sentir bem no seu corpo.</li>
-</ul>
-</div>
-</div></section>
 
 
-<style>
-.bag{position:fixed;right:max(16px,3vw);bottom:18px;z-index:5;display:flex;gap:8px;align-items:center;background:var(--wine);color:var(--onwine);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 8px 24px #0004;transform:translateY(140%);transition:transform .3s}
-.bag.on{transform:none}
-.bag button{min-height:44px;border-radius:999px;border:0;padding:0 14px;background:color-mix(in srgb,var(--onwine) 18%,transparent);color:inherit}
-.bag a{min-height:44px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;background:var(--wa);color:#fff;text-decoration:none;font-weight:500}
-.panel{position:fixed;right:max(16px,3vw);bottom:80px;z-index:6;width:min(380px,calc(100vw - 32px));background:var(--card);border:1px solid var(--rose);border-radius:18px;padding:16px;box-shadow:0 12px 32px #0003;display:none}
-.panel.on{display:block;max-height:calc(100vh - 110px);overflow:auto}
-.panel h3{font-size:20px;margin-bottom:8px}
-.panel ul{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
-.panel li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--soft);font-size:15px}
-.panel li button{min-width:44px;min-height:44px;border:0;background:transparent;color:var(--mute)}
-.tot{display:flex;justify-content:space-between;padding-top:10px;font-weight:600}
-.frete label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
-.cepr{display:flex;gap:8px}
-.cepr input{flex:1;min-height:44px;border:1px solid var(--rose);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;font-size:16px;color:var(--ink)}
-.cepr button{min-height:44px;padding:0 16px;border-radius:999px;border:0;background:var(--wine);color:var(--onwine);font-weight:500}
-.fops{display:grid;gap:6px;margin-top:10px}
-.fops .reg{font-size:14px;color:var(--mute)}
-.frete label.fop{display:flex;margin:0;color:var(--ink);justify-content:space-between;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--rose);border-radius:12px;font-size:15px;background:var(--card)}
-.fop input{width:18px;height:18px;accent-color:var(--wine);margin-right:8px}
-.fop small{display:block;color:var(--mute);font-size:13px}
-.fop b{font-weight:600;white-space:nowrap}
-.fsec{padding:32px 0 40px}
-.cad{display:grid;gap:12px}
-.cad .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
-.cad label{display:grid;gap:6px;font-size:14px;color:var(--mute)}
-.cad input,.cad select{min-height:44px;border:1px solid var(--rose);border-radius:10px;background:var(--bg);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);width:100%}
-.cad .ok{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--ink)}
-.cad .ok input{width:20px;min-height:20px;height:20px;margin-top:2px;accent-color:var(--wine);flex:none}
-.cad .enviar{min-height:48px;border-radius:999px;border:0;background:var(--wa);color:#fff;font-weight:500;font-size:16px}
-.cad .err{color:#a8243a;font-size:14px;margin:0;min-height:1.2em}
-.fsec .box{max-width:520px;background:var(--card);border:1px solid var(--rose);border-radius:18px;padding:18px}
-.fsec h2{font-size:26px}
-footer{background:var(--pink);color:var(--pinkmute);padding:32px 0 100px;font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between}
-footer b{font-family:"Gilda Display",serif;font-weight:400;font-size:24px;color:var(--pinkink)}
-</style>
+
+
 <div class="panel" id="panel" role="dialog" aria-label="Sua sacola"><h3>Sua sacola</h3><ul id="items"></ul><div class="frete"><label for="cep">Calcule o frete</label><div class="cepr"><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok">Calcular</button></div><div class="fops" id="fops"></div></div><div class="tot"><span>Total</span><span id="tot"></span></div><p class="hint">Frete estimado. Confirmamos o valor exato no WhatsApp.</p></div>
 <div class="bag" id="bag"><span id="cnt"></span><button id="see" type="button">Ver</button><a id="send" href="#" target="_blank" rel="noopener">Enviar pedido</a></div>
 
-<section class="fsec" id="cadastro" aria-label="Cadastro"><div class="wrap"><div class="box"><h2>Cadastre-se</h2><p class="hint" style="margin:6px 0 14px">Receba novidades, lançamentos e condições especiais pelo WhatsApp.</p>
-<form class="cad" id="cad" novalidate>
-<label>Nome<input id="cnome" autocomplete="name" required></label>
-<label>WhatsApp<input id="ctel" inputmode="tel" autocomplete="tel" placeholder="(62) 90000-0000" required></label>
-<div class="two"><label>Cidade<input id="ccid" autocomplete="address-level2"></label><label>Aniversário<input id="cniv" inputmode="numeric" placeholder="dd/mm" maxlength="5"></label></div>
-<label>Tamanho que você usa<select id="ctam"><option value="">Escolha</option><option>P</option><option>M</option><option>G</option><option>GG</option></select></label>
-<label class="ok"><input type="checkbox" id="cok"> Aceito receber mensagens da Belle Usar pelo WhatsApp e posso pedir para sair quando quiser.</label>
-<p class="err" id="cerr"></p>
-<button type="submit" class="enviar">Enviar cadastro pelo WhatsApp</button>
-</form></div></div></section>
-<section class="fsec" id="frete" aria-label="Frete"><div class="wrap"><div class="box frete"><h2>Quanto fica o frete?</h2><label for="cep2">Digite seu CEP</label><div class="cepr"><input id="cep2" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok2">Calcular</button></div><div class="fops" id="fops2"></div><p class="hint" style="margin-top:10px">Valores de referência para 1 peça. Confirmamos o frete exato no WhatsApp.</p></div></div></section>
-<footer><div class="wrap"><div><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div></div></footer>
 
+<footer><div class="wrap"><div><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a></div></div></footer>
+
+<script src="js/comum.js"></script>
+<script src="js/frete.js"></script>
 <script>
 {
 const PHONE='5562992316145';
@@ -317,26 +79,6 @@ body:'<path d="M38 8 L40 34 M82 8 L80 34" stroke="currentColor" stroke-width="2.
 cami:'<path d="M42 6 L42 30 M78 6 L78 30" stroke="currentColor" stroke-width="2.5" fill="none"/><path d="M34 34 Q46 22 60 34 Q74 22 86 34 Q88 70 100 114 L20 114 Q32 70 34 34Z"/><path d="M34 34 Q46 22 60 34 Q74 22 86 34 L86 44 Q60 50 34 44Z" opacity=".7"/>'
 };
 const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-// ===== FRETE — cotado no Melhor Envio em 07/12/2026, 1 peça (300 g, 20x16x4 cm).
-// [modalidade, preço R$, prazo]. Mini Envios só aparece para 1 peça. EXTRA = acréscimo por peça adicional (PAC/SEDEX).
-const EXTRA=4.5;
-const FRETE={
- local:{nome:'Goiânia e região',ops:[['Motoboy / Uber Flash',12,'no mesmo dia'],['Retirada combinada',0,'a combinar']]},
- go:{nome:'Interior de Goiás',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
- co:{nome:'Centro-Oeste e DF',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
- se:{nome:'Sudeste',ops:[['Mini Envios',18.59,'até 10 dias úteis'],['PAC',23.24,'até 7 dias úteis'],['SEDEX',52.17,'até 3 dias úteis']]},
- su:{nome:'Sul',ops:[['Mini Envios',22.16,'até 11 dias úteis'],['PAC',27.83,'até 8 dias úteis'],['SEDEX',60.83,'até 4 dias úteis']]},
- ne:{nome:'Nordeste',ops:[['Mini Envios',22.16,'até 10 dias úteis'],['PAC',27.83,'até 7 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]},
- no:{nome:'Norte',ops:[['Mini Envios',22.16,'até 22 dias úteis'],['PAC',27.83,'até 19 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]}
-};
-function regiao(cep){const n=+cep.slice(0,5);
- if(n>=74000&&n<=74999)return 'local';
- if((n>=72800&&n<=72999)||(n>=73700&&n<=76799))return 'go';
- if(n<40000)return 'se'; if(n<66000)return 'ne'; if(n<70000)return 'no';
- if(n<73700)return 'co'; if(n<78000)return 'no'; if(n<80000)return 'co'; return 'su';}
-const limpaCep=v=>String(v||'').replace(/\D/g,'').slice(0,8);
-const fmtCep=c=>c.length>5?c.slice(0,5)+'-'+c.slice(5):c;
-function opcoes(cep,qtd){const r=FRETE[regiao(cep)];const k=Math.max(0,(qtd||1)-1);return {nome:r.nome,ops:r.ops.filter(o=>!(o[0]==='Mini Envios'&&qtd>1)).map(o=>/PAC|SEDEX/.test(o[0])?[o[0],Math.round((o[1]+k*EXTRA)*100)/100,o[2]]:o)}}
 let frete=null,cepBag='';
 function htmlOps(cep,qtd,sel){
  const c=limpaCep(cep);if(c.length!==8)return '<p class="hint">Digite os 8 números do CEP.</p>';
@@ -403,21 +145,8 @@ document.addEventListener('click',e=>{
   else if(b.dataset.rm){bag.splice(+b.dataset.rm,1);renderBag()}
   else if(b.id==='see'){$('panel').classList.toggle('on')}
 });
-$('ctel').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,11);e.target.value=d.length>6?`(${d.slice(0,2)}) ${d.slice(2,d.length-4)}-${d.slice(-4)}`:d.length>2?`(${d.slice(0,2)}) ${d.slice(2)}`:d};
-$('cniv').oninput=e=>{let d=e.target.value.replace(/\D/g,'').slice(0,4);e.target.value=d.length>2?d.slice(0,2)+'/'+d.slice(2):d};
-$('cad').onsubmit=e=>{e.preventDefault();
- const n=$('cnome').value.trim(),t=$('ctel').value.replace(/\D/g,'');
- if(!n){$('cerr').textContent='Escreva seu nome.';return}
- if(t.length<10){$('cerr').textContent='Confira o número de WhatsApp com DDD.';return}
- if(!$('cok').checked){$('cerr').textContent='Marque a autorização para receber mensagens.';return}
- $('cerr').textContent='';
- const msg=['Olá, Belle Usar! Quero me cadastrar para receber novidades:','• Nome: '+n,'• WhatsApp: '+$('ctel').value,$('ccid').value.trim()&&'• Cidade: '+$('ccid').value.trim(),$('cniv').value&&'• Aniversário: '+$('cniv').value,$('ctam').value&&'• Tamanho: '+$('ctam').value,'• Autorizo receber mensagens.'].filter(Boolean).join('\n');
- ev('cadastro_enviado',{tamanho:$('ctam').value||'nao_informado'});
- window.open(wa(msg),'_blank','noopener');};
 $('cepok').onclick=calcBag;$('cep').onkeydown=e=>{if(e.key==='Enter')calcBag()};
 $('fops').onchange=e=>{const i=+e.target.value;const x=opcoes(cepBag,bag.length).ops[i];frete={n:x[0],v:x[1],p:x[2]};renderBag()};
-const calc2=()=>{const c=limpaCep($('cep2').value);if(c.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(c)].nome,local:'secao'});$('cep2').value=fmtCep(c);$('fops2').innerHTML=htmlOps(c,1,false);if(c.length===8&&!cepBag){$('cep').value=fmtCep(c);calcBag();}};
-$('cepok2').onclick=calc2;$('cep2').onkeydown=e=>{if(e.key==='Enter')calc2()};
 // foto ampliada numa caixa à parte
 const lb=document.createElement('div');lb.className='lb';lb.setAttribute('role','dialog');lb.setAttribute('aria-modal','true');lb.setAttribute('aria-label','Foto ampliada');
 lb.innerHTML='<div class="box"><div class="stage"><button class="x" type="button" aria-label="Fechar">✕</button><img alt=""></div><div class="cap"><div><h3></h3><span class="price"></span></div><div class="th"></div></div><p class="dica"></p></div>';
@@ -456,13 +185,6 @@ else{ // caixinha de zoom ao lado do card, sem clicar
  });
  $('grid').addEventListener('mouseleave',off);addEventListener('scroll',off,{passive:true});
 }
-try{const ls=[...document.querySelectorAll('.menu a[href^="#"]')];const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){ls.forEach(l=>l.classList.toggle('on',l.getAttribute('href')==='#'+e.target.id));}})},{rootMargin:'-45% 0px -50% 0px'});ls.forEach(l=>{const t=document.querySelector(l.getAttribute('href'));t&&io.observe(t)})}catch(_){}
-document.querySelector('.menu .mz').addEventListener('click',()=>ev('clique_whatsapp_menu'));
-{const btn=document.querySelector('.menu-btn'),abre=o=>{document.body.classList.toggle('menu-on',o);btn.setAttribute('aria-expanded',o);if(o){document.querySelector('.menu .fechar').focus();ev('abriu_menu')}};
-btn.onclick=()=>abre(!document.body.classList.contains('menu-on'));
-document.querySelector('.menu .fechar').onclick=()=>abre(false);document.querySelector('.menu-fundo').onclick=()=>abre(false);
-document.querySelectorAll('.menu a').forEach(l=>l.addEventListener('click',()=>abre(false)));
-document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});}
 chips();render();renderBag();
 }
 </script>
