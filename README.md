@@ -24,10 +24,12 @@ As peças são cadastradas na página **Gestão Belle Usar** (no Claude). Depois
 
 ## Sincronização automática
 
-Uma tarefa agendada no Claude lê a Gestão e roda `tools/sync.py`:
+Tudo se edita na página **Gestão Belle Usar** (no Claude): Peças, Carrossel, Textos do site, Tamanhos e Frete.
+Uma tarefa agendada lê a Gestão e roda `tools/sync.py` com um arquivo JSON no formato
+`{"produtos":[docs], "campanhas":[docs], "site":{conteúdo}}` (docs = `{"id","updatedAt","data"}`):
 
-1. `python3 tools/sync.py faltando produtos.json`: fotos novas que ainda não estão em `fotos/`.
+1. `python3 tools/sync.py faltando gestao.json`: fotos (de peças e de slides) que ainda não estão em `fotos/`.
 2. `python3 tools/sync.py foto <fotoId> <arquivo>`: recorta bordas pretas e salva `fotos/<fotoId>.jpg`.
-3. `python3 tools/sync.py gerar produtos.json`: reescreve `js/produtos.js`. Responde `SEM_MUDANCAS` se nada mudou.
+3. `python3 tools/sync.py gerar gestao.json`: reescreve `js/produtos.js`, `js/campanhas.js`, a tabela de `js/frete.js` e os trechos marcados com `<!--c:nome-->` nas páginas. Responde `SEM_MUDANCAS` se nada mudou.
 
-Depois publica aqui (GitHub) e no catálogo do Claude (todos os arquivos: páginas .html, css/, js/ e fotos/).
+Depois publica aqui (GitHub) e no catálogo do Claude (todos os arquivos do site).

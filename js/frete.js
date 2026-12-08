@@ -2,15 +2,15 @@
 // ===== FRETE — cotado no Melhor Envio em 07/12/2026, 1 peça (300 g, 20x16x4 cm).
 // [modalidade, preço R$, prazo]. Mini Envios só aparece para 1 peça. EXTRA = acréscimo por peça adicional (PAC/SEDEX).
 const EXTRA=4.5;
-const FRETE={
- local:{nome:'Goiânia e região',ops:[['Motoboy / Uber Flash',12,'no mesmo dia'],['Retirada combinada',0,'a combinar']]},
- go:{nome:'Interior de Goiás',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
- co:{nome:'Centro-Oeste e DF',ops:[['Mini Envios',13.37,'até 9 dias úteis'],['PAC',16.51,'até 6 dias úteis'],['SEDEX',20.08,'até 3 dias úteis']]},
- se:{nome:'Sudeste',ops:[['Mini Envios',18.59,'até 10 dias úteis'],['PAC',23.24,'até 7 dias úteis'],['SEDEX',52.17,'até 3 dias úteis']]},
- su:{nome:'Sul',ops:[['Mini Envios',22.16,'até 11 dias úteis'],['PAC',27.83,'até 8 dias úteis'],['SEDEX',60.83,'até 4 dias úteis']]},
- ne:{nome:'Nordeste',ops:[['Mini Envios',22.16,'até 10 dias úteis'],['PAC',27.83,'até 7 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]},
- no:{nome:'Norte',ops:[['Mini Envios',22.16,'até 22 dias úteis'],['PAC',27.83,'até 19 dias úteis'],['SEDEX',60.83,'até 3 dias úteis']]}
-};
+/*c:frete*/const FRETE={
+ local:{nome:"Goiânia e região",ops:[["Motoboy / Uber Flash", 12.0, "no mesmo dia"], ["Retirada combinada", 0.0, "a combinar"]]},
+ go:{nome:"Interior de Goiás",ops:[["Mini Envios", 13.37, "até 9 dias úteis"], ["PAC", 16.51, "até 6 dias úteis"], ["SEDEX", 20.08, "até 3 dias úteis"]]},
+ co:{nome:"Centro-Oeste e DF",ops:[["Mini Envios", 13.37, "até 9 dias úteis"], ["PAC", 16.51, "até 6 dias úteis"], ["SEDEX", 20.08, "até 3 dias úteis"]]},
+ se:{nome:"Sudeste",ops:[["Mini Envios", 18.59, "até 10 dias úteis"], ["PAC", 23.24, "até 7 dias úteis"], ["SEDEX", 52.17, "até 3 dias úteis"]]},
+ su:{nome:"Sul",ops:[["Mini Envios", 22.16, "até 11 dias úteis"], ["PAC", 27.83, "até 8 dias úteis"], ["SEDEX", 60.83, "até 4 dias úteis"]]},
+ ne:{nome:"Nordeste",ops:[["Mini Envios", 22.16, "até 10 dias úteis"], ["PAC", 27.83, "até 7 dias úteis"], ["SEDEX", 60.83, "até 3 dias úteis"]]},
+ no:{nome:"Norte",ops:[["Mini Envios", 22.16, "até 22 dias úteis"], ["PAC", 27.83, "até 19 dias úteis"], ["SEDEX", 60.83, "até 3 dias úteis"]]}
+};/*/c:frete*/
 function regiao(cep){const n=+cep.slice(0,5);
  if(n>=74000&&n<=74999)return 'local';
  if((n>=72800&&n<=72999)||(n>=73700&&n<=76799))return 'go';
