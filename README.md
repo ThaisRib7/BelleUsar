@@ -2,7 +2,10 @@
 
 Vitrine pública da Belle Usar: pijamas, babydolls e camisolas, com compra pelo WhatsApp.
 
-- `index.html`: início e catálogo (produtos, sacola, frete na sacola).
+- `index.html`: Início, com carrossel de campanhas e vitrine de novidades.
+- `catalogo.html`: catálogo completo (filtros, peças, sacola com frete, zoom).
+- `js/produtos.js`: lista de produtos (gerada pela sincronização, não editar à mão).
+- `js/campanhas.js`: slides do carrossel do Início (editar à vontade).
 - `tamanhos.html`, `pagamento.html`, `quem-somos.html`, `cadastro.html`: páginas do menu.
 - `css/site.css`: visual de todas as páginas. `js/comum.js`: menu lateral, WhatsApp e eventos do Clarity. `js/frete.js`: tabela de frete.
 - `fotos/`: fotos das peças.
@@ -13,7 +16,8 @@ As peças são cadastradas na página **Gestão Belle Usar** (no Claude). Depois
 
 ## Onde editar no `index.html`
 
-- `const P=[...]`: lista de produtos.
+- `js/produtos.js`: lista de produtos.
+- `js/campanhas.js`: campanhas do carrossel.
 - `js/frete.js`: tabela de frete por região (cotada no Melhor Envio).
 - `const PHONE=`: WhatsApp que recebe os pedidos.
 - Microsoft Clarity: projeto `zpka8mhp7g`, no `<head>`.
@@ -24,6 +28,6 @@ Uma tarefa agendada no Claude lê a Gestão e roda `tools/sync.py`:
 
 1. `python3 tools/sync.py faltando produtos.json`: fotos novas que ainda não estão em `fotos/`.
 2. `python3 tools/sync.py foto <fotoId> <arquivo>`: recorta bordas pretas e salva `fotos/<fotoId>.jpg`.
-3. `python3 tools/sync.py gerar produtos.json`: reescreve a lista de produtos do `index.html`. Responde `SEM_MUDANCAS` se nada mudou.
+3. `python3 tools/sync.py gerar produtos.json`: reescreve `js/produtos.js`. Responde `SEM_MUDANCAS` se nada mudou.
 
 Depois publica aqui (GitHub) e no catálogo do Claude (todos os arquivos: páginas .html, css/, js/ e fotos/).

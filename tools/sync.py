@@ -3,7 +3,7 @@
 Uso:
   python3 tools/sync.py faltando produtos.json      -> lista fotoIds sem arquivo em fotos/
   python3 tools/sync.py foto <fotoId> <arquivo.jpg> -> recorta bordas e salva fotos/<fotoId>.jpg
-  python3 tools/sync.py gerar produtos.json         -> reescreve a lista de produtos no index.html
+  python3 tools/sync.py gerar produtos.json         -> reescreve js/produtos.js (lista de produtos)
 produtos.json = lista de documentos da coleção "produtos" ({"id":..., "data":{...}, "updatedAt":...}).
 Imprime SEM_MUDANCAS quando nada mudou desde a última sincronização.
 """
@@ -68,7 +68,7 @@ def gerar(p):
     js=lambda v:json.dumps(v,ensure_ascii=False).replace('<','\\u003c')
     L=sorted(prods.values(),key=lambda x:(x['ordem'],x['n']))
     linhas=['{id:%s,n:%s,c:%s,p:%s,d:%s,k:%s,cores:%s,estoque:%s%s},'%(js(x['id']),js(x['n']),js(x['c']),round(x['p'],2),js(x['d']),js(x['k']),js(x['cores']),js([s for s in SIZES if s in x['estoque']]),',novo:1' if x['novo'] else '') for x in L]
-    f=os.path.join(RAIZ,'index.html');s=open(f,encoding='utf-8').read()
+    f=os.path.join(RAIZ,'js','produtos.js');s=open(f,encoding='utf-8').read()
     s,k=re.subn(r"const P=\[\n.*?\n\];",lambda m:'const P=[\n'+'\n'.join(linhas)+'\n];',s,count=1,flags=re.S);assert k==1
     open(f,'w',encoding='utf-8').write(s);open(marca,'w').write(assinatura+'\n')
     print('ATUALIZADO',len(L),'peças:',', '.join(x['n'] for x in L))
