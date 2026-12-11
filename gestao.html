@@ -64,7 +64,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal .card{width:min(720px,100%);margin:0}
 #login{max-width:420px;margin:12vh auto;text-align:center}
 .mute{color:var(--mute);font-size:13px}
-.kb{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:960px){.kb{grid-template-columns:repeat(3,1fr);align-items:start}}
+.kb{display:flex;gap:12px;align-items:flex-start;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x proximity;width:calc(100vw - 2*max(4vw,16px) - 16px);max-width:none}.kcol{flex:1 0 290px;max-width:420px;scroll-snap-align:start}.kcol.esp{background:#f6ecea;opacity:.95}.kcol.esp .kc{cursor:default}
 .kcol{background:var(--soft);border-radius:14px;padding:10px;min-height:120px}.kcol h3{margin:2px 4px 10px;font-size:16px}.kcol h3 span{background:var(--deep);color:#fbf1ef;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:4px}
 .kc{background:var(--card);border:1px solid var(--rose);border-radius:12px;padding:10px 12px;margin-bottom:10px;cursor:grab}.kc.alerta{border-color:var(--bad)}.kc p{margin:6px 0}.kc .bad{color:var(--bad);font-weight:600}
 .ki{list-style:none;margin:6px 0;padding:0}.ki li{padding:3px 0}.ki input{width:auto;margin-right:4px}
@@ -400,7 +400,7 @@ function frete() {
 // ---------- clientes ----------
 // ---------- pedidos do site (Mercado Pago): quadro ao vivo ----------
 const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };
-const COLS = [['separar', 'A separar', ['pago', 'conferir_valor']], ['rota', 'Em rota / retirada', ['enviado']], ['entregue', 'Entregues', ['entregue']]];
+const COLS = [['aguarda', 'Aguardando pagamento', ['aguardando_pagamento', 'em_analise']], ['separar', 'A separar', ['pago', 'conferir_valor']], ['rota', 'Em rota / retirada', ['enviado']], ['entregue', 'Entregues', ['entregue']]];
 let PED = [], vistos = null, pararPed = null;
 const brlG = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const quando = t => t && t.toDate ? t.toDate().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
@@ -432,6 +432,7 @@ function cartao(x, col) {
   const pronto = (x.itens || []).every((_, k) => sep.includes(k));
   const metodo = x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'Cartão' + (x.parcelas > 1 ? ' ' + x.parcelas + 'x' : '') : (x.metodo || '');
   const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você?` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Obrigada pela compra! 💗`;
+  if (col === 'aguarda') return `<article class="kc" data-id="${x.id}"><div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div><ul class="ki">${(x.itens || []).map(i => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div>${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</div></li>`).join('')}</ul><p class="mute">${esc(c.nome)} · ${esc(ST[x.status] || x.status)}. Vai sozinho para "A separar" quando o pagamento for aprovado.</p></article>`;
   return `<article class="kc${x.status === 'conferir_valor' ? ' alerta' : ''}" draggable="true" data-id="${x.id}">
    <div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.pagoEm || x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div>
    ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}
@@ -445,9 +446,8 @@ function cartao(x, col) {
 function desenhaPed() {
   const M = $('#main'); if (!$('#kb')) return;
   const tem = st => PED.filter(x => st.includes(x.status));
-  $('#kb').innerHTML = COLS.map(([k, t, st]) => { const L = k === 'entregue' ? tem(st).slice(0, 30) : tem(st); return `<section class="kcol" data-col="${k}"><h3>${t} <span>${tem(st).length}</span></h3>${L.map(x => cartao(x, k)).join('') || '<p class="mute">Nada aqui.</p>'}</section>`; }).join('');
-  const ag = PED.filter(x => ['aguardando_pagamento', 'em_analise'].includes(x.status));
-  $('#ag').innerHTML = ag.length ? `<details><summary>${ag.length} aguardando pagamento (entram sozinhos em "A separar" quando o pagamento for aprovado)</summary><ul>${ag.map(x => `<li>${esc(x.numero)} · ${quando(x.criadoEm)} · ${brlG(x.total)} · ${esc((x.cliente || {}).nome)}</li>`).join('')}</ul></details>` : '';
+  $('#kb').innerHTML = COLS.map(([k, t, st]) => { const L = k === 'entregue' ? tem(st).slice(0, 30) : tem(st); return `<section class="kcol${k === 'aguarda' ? ' esp' : ''}" data-col="${k}"><h3>${t} <span>${tem(st).length}</span></h3>${L.map(x => cartao(x, k)).join('') || '<p class="mute">Nada aqui.</p>'}</section>`; }).join('');
+  $('#ag').innerHTML = '';
 }
 async function move(id, para) {
   const x = PED.find(k => k.id === id); if (!x) return;
@@ -458,7 +458,7 @@ async function move(id, para) {
 }
 async function pedidos() {
   const M = $('#main');
-  M.innerHTML = `<div class="row"><h2>Pedidos do site</h2><span class="mute">Atualiza sozinho: pedido pago aparece em "A separar" na hora.</span>${window.Notification && Notification.permission !== 'granted' ? '<button class="peq fix" id="alertas">Ativar alerta de novo pedido</button>' : ''}</div>
+  M.innerHTML = `<div class="row"><h2>Pedidos do site</h2><span class="mute">Atualiza sozinho: quando o pagamento é aprovado, o pedido passa para "A separar". Role para o lado para ver todas as colunas.</span>${window.Notification && Notification.permission !== 'granted' ? '<button class="peq fix" id="alertas">Ativar alerta de novo pedido</button>' : ''}</div>
   <div class="kb" id="kb"></div><div id="ag" style="margin-top:12px"></div>`;
   if ($('#alertas')) $('#alertas').onclick = async () => { await Notification.requestPermission(); pedidos(); };
   vigiaPedidos(); desenhaPed();
@@ -478,7 +478,7 @@ async function pedidos() {
   let arr = null;
   kb.ondragstart = e => { const c = e.target.closest('.kc'); if (c) { arr = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; } };
   kb.ondragover = e => { if (arr && e.target.closest('.kcol')) e.preventDefault(); };
-  kb.ondrop = async e => { const col = e.target.closest('.kcol'); if (!col || !arr) return; e.preventDefault(); const para = { separar: 'pago', rota: 'enviado', entregue: 'entregue' }[col.dataset.col]; const id = arr; arr = null; const x = PED.find(k => k.id === id); if (x && x.status !== para && !(para === 'pago' && x.status === 'conferir_valor')) await move(id, para); };
+  kb.ondrop = async e => { const col = e.target.closest('.kcol'); if (!col || !arr) return; e.preventDefault(); const para = { separar: 'pago', rota: 'enviado', entregue: 'entregue' }[col.dataset.col]; if (!para) { arr = null; return; } const id = arr; arr = null; const x = PED.find(k => k.id === id); if (x && x.status !== para && !(para === 'pago' && x.status === 'conferir_valor')) await move(id, para); };
 }
 
 async function clientes() {
