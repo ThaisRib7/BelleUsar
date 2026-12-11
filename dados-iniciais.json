@@ -549,7 +549,7 @@
  },
  "extra": 4.5,
  "textos": {
-  "apresentacao": "Pijamas, babydolls e lingerie com delicadeza e elegância. Escolha o modelo, o tamanho e a cor, e finalize pelo WhatsApp.",
+  "apresentacao": "Pijamas, babydolls e lingerie com delicadeza e elegância. Escolha o modelo, o tamanho e a cor, e pague aqui no site com Pix ou cartão, ou pelo WhatsApp, se preferir.",
   "destaques": [
    {
     "titulo": "P–GG",
@@ -571,19 +571,19 @@
   "pagamentos": [
    {
     "titulo": "Pix",
-    "texto": "Rápido e sem taxa. Enviamos a chave na conversa."
+    "texto": "Pago aqui no site, com aprovação na hora."
    },
    {
     "titulo": "Cartão de crédito",
-    "texto": "Consulte as condições de parcelamento no WhatsApp."
+    "texto": "Em até 3x no site (juros do parcelamento pelo Mercado Pago)."
    },
    {
     "titulo": "Cartão de débito",
-    "texto": "Combinamos a forma de pagamento pelo WhatsApp."
+    "texto": "Na entrega em Goiânia ou combinando pelo WhatsApp."
    },
    {
     "titulo": "Dinheiro na entrega",
-    "texto": "Para pedidos em Goiânia."
+    "texto": "Para pedidos em Goiânia, combinados pelo WhatsApp."
    }
   ],
   "entrega": [
@@ -593,7 +593,7 @@
    },
    {
     "titulo": "Encomendas",
-    "texto": "Outros modelos e tamanhos chegam em até 2 semanas."
+    "texto": "Outros modelos e tamanhos chegam em até 2 semanas (pedido pelo WhatsApp)."
    },
    {
     "titulo": "Para presentear",
@@ -601,7 +601,7 @@
    },
    {
     "titulo": "Envio",
-    "texto": "Entregamos em Goiânia e enviamos para todo o Brasil. Calcule o frete logo abaixo."
+    "texto": "Motoboy em Goiânia, retirada combinada ou envio para todo o Brasil. O frete é calculado pelo CEP."
    }
   ],
   "tamanhos_nota": "Medidas do corpo em centímetros. Se ficar entre dois tamanhos, escolha o maior para peças de malha e cetim. As medidas podem variar um pouco de peça para peça: na dúvida, chame no WhatsApp que a gente confere a peça para você.",

@@ -18,3 +18,8 @@ document.querySelectorAll('.menu a').forEach(l=>l.addEventListener('click',()=>a
 document.querySelector('.menu .mz').addEventListener('click',()=>ev('clique_whatsapp_menu'));
 document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});
 })();
+
+// botão Menu some ao rolar para baixo (não cobre o conteúdo) e volta ao rolar para cima
+(function(){const b=document.querySelector('.menu-btn');if(!b)return;let y0=scrollY,t=0;
+ addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=scrollY;if(document.body.classList.contains('menu-on')||y<80||y<y0-4)b.classList.remove('some');else if(y>y0+4)b.classList.add('some');y0=y})},{passive:true});
+ b.addEventListener('focus',()=>b.classList.remove('some'))})();

@@ -400,3 +400,4 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .pp-wa2{font-size:14px;color:var(--mute);margin:8px 0 0}.pp-wa2 a{color:inherit}
 .ck-spin{width:34px;height:34px;margin:14px auto;border:3px solid var(--rose);border-top-color:var(--wine,#3d1220);border-radius:50%;animation:ckg 1s linear infinite}@keyframes ckg{to{transform:rotate(360deg)}}
 .bu-ped{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:30;background:#1d7a3a;color:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 8px 24px #0003;font-size:15px;max-width:calc(100vw - 24px)}.bu-ped a{color:#fff;font-weight:600}.bu-ped button{background:none;border:0;color:#fff;margin-left:8px;font-size:16px}
+.menu-btn{transition:transform .25s ease,opacity .25s ease}.menu-btn.some{transform:translateY(-72px);opacity:0;pointer-events:none}
