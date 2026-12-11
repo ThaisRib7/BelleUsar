@@ -12,6 +12,9 @@ const SIZES = ['P', 'M', 'G', 'GG'];
 const MAX_PARCELAS = 3;
 const MP = 'https://api.mercadopago.com';
 
+function cpfOk(c) { c = String(c || '').replace(/\D/g, ''); if (c.length !== 11 || /^(\d)\1{10}$/.test(c)) return ''; const dv = n => { let t = 0; for (let i = 0; i < n; i++) t += +c[i] * (n + 1 - i); const r = (t * 10) % 11; return r === 10 ? 0 : r; }; return dv(9) === +c[9] && dv(10) === +c[10] ? c : ''; }
+const ORIGEM = { cep: '74485070', cidade: 'Goiânia', uf: 'GO' };
+const PECA = { peso: 0.3, alt: 4, larg: 16, comp: 20 }; // 1 peça embalada (kg, cm), mesma base usada na cotação do frete
 const cents = v => Math.round(Number(v) * 100) / 100;
 const txt = (v, n) => String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, ' ').trim().slice(0, n);
 const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
@@ -91,7 +94,8 @@ ff.http('checkout', async (req, res) => {
     if (!fr) return falha(res, 400, 'Escolha uma opção de frete.');
 
     const c = b.cliente || {};
-    const cli = { nome: txt(c.nome, 80), email: txt(c.email, 120).toLowerCase(), whatsapp: String(c.whatsapp || '').replace(/\D/g, '').slice(0, 13) };
+    const cli = { nome: txt(c.nome, 80), email: txt(c.email, 120).toLowerCase(), whatsapp: String(c.whatsapp || '').replace(/\D/g, '').slice(0, 13), cpf: cpfOk(c.cpf) };
+    if (!cli.cpf) return falha(res, 400, 'Confira o CPF: ele é necessário para a nota fiscal.');
     if (cli.nome.length < 3 || !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/.test(cli.email) || cli.whatsapp.length < 10) return falha(res, 400, 'Confira nome, e-mail e WhatsApp.');
     const retirada = fr.valor === 0 && /Retirada/i.test(fr.nome);
     const e = b.endereco || {};
@@ -104,14 +108,14 @@ ff.http('checkout', async (req, res) => {
     const ref = db.collection('pedidos').doc();
     const pedido = {
       numero: ref.id.slice(0, 6).toUpperCase(), status: 'aguardando_pagamento', itens: junt,
-      frete: { nome: fr.nome, valor: fr.valor, prazo: fr.prazo, cep, regiao: regiao(cep) }, subtotal, total,
+      frete: { nome: fr.nome, valor: fr.valor, prazo: fr.prazo, cep, regiao: regiao(cep), origem: ORIGEM, pacote: { pecas: qtd, pesoKg: cents(PECA.peso * qtd), altCm: PECA.alt * Math.min(qtd, 4), largCm: PECA.larg, compCm: PECA.comp }, valorDeclarado: subtotal }, subtotal, total,
       cliente: cli, endereco: end, criadoEm: FieldValue.serverTimestamp()
     };
 
     const pref = {
       items: junt.map(i => ({ id: i.id, title: `${i.nome} – ${i.cor}, ${i.tam}`.slice(0, 250), quantity: i.q, unit_price: i.preco, currency_id: 'BRL', category_id: 'fashion' })),
       shipments: { cost: fr.valor, mode: 'not_specified' },
-      payer: { name: cli.nome.split(' ')[0], surname: cli.nome.split(' ').slice(1).join(' '), email: cli.email },
+      payer: { name: cli.nome.split(' ')[0], surname: cli.nome.split(' ').slice(1).join(' '), email: cli.email, identification: { type: 'CPF', number: cli.cpf } },
       external_reference: ref.id,
       payment_methods: { installments: MAX_PARCELAS, excluded_payment_types: [{ id: 'ticket' }] },
       back_urls: { success: `${SITE}/checkout.html?r=ok&p=${ref.id}`, pending: `${SITE}/checkout.html?r=pendente&p=${ref.id}`, failure: `${SITE}/checkout.html?r=erro&p=${ref.id}` },
