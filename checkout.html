@@ -35,14 +35,24 @@ const lerSac=()=>{try{return JSON.parse(localStorage.getItem('bu_sacola')||'[]')
 const gravaSac=b=>{try{localStorage.setItem('bu_sacola',JSON.stringify(b))}catch(_){}};
 const URL_CK=(window.BU_FB||{}).checkoutUrl||'';
 
-// volta do Mercado Pago
+// volta do Mercado Pago (ou cliente acompanhando o pedido): confere a situação ao vivo
 const r=q.get('r');
-if(r){const num=(q.get('p')||'').slice(0,6).toUpperCase();
- if(r==='ok'||r==='pendente'){gravaSac([]);ev(r==='ok'?'pagamento_aprovado':'pagamento_pendente',{});}
- const T={ok:['Pagamento aprovado! 💗','Recebemos o seu pedido'+(num?' nº '+esc(num):'')+'. Você vai receber a confirmação do Mercado Pago por e-mail e nós avisamos pelo WhatsApp quando a peça sair para entrega.'],
-  pendente:['Pagamento em processamento','Assim que o Mercado Pago confirmar, seu pedido'+(num?' nº '+esc(num):'')+' entra na fila de envio. Se pagou com Pix, a confirmação costuma ser imediata.'],
-  erro:['O pagamento não foi concluído','Nada foi cobrado. Você pode tentar de novo com outra forma de pagamento ou finalizar pelo WhatsApp.']}[r]||['Pedido','—'];
- M.innerHTML=`<section class="ck-res ${r}"><h1>${T[0]}</h1><p>${T[1]}</p><div class="acts"><a class="buy" href="${r==='erro'?'checkout.html':'catalogo.html'}">${r==='erro'?'Tentar de novo':'Continuar comprando'}</a><a class="add" href="${wa('Olá, Belle Usar! Sobre o meu pedido'+(num?' nº '+num:'')+':')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></section>`;
+if(r){let pid=q.get('p')||'';if(!/^[A-Za-z0-9]{20}$/.test(pid)){try{pid=(JSON.parse(localStorage.getItem('bu_pedido')||'{}').p)||''}catch(_){pid=''}}
+ const T={aprovado:['Pagamento aprovado! 💗','Recebemos o seu pedido{n}. Já estamos separando suas peças e avisamos pelo WhatsApp quando sair para entrega.','catalogo.html','Continuar comprando'],
+  enviado:['Seu pedido saiu! 💗','O pedido{n} já está a caminho (ou pronto para retirada). Qualquer dúvida, fale com a gente.','catalogo.html','Continuar comprando'],
+  entregue:['Pedido entregue 💗','Esperamos que tenha amado! Conta pra gente o que achou.','catalogo.html','Ver o catálogo'],
+  aguardando:['Confirmando o seu pagamento…','Assim que o Mercado Pago aprovar, esta página atualiza sozinha. Se pagou com Pix, costuma levar poucos segundos.','catalogo.html','Continuar comprando'],
+  nao_aprovado:['O pagamento não foi concluído','Nada foi cobrado. Você pode tentar de novo com outra forma de pagamento ou finalizar pelo WhatsApp.','checkout.html','Tentar de novo']};
+ let num='';
+ const mostra=st=>{const t=T[st]||T.aguardando;M.innerHTML=`<section class="ck-res ${st}"><h1>${t[0]}</h1><p>${t[1].replace('{n}',num?' nº '+esc(num):'')}</p>${st==='aguardando'?'<div class="ck-spin" aria-hidden="true"></div>':''}<div class="acts"><a class="buy" href="${t[2]}">${t[3]}</a><a class="add" href="${wa('Olá, Belle Usar! Sobre o meu pedido'+(num?' nº '+num:'')+':')}" target="_blank" rel="noopener">Falar no WhatsApp</a></div></section>`};
+ const URL_ST=(window.BU_FB||{}).statusUrl||'';
+ mostra(r==='erro'?'nao_aprovado':'aguardando');
+ if(r!=='erro')gravaSac([]);
+ let n=0;const tenta=async()=>{if(!URL_ST||!pid)return mostra(r==='ok'?'aprovado':'aguardando');
+  try{const j=await fetch(URL_ST+'?p='+pid,{cache:'no-store'}).then(x=>x.json());num=j.numero||num;mostra(j.status||'aguardando');
+   if(j.status==='aprovado'){ev('pagamento_aprovado',{});try{localStorage.setItem('bu_pedido',JSON.stringify({p:pid,n:num,em:Date.now(),ok:1}))}catch(_){}}
+   if((j.status==='aguardando')&&++n<60)setTimeout(tenta,5000)}catch(_){if(++n<60)setTimeout(tenta,5000)}};
+ tenta();
  return;
 }
 
@@ -102,7 +112,7 @@ function liga(){
   const bt=f.querySelector('.ck-pagar');bt.disabled=true;msg.textContent='Abrindo o Mercado Pago…';
   const corpo={itens:itens().map(({id,cor,tam,q})=>({id,cor,tam,q})),cep,frete,cliente:{nome:end.nome.trim(),email:end.email.trim(),whatsapp:end.whatsapp},endereco:/Retirada/.test(frete)?null:{rua:end.rua,numero:end.numero,complemento:end.complemento,bairro:end.bairro,cidade:end.cidade,uf:end.uf},consentimento:true};
   try{const r=await fetch(URL_CK,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)});const j=await r.json().catch(()=>({}));
-   if(r.ok&&j.url&&/^https:\/\/(www\.)?mercadopago\.com(\.br)?\//.test(j.url)){ev('iniciou_pagamento',{total:j.total});location.href=j.url;return}
+   if(r.ok&&j.url&&/^https:\/\/(www\.)?mercadopago\.com(\.br)?\//.test(j.url)){ev('iniciou_pagamento',{total:j.total});try{if(j.pedido)localStorage.setItem('bu_pedido',JSON.stringify({p:j.pedido,n:j.numero,em:Date.now()}))}catch(_){}location.href=j.url;return}
    msg.textContent=j.erro||'Não foi possível abrir o pagamento. Tente de novo.';}catch(_){msg.textContent='Sem conexão. Tente de novo.'}
   bt.disabled=false};
 }

@@ -8,5 +8,6 @@ window.BU_FB = {
   messagingSenderId: "44818881721",
   appId: "1:44818881721:web:6e193e59fa3dc578464f68",
   databaseId: "belleusar",
-  checkoutUrl: "https://checkout-io3bn75tyq-rj.a.run.app"
+  checkoutUrl: "https://checkout-io3bn75tyq-rj.a.run.app",
+  statusUrl: "https://status-io3bn75tyq-rj.a.run.app"
 };

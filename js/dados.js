@@ -141,4 +141,20 @@
     f.criadoEm = { timestampValue: new Date().toISOString() };
     return fetch(`${BASE}/clientes?key=${CFG.apiKey}`, { method: 'POST', body: JSON.stringify({ fields: f }), keepalive: true, headers: { 'Content-Type': 'application/json' } }).catch(() => { });
   };
+
+  // pedido pago no site: se a cliente voltar ao site (de qualquer página), mostra a situação do pagamento
+  (function acompanha() {
+    if (/checkout\.html$/.test(location.pathname) || !CFG.statusUrl) return;
+    let P0; try { P0 = JSON.parse(localStorage.getItem('bu_pedido') || 'null'); } catch (_) { P0 = null; }
+    if (!P0 || !/^[A-Za-z0-9]{20}$/.test(P0.p || '') || P0.ok || Date.now() - (P0.em || 0) > 2 * 864e5) return;
+    fetch(CFG.statusUrl + '?p=' + P0.p, { cache: 'no-store' }).then(r => r.json()).then(j => {
+      if (!j || !['aprovado', 'aguardando'].includes(j.status)) { if (j && j.status) localStorage.removeItem('bu_pedido'); return; }
+      const d = document.createElement('div'); d.className = 'bu-ped'; d.setAttribute('role', 'status');
+      d.style.background = j.status === 'aprovado' ? '#1d7a3a' : '#7a5a1d';
+      d.innerHTML = (j.status === 'aprovado' ? `Pagamento do pedido ${esc(j.numero)} aprovado ✓ ` : `Pedido ${esc(j.numero)} aguardando pagamento · `) + `<a href="checkout.html?r=acompanhar&p=${P0.p}">Ver pedido</a><button type="button" aria-label="Fechar">✕</button>`;
+      d.querySelector('button').onclick = () => d.remove();
+      document.body.appendChild(d);
+      if (j.status === 'aprovado') { try { localStorage.setItem('bu_pedido', JSON.stringify({ ...P0, ok: 1 })); localStorage.setItem('bu_sacola', '[]'); } catch (_) { } }
+    }).catch(() => { });
+  })();
 })();
