@@ -243,3 +243,9 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .lace{filter:drop-shadow(0 -3px 4px #3a0f1f1a)}
 .hero .facts li{box-shadow:0 1px 0 #ffffffb3 inset,0 6px 16px -8px #3a0f1f40}
 .hero .wa{box-shadow:0 8px 20px -8px #1f8f4e99}
+
+/* Promoções */
+.de{font-family:Jost,system-ui,sans-serif;font-size:.68em;color:var(--mute);text-decoration:line-through;margin-right:8px;font-weight:400}
+.tag.promo{background:#b0172b;color:#fff;font-weight:600;letter-spacing:.02em}
+.promo-sec .cab h2{color:#b0172b}
+.menu a.promo-link{color:#b0172b;font-weight:600}

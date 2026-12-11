@@ -75,7 +75,7 @@ def gerar(p):
     L=sorted(prods.values(),key=lambda x:(x['ordem'],x['n']))
     linhas=['{id:%s,n:%s,c:%s,p:%s,d:%s,k:%s,cores:%s,estoque:%s%s},'%(js(x['id']),js(x['n']),js(x['c']),round(x['p'],2),js(x['d']),js(x['k']),js(x['cores']),js([s for s in SIZES if s in x['estoque']]),',novo:1' if x['novo'] else '') for x in L]
     f=os.path.join(RAIZ,'js','produtos.js');s=open(f,encoding='utf-8').read()
-    s,k=re.subn(r"const P=\[\n.*?\n\];",lambda m:'const P=[\n'+'\n'.join(linhas)+'\n];',s,count=1,flags=re.S);assert k==1
+    s,k=re.subn(r"(?:const|var) P=\[\n.*?\n\];",lambda m:'var P=[\n'+'\n'.join(linhas)+'\n];',s,count=1,flags=re.S);assert k==1
     open(f,'w',encoding='utf-8').write(s)
     extra=[]
     if CA:extra.append(gerar_campanhas(CA))

@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css">
+<link rel="stylesheet" href="css/site.css?v=202612102234">
 </head>
 <body>
 
@@ -35,11 +35,13 @@
 
 <footer><div class="wrap"><div><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a></div></div></footer>
 
-<script src="js/comum.js"></script>
-<script src="js/frete.js"></script>
-<script src="js/produtos.js"></script>
+<script src="js/comum.js?v=202612102234"></script>
+<script src="js/frete.js?v=202612102234"></script>
+<script src="js/produtos.js?v=202612102234"></script>
+<script src="js/firebase-config.js?v=202612102234"></script>
+<script src="js/dados.js?v=202612102234"></script>
 <script>
-{
+BU.pronto(function(){
 const PHONE='5562992316145';
 const SIZES=['P','M','G','GG'];
 const ART={
@@ -63,7 +65,8 @@ const wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
 const est=x=>(x.cores[(sel[x.id]||{c:0}).c]||[])[3]||x.estoque;
 const sel={};P.forEach(x=>sel[x.id]={s:(x.cores[0][3]||x.estoque)[0]||'M',c:0});
 let cat='Todos',size='Todos',bag=[];
-const cats=['Todos',...new Set(P.map(x=>x.c))];
+const cats=['Todos',...(P.some(x=>x.de)?['Promoções']:[]),...new Set(P.map(x=>x.c))];
+if(location.hash==='#promocoes'&&P.some(x=>x.de))cat='Promoções';
 const $=id=>document.getElementById(id);
 
 function chips(){
@@ -73,15 +76,15 @@ function chips(){
 function line(x){const s=sel[x.id];return `${x.n} – tam. ${s.s}, cor ${x.cores[s.c][0]} (${brl(x.p)})${est(x).includes(s.s)?'':' – por encomenda'}`}
 function card(x){
   const s=sel[x.id];const pronta=est(x).includes(s.s);
-  return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag">${x.novo?'Novidade':x.c}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
-  <div class="body"><div class="top"><h3>${x.n}</h3><span class="price">${brl(x.p)}</span></div><p class="desc">${x.d}</p>
+  return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.de?' promo':''}">${x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c)}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
+  <div class="body"><div class="top"><h3>${x.n}</h3><span class="price">${x.de?`<s class="de">${brl(x.de)}</s>`:''}${brl(x.p)}</span></div><p class="desc">${x.d}</p>
   <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
   <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
   <p class="hint">${pronta?'Pronta entrega':'Por encomenda, até 2 semanas'}</p>
   <div class="acts"><a class="buy" href="${wa('Olá, Belle Usar! Quero comprar: '+line(x))}" target="_blank" rel="noopener">Comprar no WhatsApp</a><button type="button" class="add" data-add="${x.id}">+ Sacola</button></div></div></article>`;
 }
 function render(){
-  const list=P.filter(x=>(cat==='Todos'||x.c===cat)&&(size==='Todos'||x.cores.some(c=>(c[3]||x.estoque).includes(size))));
+  const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Promoções'&&x.de))&&(size==='Todos'||x.cores.some(c=>(c[3]||x.estoque).includes(size))));
   $('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>';
 }
 function calcBag(){cepBag=limpaCep($('cep').value);if(cepBag.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(cepBag)].nome,local:'sacola'});$('cep').value=fmtCep(cepBag);frete=null;
@@ -130,7 +133,7 @@ const fino=matchMedia('(hover:hover) and (pointer:fine)').matches;
 function lbShow(i){const c=lbX.cores[i];lbImg.src=c[2]||lbX.foto;lbImg.alt=lbX.n+' – '+c[0];stage.classList.remove('zoom');
  lb.querySelectorAll('.th button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i))}
 function lbOpen(id){lbX=P.find(p=>p.id===id);if(!lbX)return;const fotos=lbX.cores.filter(c=>c[2]);
- lb.querySelector('h3').textContent=lbX.n;lb.querySelector('.cap .price').textContent=brl(lbX.p);
+ lb.querySelector('h3').textContent=lbX.n;lb.querySelector('.cap .price').innerHTML=(lbX.de?`<s class="de">${brl(lbX.de)}</s>`:'')+brl(lbX.p);
  lb.querySelector('.th').innerHTML=fotos.length>1?lbX.cores.map((c,k)=>c[2]?`<button type="button" data-k="${k}" aria-label="${c[0]}"><img src="${c[2]}" alt=""></button>`:'').join(''):'';
  lb.querySelector('.dica').textContent=fino?'Passe o mouse sobre a foto para ver os detalhes.':'Use dois dedos para aproximar.';
  lbShow(sel[id]?sel[id].c:0);lb.classList.add('on');document.body.style.overflow='hidden';lb.querySelector('.x').focus();ev('abriu_foto',{produto:lbX.n})}
@@ -160,8 +163,9 @@ else{ // caixinha de zoom ao lado do card, sem clicar
  $('grid').addEventListener('mouseleave',off);addEventListener('scroll',off,{passive:true});
 }
 chips();render();renderBag();
+addEventListener('hashchange',()=>{if(location.hash==='#promocoes'&&P.some(x=>x.de)){cat='Promoções';chips();render();document.getElementById('catalogo').scrollIntoView()}});
 if(location.hash.startsWith('#p-')){const el=document.getElementById(location.hash.slice(1));if(el){setTimeout(()=>el.scrollIntoView({block:'center'}),50);el.style.boxShadow='0 0 0 2px var(--wine)'}}
-}
+});
 </script>
 </body>
 </html>

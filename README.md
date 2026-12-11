@@ -1,35 +1,31 @@
 # Catálogo Belle Usar
 
-Vitrine pública da Belle Usar: pijamas, babydolls e camisolas, com compra pelo WhatsApp.
+Vitrine pública da Belle Usar (belleusar.com.br): pijamas, babydolls, camisolas e lingerie, com compra pelo WhatsApp.
 
-- `index.html`: Início, com carrossel de campanhas e vitrine de novidades.
-- `catalogo.html`: catálogo completo (filtros, peças, sacola com frete, zoom).
-- `js/produtos.js`: lista de produtos (gerada pela sincronização, não editar à mão).
-- `js/campanhas.js`: slides do carrossel do Início (editar à vontade).
-- `tamanhos.html`, `pagamento.html`, `quem-somos.html`, `cadastro.html`: páginas do menu.
-- `css/site.css`: visual de todas as páginas. `js/comum.js`: menu lateral, WhatsApp e eventos do Clarity. `js/frete.js`: tabela de frete.
-- `fotos/`: fotos das peças.
+## Como funciona
 
-## Como atualizar
+- **Hospedagem:** GitHub Pages (gratuito), com o domínio `belleusar.com.br` (arquivo `CNAME`).
+- **Dados ao vivo:** Firebase (plano gratuito Spark). A página **`/gestao.html`** grava o catálogo no Firebase e o site lê de lá a cada visita. Não depende de sincronização pelo Claude.
+- **Fotos:** enviadas pela Gestão para o Firebase Storage (pasta `fotos/`); as fotos antigas continuam na pasta `fotos/` deste repositório.
+- **Promoções:** preço promocional por peça (com data de validade opcional) ou desconto em lote na aba Promoções da Gestão. O site mostra preço riscado, selo de %, aba "Promoções" no catálogo e no menu e uma faixa na página inicial.
+- **Indicadores:** o site soma, por dia, visitas, páginas, cliques no WhatsApp, sacola, pedidos, cadastros, origem das visitas e interesse por peça. Tudo aparece na aba **Indicadores** da Gestão. O Microsoft Clarity (projeto `zpka8mhp7g`) segue ativo para mapas de calor e gravações.
+- **Cadastro de clientes:** a página "Cadastre-se" grava a cliente no Firebase (aba **Clientes** da Gestão, com download em planilha) e continua abrindo o WhatsApp.
+- **Segurança de reserva:** se o Firebase não responder, o site mostra a última versão salva no navegador ou os arquivos `js/produtos.js`, `js/campanhas.js` e `js/frete.js`.
 
-As peças são cadastradas na página **Gestão Belle Usar** (no Claude). Depois, é só pedir ao Claude: "atualiza o catálogo". Ele copia as peças e fotos para cá.
+## Arquivos
 
-## Onde editar no `index.html`
+- `gestao.html`: painel com login Google (Peças, Carrossel, Textos, Frete, Clientes, Indicadores, Configurações).
+- `js/dados.js`: carrega os dados publicados, aplica nas páginas e conta os indicadores.
+- `js/firebase-config.js`: dados do projeto Firebase (vazio = site estático).
+- `firestore.rules`: regras de segurança do banco (quem lê e quem grava).
+- `dados-iniciais.json`: cópia do catálogo de dez/2026, usada para preencher a Gestão na primeira vez.
+- `js/produtos.js`, `js/campanhas.js`, `js/frete.js`: dados de reserva.
+- `tools/sync.py`: sincronização antiga com a Gestão do Claude (não é mais necessária).
 
-- `js/produtos.js`: lista de produtos.
-- `js/campanhas.js`: campanhas do carrossel.
-- `js/frete.js`: tabela de frete por região (cotada no Melhor Envio).
-- `const PHONE=`: WhatsApp que recebe os pedidos.
-- Microsoft Clarity: projeto `zpka8mhp7g`, no `<head>`.
+## Firebase
 
-## Sincronização automática
+Projeto `belleusar-96bde`, banco Firestore `belleusar`, Storage `belleusar-96bde.firebasestorage.app`. Login da Gestão: Google (domínio belleusar.com.br autorizado).
+Regras de segurança do banco e do Storage ficam só no console do Firebase (não no repositório) (fotos: leitura pública, envio só por e-mails autorizados).
+Para dar acesso à sócia: Gestão > Configurações (banco) e incluir o e-mail dela na lista `admin()` das regras do Storage.
 
-Tudo se edita na página **Gestão Belle Usar** (no Claude): Peças, Carrossel, Textos do site, Tamanhos e Frete.
-Uma tarefa agendada lê a Gestão e roda `tools/sync.py` com um arquivo JSON no formato
-`{"produtos":[docs], "campanhas":[docs], "site":{conteúdo}}` (docs = `{"id","updatedAt","data"}`):
-
-1. `python3 tools/sync.py faltando gestao.json`: fotos (de peças e de slides) que ainda não estão em `fotos/`.
-2. `python3 tools/sync.py foto <fotoId> <arquivo>`: recorta bordas pretas e salva `fotos/<fotoId>.jpg`.
-3. `python3 tools/sync.py gerar gestao.json`: reescreve `js/produtos.js`, `js/campanhas.js`, a tabela de `js/frete.js` e os trechos marcados com `<!--c:nome-->` nas páginas. Responde `SEM_MUDANCAS` se nada mudou.
-
-Depois publica aqui (GitHub) e no catálogo do Claude (todos os arquivos do site).
+Dica: nos links do Instagram use `belleusar.com.br/?origem=instagram` para medir as visitas que vêm de lá.

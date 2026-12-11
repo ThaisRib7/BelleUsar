@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Gestão · Belle Usar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fbf1ef;--ink:#3a0f1f;--mute:#7d5560;--card:#fff;--soft:#f4dcdb;--rose:#e9c3c4;--pink:#fac7c6;--deep:#2e2a2b;--gold:#9a6a2c;--ok:#1f8f4e;--bad:#b0172b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Jost,system-ui,sans-serif}
+h1,h2,h3{font-family:"Gilda Display",Georgia,serif;font-weight:400;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--rose);background:var(--card);border-radius:999px;padding:7px 14px}
+button:hover{border-color:var(--deep)}
+button.pri{background:var(--deep);color:#fbf1ef;border-color:var(--deep)}
+button.peq{padding:3px 10px;font-size:13px}
+button.perigo{color:var(--bad)}
+button:disabled{opacity:.5;cursor:default}
+input,select,textarea{border:1px solid var(--rose);border-radius:10px;padding:7px 10px;background:#fff;width:100%}
+textarea{min-height:70px;resize:vertical}
+input[type=checkbox]{width:auto}
+input[type=color]{width:44px;height:34px;padding:2px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 3px}
+header{background:var(--pink);padding:14px max(4vw,16px);display:flex;align-items:center;gap:14px;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+header h1{font-size:24px;flex:1}
+header .quem{font-size:13px;color:var(--mute)}
+nav.abas{display:flex;gap:6px;flex-wrap:wrap;padding:12px max(4vw,16px) 0}
+nav.abas button{border-radius:10px 10px 0 0;border-bottom:none}
+nav.abas button[aria-selected=true]{background:var(--deep);color:#fbf1ef;border-color:var(--deep)}
+main{padding:16px max(4vw,16px) 90px;max-width:1200px}
+.card{background:var(--card);border:1px solid var(--soft);border-radius:14px;padding:14px;margin-bottom:12px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.row>.fix{flex:none}
+.peca{display:grid;grid-template-columns:72px 1fr;gap:10px;align-items:center}
+.peca img,.thumb{width:72px;height:90px;object-fit:cover;border-radius:8px;background:var(--soft)}
+.peca .nm{font-weight:600}
+.tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--soft);margin-right:4px}
+.tag.off{background:#eee;color:#888}
+.tag.promo{background:#b0172b;color:#fff}
+.kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:12px}
+.kpi{background:var(--card);border:1px solid var(--soft);border-radius:14px;padding:12px}
+.kpi b{display:block;font-size:26px;font-family:"Gilda Display",Georgia,serif}
+.kpi span{font-size:12px;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--soft)}
+th{font-weight:600;color:var(--mute);font-size:12px}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.barra{fill:#d98a9a}
+.barra:hover{fill:var(--deep)}
+.aviso{background:#fff7e6;border:1px solid #f0d9a8;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.ok{color:var(--ok)}.erro{color:var(--bad)}
+#barraPub{position:fixed;left:0;right:0;bottom:0;background:var(--deep);color:#fbf1ef;padding:10px max(4vw,16px);display:none;align-items:center;gap:12px;z-index:9}
+#barraPub.on{display:flex}
+#barraPub span{flex:1}
+#barraPub button{background:#fbf1ef;color:var(--deep)}
+.cor{border:1px dashed var(--rose);border-radius:12px;padding:10px;margin-top:8px}
+.tams label{display:inline-flex;gap:4px;align-items:center;margin-right:10px;color:var(--ink);font-size:14px}
+.modal{position:fixed;inset:0;background:rgba(46,42,43,.45);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow:auto}
+.modal .card{width:min(720px,100%);margin:0}
+#login{max-width:420px;margin:12vh auto;text-align:center}
+.mute{color:var(--mute);font-size:13px}
+</style>
+</head>
+<body>
+<div id="login" class="card" hidden>
+  <h1>Gestão Belle Usar</h1>
+  <p class="mute">Entre com a conta Google autorizada.</p>
+  <button class="pri" id="entrar">Entrar com Google</button>
+  <p id="loginMsg" class="erro"></p>
+</div>
+<div id="app" hidden>
+  <header><h1>Gestão Belle Usar</h1><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <nav class="abas" role="tablist"></nav>
+  <main id="main"></main>
+</div>
+<div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
+
+<script src="js/firebase-config.js?v=202612102234"></script>
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+const $ = s => document.querySelector(s);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const SIZES = ['P', 'M', 'G', 'GG'];
+const CATS = ['Pijamas', 'Babydolls', 'Camisolas', 'Lingerie', 'Outros'];
+const REG = { local: 'Goiânia e região', go: 'Interior de Goiás', co: 'Centro-Oeste e DF', se: 'Sudeste', su: 'Sul', ne: 'Nordeste', no: 'Norte' };
+const LINKS = [['promocoes', 'Promoções'], ['catalogo', 'Catálogo'], ['pagamento', 'Pagamento e entrega'], ['frete', 'Calcular frete'], ['tamanhos', 'Guia de tamanhos'], ['quem-somos', 'Quem somos'], ['cadastro', 'Cadastre-se'], ['whatsapp', 'WhatsApp']];
+
+const CFG = window.BU_FB || {};
+if (!CFG.projectId) { document.body.innerHTML = '<div class="card" style="max-width:520px;margin:10vh auto"><h1>Gestão Belle Usar</h1><p>O Firebase ainda não foi configurado. Preencha <code>js/firebase-config.js</code> com os dados do projeto (passo a passo no README).</p></div>'; throw 0; }
+const app = initializeApp(CFG), auth = getAuth(app), db = getFirestore(app, CFG.databaseId || '(default)'), storage = getStorage(app);
+
+let D = null, salvo = '', usuario = null, aba = 'indicadores', fotosLocais = {};
+const sujo = () => JSON.stringify(D) !== salvo;
+const marca = () => { $('#barraPub').classList.toggle('on', sujo()); };
+const fotoSrc = f => fotosLocais[f] || f || '';
+
+// ---------- login ----------
+$('#entrar').onclick = async () => { $('#loginMsg').textContent = ''; try { await signInWithPopup(auth, new GoogleAuthProvider()); } catch (e) { $('#loginMsg').textContent = 'Não foi possível entrar: ' + (e.code || e.message); } };
+$('#sair').onclick = () => signOut(auth);
+onAuthStateChanged(auth, async u => {
+  usuario = u;
+  if (!u) { $('#login').hidden = false; $('#app').hidden = true; return; }
+  try { await carregar(); } catch (e) {
+    await signOut(auth); $('#login').hidden = false; $('#app').hidden = true;
+    $('#loginMsg').textContent = e.code === 'permission-denied' ? `A conta ${u.email} não tem acesso. Peça para uma sócia liberar em Configurações.` : 'Erro ao carregar: ' + (e.code || e.message);
+    return;
+  }
+  $('#login').hidden = true; $('#app').hidden = false; $('#quem').textContent = u.email; desenhaAbas(); mostra();
+});
+
+async function carregar() {
+  await getDoc(doc(db, 'config', 'admins')); // testa a permissão
+  const s = await getDoc(doc(db, 'publicado', 'site'));
+  if (s.exists()) D = JSON.parse(s.data().json);
+  else D = await (await fetch('dados-iniciais.json', { cache: 'no-store' })).json();
+  salvo = s.exists() ? JSON.stringify(D) : '';
+  marca();
+}
+
+$('#publicar').onclick = async () => {
+  const b = $('#publicar'); b.disabled = true; $('#pubMsg').textContent = 'Publicando…';
+  try {
+    const json = JSON.stringify(D);
+    await setDoc(doc(db, 'publicado', 'site'), { json, atualizadoEm: serverTimestamp(), por: usuario.email });
+    await addDoc(collection(db, 'historico'), { json, em: serverTimestamp(), por: usuario.email });
+    salvo = json; $('#pubMsg').textContent = 'Publicado. O site já mostra a versão nova.';
+    setTimeout(marca, 1800);
+  } catch (e) { $('#pubMsg').textContent = 'Erro ao publicar: ' + (e.code || e.message); }
+  b.disabled = false;
+};
+$('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); marca(); mostra(); };
+addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
+
+// ---------- abas ----------
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+function desenhaAbas() {
+  $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
+  $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
+}
+function mostra() { ({ indicadores, pecas, promocoes, carrossel, textos, frete, clientes, config })[aba](); }
+
+// ---------- fotos (Firebase Storage, pasta fotos/) ----------
+async function enviaFoto(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const fator = Math.min(1, 1400 / Math.max(img.width, img.height));
+  const c = document.createElement('canvas'); c.width = Math.round(img.width * fator); c.height = Math.round(img.height * fator);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  const url = c.toDataURL('image/jpeg', .86);
+  const nome = 'fotos/' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8) + '.jpg';
+  const r = sref(storage, nome);
+  try { await uploadString(r, url, 'data_url', { contentType: 'image/jpeg', cacheControl: 'public,max-age=31536000' }); }
+  catch (e) { throw new Error('Não foi possível enviar a foto (' + (e.code || e.message) + ').'); }
+  const link = await getDownloadURL(r);
+  fotosLocais[link] = url; return link;
+}
+function campoFoto(atual, aoTrocar) {
+  const w = document.createElement('div'); w.className = 'row';
+  w.innerHTML = `<img class="thumb fix" src="${esc(fotoSrc(atual))}" alt=""><div><input type="file" accept="image/*"><div class="mute msg">${atual ? 'Escolha um arquivo para trocar a foto.' : 'Sem foto.'}</div></div>`;
+  w.querySelector('input').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return; const m = w.querySelector('.msg'); m.textContent = 'Enviando…';
+    try { const n = await enviaFoto(f); w.querySelector('img').src = fotoSrc(n); m.textContent = 'Foto enviada. Ela aparece no site assim que você publicar.'; aoTrocar(n); }
+    catch (er) { m.textContent = er.message; m.className = 'erro msg'; }
+  };
+  return w;
+}
+
+// ---------- peças ----------
+function pecas() {
+  const M = $('#main'); const L = D.produtos;
+  M.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>Peças <span class="mute">(${L.filter(p => p.ativo !== false).length} no site, ${L.length} cadastradas)</span></h2><button class="pri fix" id="nova">+ Nova peça</button></div><div class="grid" id="lista"></div>`;
+  $('#lista').innerHTML = L.map((p, i) => {
+    const est = SIZES.filter(s => (p.cores || []).some(c => (c[3] || []).includes(s)));
+    return `<div class="card peca"><img src="${esc(fotoSrc((p.cores[0] || [])[2]))}" alt=""><div>
+    <div class="nm">${esc(p.n)}</div><div class="mute">${esc(p.c)} · ${emPromo(p) ? `<s>${brl(p.p)}</s> ${brl(p.promo)}` : brl(p.p)}</div>
+    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag promo">-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
+    <div class="row" style="margin-top:6px"><button class="peq fix" data-ed="${i}">Editar</button><button class="peq fix" data-up="${i}" title="Subir">↑</button><button class="peq fix" data-dn="${i}" title="Descer">↓</button><button class="peq fix" data-at="${i}">${p.ativo === false ? 'Mostrar' : 'Ocultar'}</button></div></div></div>`;
+  }).join('');
+  $('#nova').onclick = () => editaPeca(-1);
+  $('#lista').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+    if (d.ed) editaPeca(+d.ed);
+    else if (d.up && +d.up > 0) { const i = +d.up;[L[i - 1], L[i]] = [L[i], L[i - 1]]; }
+    else if (d.dn && +d.dn < L.length - 1) { const i = +d.dn;[L[i + 1], L[i]] = [L[i], L[i + 1]]; }
+    else if (d.at) L[+d.at].ativo = L[+d.at].ativo === false;
+    if (!d.ed) { marca(); pecas(); }
+  };
+}
+function editaPeca(i) {
+  const novo = i < 0;
+  const p = novo ? { id: '', n: '', c: 'Pijamas', p: 0, d: '', cores: [['', '#f2b8c6', '', []]], novo: true, ativo: true } : JSON.parse(JSON.stringify(D.produtos[i]));
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><div class="row"><h2>${novo ? 'Nova peça' : 'Editar peça'}</h2><button class="fix" data-x>Fechar</button></div>
+  <label>Nome</label><input id="fn" value="${esc(p.n)}">
+  <div class="row"><div><label>Categoria</label><select id="fc">${CATS.concat(CATS.includes(p.c) ? [] : [p.c]).map(c => `<option ${c === p.c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
+  <div><label>Preço (R$)</label><input id="fp" type="number" step="0.01" min="0" value="${p.p}"></div></div>
+  <label>Descrição</label><textarea id="fd">${esc(p.d)}</textarea>
+  <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
+  <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
+  <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
+  <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e os tamanhos a pronta entrega)</span></h3><div id="cores"></div>
+  <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
+  <div class="row" style="margin-top:16px">${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="pri fix" data-ok>Salvar peça</button></div><p class="erro" id="ferr"></p></div>`;
+  document.body.appendChild(m);
+  const desenhaCores = () => {
+    const box = m.querySelector('#cores'); box.innerHTML = '';
+    p.cores.forEach((c, k) => {
+      const d = document.createElement('div'); d.className = 'cor';
+      d.innerHTML = `<div class="row"><div><label>Nome da cor</label><input data-cn value="${esc(c[0])}"></div><div class="fix"><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
+      <label>Tamanhos a pronta entrega</label><div class="tams">${SIZES.map(s => `<label><input type="checkbox" data-s="${s}" ${(c[3] || []).includes(s) ? 'checked' : ''}> ${s}</label>`).join('')}<span class="mute">os outros saem por encomenda</span></div><label>Foto</label>`;
+      d.appendChild(campoFoto(c[2], n => { c[2] = n; }));
+      d.querySelector('[data-cn]').oninput = e => c[0] = e.target.value;
+      d.querySelector('[data-ch]').oninput = e => c[1] = e.target.value;
+      d.querySelectorAll('[data-s]').forEach(x => x.onchange = () => { c[3] = SIZES.filter(s => d.querySelector(`[data-s="${s}"]`).checked); });
+      d.querySelector('[data-rm]').onclick = () => { if (p.cores.length > 1) { p.cores.splice(k, 1); desenhaCores(); } };
+      box.appendChild(d);
+    });
+  };
+  desenhaCores();
+  m.querySelector('#maiscor').onclick = () => { p.cores.push(['', '#f2b8c6', '', []]); desenhaCores(); };
+  m.onclick = e => {
+    if (e.target.closest('[data-x]') || e.target === m) m.remove();
+    else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
+    else if (e.target.closest('[data-ok]')) {
+      p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
+      p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked;
+      p.cores = p.cores.map(c => [(c[0] || '').trim() || 'Única', c[1], c[2], c[3] || []]);
+      if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
+      if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
+      if (novo) D.produtos.unshift(p); else D.produtos[i] = p;
+      m.remove(); marca(); pecas();
+    }
+  };
+}
+
+const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const emPromo = p => Number(p.promo) > 0 && Number(p.promo) < Number(p.p) && (!p.promoAte || hojeSP() <= p.promoAte);
+
+// ---------- promoções ----------
+function promocoes() {
+  const M = $('#main'); const L = D.produtos;
+  const ativas = L.filter(emPromo).length;
+  M.innerHTML = `<h2>Promoções</h2><p class="mute">Peças em promoção aparecem com o preço riscado, o selo de desconto, a aba "Promoções" no catálogo e no menu, e uma faixa na página inicial. ${ativas} peça(s) em promoção agora.</p>
+  <div class="card"><h3>Aplicar desconto às peças marcadas</h3><div class="row"><div><label>Desconto (%)</label><input id="pct" type="number" min="1" max="90" value="10"></div><div><label>Válido até (opcional)</label><input id="ate" type="date"></div><button class="pri fix" id="aplica" style="align-self:end">Aplicar</button><button class="fix" id="tira" style="align-self:end">Tirar promoção das marcadas</button></div>
+  <p class="mute">Dica: para uma campanha, crie também um slide no Carrossel com o botão levando para "Promoções".</p></div>
+  <div class="card" style="overflow-x:auto"><table><tr><th><input type="checkbox" id="todas" aria-label="Marcar todas"></th><th>Peça</th><th style="text-align:right">Preço</th><th style="text-align:right">Promocional</th><th style="text-align:right">Desconto</th><th>Até</th></tr>
+  ${L.map((p, i) => `<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(p.n)}${p.ativo === false ? ' <span class="tag off">Oculta</span>' : ''}</td><td class="n">${brl(p.p)}</td>
+  <td class="n"><input type="number" step="0.01" min="0" data-pr="${i}" value="${p.promo || ''}" style="width:110px;text-align:right"></td>
+  <td class="n" data-pc="${i}">${emPromo(p) ? Math.round((1 - p.promo / p.p) * 100) + '%' : (p.promo ? '<span class="mute">expirada</span>' : '')}</td>
+  <td><input type="date" data-at="${i}" value="${esc(p.promoAte || '')}" style="width:150px"></td></tr>`).join('')}</table></div>`;
+  $('#todas').onchange = e => M.querySelectorAll('[data-i]').forEach(c => c.checked = e.target.checked);
+  const marcadas = () => [...M.querySelectorAll('[data-i]:checked')].map(c => +c.dataset.i);
+  $('#aplica').onclick = () => { const pct = parseFloat($('#pct').value || 0); if (!(pct > 0 && pct < 91)) return; const ate = $('#ate').value || ''; marcadas().forEach(i => { const p = L[i]; p.promo = Math.round(p.p * (1 - pct / 100) * 100) / 100; p.promoAte = ate; }); marca(); promocoes(); };
+  $('#tira').onclick = () => { marcadas().forEach(i => { delete L[i].promo; delete L[i].promoAte; }); marca(); promocoes(); };
+  M.querySelectorAll('[data-pr]').forEach(x => x.onchange = () => { const p = L[+x.dataset.pr], v = parseFloat(x.value || 0); if (v > 0 && v < p.p) p.promo = Math.round(v * 100) / 100; else { delete p.promo; delete p.promoAte; } marca(); promocoes(); });
+  M.querySelectorAll('[data-at]').forEach(x => x.onchange = () => { const p = L[+x.dataset.at]; if (p.promo) { p.promoAte = x.value || ''; marca(); promocoes(); } });
+}
+
+// ---------- carrossel ----------
+function carrossel() {
+  const M = $('#main'); const L = D.campanhas || (D.campanhas = []);
+  M.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>Carrossel do Início</h2><button class="pri fix" id="novo">+ Novo slide</button></div><div id="lista"></div>`;
+  const box = $('#lista');
+  L.forEach((c, i) => {
+    const d = document.createElement('div'); d.className = 'card';
+    const lk = LINKS.some(([k]) => k === c.link) ? c.link : (c.link || '').replace(/\.html.*$/, '');
+    d.innerHTML = `<div class="row"><h3>Slide ${i + 1}${c.ativo === false ? ' <span class="tag off">Oculto</span>' : ''}</h3><button class="peq fix" data-up>↑</button><button class="peq fix" data-dn>↓</button><button class="peq fix" data-at>${c.ativo === false ? 'Mostrar' : 'Ocultar'}</button><button class="peq perigo fix" data-rm>Excluir</button></div>
+    <div class="row"><div><label>Selo</label><input data-k="selo" value="${esc(c.selo)}"></div><div><label>Título</label><input data-k="titulo" value="${esc(c.titulo)}"></div></div>
+    <label>Texto</label><input data-k="texto" value="${esc(c.texto)}">
+    <div class="row"><div><label>Botão</label><input data-k="botao" value="${esc(c.botao)}"></div><div><label>Leva para</label><select data-k="link">${LINKS.map(([k, t]) => `<option value="${k}" ${k === lk ? 'selected' : ''}>${t}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label>Enquadramento da foto</label><select data-k="posicao">${['topo', 'centro', 'baixo'].map(x => `<option ${x === c.posicao ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div><label>Texto sobre a foto</label><select data-k="tom"><option value="escuro" ${c.tom !== 'claro' ? 'selected' : ''}>claro (foto escura)</option><option value="claro" ${c.tom === 'claro' ? 'selected' : ''}>escuro (foto clara)</option></select></div></div><label>Foto</label>`;
+    d.appendChild(campoFoto(c.foto, n => { c.foto = n; marca(); }));
+    d.querySelectorAll('[data-k]').forEach(x => x.oninput = x.onchange = () => { c[x.dataset.k] = x.value; marca(); });
+    d.querySelector('[data-up]').onclick = () => { if (i) { [L[i - 1], L[i]] = [L[i], L[i - 1]]; marca(); carrossel(); } };
+    d.querySelector('[data-dn]').onclick = () => { if (i < L.length - 1) { [L[i + 1], L[i]] = [L[i], L[i + 1]]; marca(); carrossel(); } };
+    d.querySelector('[data-at]').onclick = () => { c.ativo = c.ativo === false; marca(); carrossel(); };
+    d.querySelector('[data-rm]').onclick = e => { const b = e.target; if (b.dataset.conf) { L.splice(i, 1); marca(); carrossel(); } else { b.dataset.conf = 1; b.textContent = 'Confirmar'; } };
+    box.appendChild(d);
+  });
+  $('#novo').onclick = () => { L.push({ selo: '', titulo: 'Novo slide', texto: '', foto: '', posicao: 'centro', botao: 'Ver catálogo', link: 'catalogo', tom: 'escuro', ativo: true }); marca(); carrossel(); };
+}
+
+// ---------- textos ----------
+function textos() {
+  const T = D.textos || (D.textos = {});
+  const M = $('#main'); M.innerHTML = '<h2 style="margin-bottom:12px">Textos do site</h2>';
+  const sec = (titulo, onde) => { const c = document.createElement('div'); c.className = 'card'; c.innerHTML = `<h3>${titulo}</h3><div class="mute">${onde}</div>`; M.appendChild(c); return c; };
+  const texto = (c, k, rot) => { c.insertAdjacentHTML('beforeend', `<label>${rot}</label><textarea>${esc(T[k])}</textarea>`); c.lastElementChild.oninput = e => { T[k] = e.target.value; marca(); }; };
+  const lista = (c, k, campos) => {
+    const L = T[k] || (T[k] = []); const w = document.createElement('div'); c.appendChild(w);
+    const des = () => {
+      w.innerHTML = L.map((x, i) => `<div class="row" style="margin-top:6px">${campos.map(([f, r]) => `<input data-i="${i}" data-f="${f}" placeholder="${r}" value="${esc(typeof x === 'string' ? x : x[f])}">`).join('')}<button class="peq perigo fix" data-rm="${i}">✕</button></div>`).join('') + '<button class="peq" data-add style="margin-top:6px">+ Adicionar</button>';
+    };
+    des();
+    w.oninput = e => { const x = e.target; if (x.dataset.f == null) return; if (campos.length === 1 && campos[0][0] === '') L[+x.dataset.i] = x.value; else L[+x.dataset.i][x.dataset.f] = x.value; marca(); };
+    w.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.add != null) L.push(campos.length === 1 && campos[0][0] === '' ? '' : Object.fromEntries(campos.map(([f]) => [f, '']))); else L.splice(+b.dataset.rm, 1); marca(); des(); };
+  };
+  let c = sec('Início', 'Apresentação e destaques abaixo do carrossel'); texto(c, 'apresentacao', 'Apresentação'); c.insertAdjacentHTML('beforeend', '<label>Destaques</label>'); lista(c, 'destaques', [['titulo', 'Destaque (ex.: P–GG)'], ['texto', 'Explicação']]);
+  c = sec('Pagamento e entrega', 'Cartões da página de pagamento'); c.insertAdjacentHTML('beforeend', '<label>Formas de pagamento</label>'); lista(c, 'pagamentos', [['titulo', 'Forma'], ['texto', 'Detalhe']]); c.insertAdjacentHTML('beforeend', '<label>Entrega</label>'); lista(c, 'entrega', [['titulo', 'Título'], ['texto', 'Detalhe']]);
+  c = sec('Guia de tamanhos', 'Medidas do corpo em cm'); texto(c, 'tamanhos_nota', 'Nota'); c.insertAdjacentHTML('beforeend', '<label>Tabela</label>'); lista(c, 'tamanhos', [['tamanho', 'Tamanho'], ['busto', 'Busto'], ['cintura', 'Cintura'], ['quadril', 'Quadril']]);
+  c = sec('Quem somos', 'Texto e valores da marca'); c.insertAdjacentHTML('beforeend', '<label>Parágrafos</label>'); lista(c, 'quem_texto', [['', 'Parágrafo']]); c.insertAdjacentHTML('beforeend', '<label>Valores</label>'); lista(c, 'valores', [['titulo', 'Valor'], ['texto', 'Explicação']]);
+}
+
+// ---------- frete ----------
+function frete() {
+  const F = D.frete;
+  const M = $('#main');
+  M.innerHTML = `<h2 style="margin-bottom:6px">Frete por região</h2><p class="mute">Valores para 1 peça. PAC e SEDEX somam o acréscimo abaixo a cada peça extra; Mini Envios só aparece para 1 peça.</p>
+  <div class="card"><label>Acréscimo por peça extra (R$)</label><input id="extra" type="number" step="0.01" value="${D.extra ?? 0}" style="max-width:160px"></div><div id="regs"></div>`;
+  $('#extra').oninput = e => { D.extra = parseFloat(e.target.value || 0); marca(); };
+  const box = $('#regs');
+  Object.keys(REG).forEach(k => {
+    const r = F[k] || (F[k] = { nome: REG[k], ops: [] }); const c = document.createElement('div'); c.className = 'card';
+    const des = () => {
+      c.innerHTML = `<h3>${esc(r.nome)}</h3><table><tr><th>Modalidade</th><th>Preço (R$)</th><th>Prazo</th><th></th></tr>${r.ops.map((o, i) => `<tr><td><input data-i="${i}" data-j="0" value="${esc(o[0])}"></td><td><input type="number" step="0.01" data-i="${i}" data-j="1" value="${o[1]}"></td><td><input data-i="${i}" data-j="2" value="${esc(o[2])}"></td><td><button class="peq perigo" data-rm="${i}">✕</button></td></tr>`).join('')}</table><button class="peq" data-add style="margin-top:6px">+ Modalidade</button>`;
+    };
+    des();
+    c.oninput = e => { const x = e.target; if (x.dataset.i == null) return; r.ops[+x.dataset.i][+x.dataset.j] = x.dataset.j === '1' ? parseFloat(x.value || 0) : x.value; marca(); };
+    c.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.add != null) r.ops.push(['', 0, '']); else r.ops.splice(+b.dataset.rm, 1); marca(); des(); };
+    box.appendChild(c);
+  });
+}
+
+// ---------- clientes ----------
+async function clientes() {
+  const M = $('#main'); M.innerHTML = '<h2>Clientes cadastradas</h2><p class="mute">Cadastros feitos na página "Cadastre-se" do site.</p><div class="card" id="cl">Carregando…</div>';
+  const s = await getDocs(query(collection(db, 'clientes'), orderBy('criadoEm', 'desc'), limit(500)));
+  const L = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  const dt = x => x.criadoEm && x.criadoEm.toDate ? x.criadoEm.toDate().toLocaleDateString('pt-BR') : '';
+  if (!L.length) { $('#cl').textContent = 'Nenhum cadastro ainda.'; return; }
+  $('#cl').innerHTML = `<div class="row" style="margin-bottom:8px"><b>${L.length} cadastro(s)</b><button class="peq fix" id="csv">Baixar planilha (CSV)</button></div>
+  <div style="overflow-x:auto"><table><tr><th>Data</th><th>Nome</th><th>WhatsApp</th><th>Cidade</th><th>Aniversário</th><th>Tamanho</th><th></th></tr>${L.map(x => `<tr><td>${dt(x)}</td><td>${esc(x.nome)}</td><td><a href="https://wa.me/55${String(x.whatsapp || '').replace(/\D/g, '')}" target="_blank" rel="noopener">${esc(x.whatsapp)}</a></td><td>${esc(x.cidade)}</td><td>${esc(x.aniversario)}</td><td>${esc(x.tamanho)}</td><td><button class="peq perigo" data-del="${x.id}">Apagar</button></td></tr>`).join('')}</table></div>`;
+  $('#csv').onclick = () => {
+    const linhas = [['Data', 'Nome', 'WhatsApp', 'Cidade', 'Aniversário', 'Tamanho'], ...L.map(x => [dt(x), x.nome, x.whatsapp, x.cidade, x.aniversario, x.tamanho])];
+    const csv = '﻿' + linhas.map(l => l.map(v => '"' + String(v ?? '').replace(/"/g, '""') + '"').join(';')).join('\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = 'clientes-belle-usar.csv'; a.click();
+  };
+  $('#cl').onclick = async e => { const b = e.target.closest('[data-del]'); if (!b) return; if (!b.dataset.conf) { b.dataset.conf = 1; b.textContent = 'Confirmar'; return; } await deleteDoc(doc(db, 'clientes', b.dataset.del)); clientes(); };
+}
+
+// ---------- configurações ----------
+async function config() {
+  const M = $('#main');
+  const a = await getDoc(doc(db, 'config', 'admins')); const emails = a.exists() ? a.data().emails || [] : [];
+  M.innerHTML = `<h2 style="margin-bottom:12px">Configurações</h2>
+  <div class="card"><h3>Quem pode acessar a Gestão</h3><p class="mute">A conta principal sempre tem acesso. Adicione aqui o Gmail da sua sócia (um por linha). Para ela também enviar fotos, o e-mail precisa entrar nas regras do Storage (peça ao Claude).</p><textarea id="ad">${esc(emails.join('\n'))}</textarea><button class="pri" id="sad" style="margin-top:8px">Salvar acessos</button> <span id="mad"></span></div>
+  <div class="card"><h3>Versões publicadas</h3><p class="mute">Cada publicação guarda uma cópia. Para voltar a uma versão, carregue-a e publique de novo.</p><div id="hist">Carregando…</div></div>`;
+  $('#sad').onclick = async () => { const L = $('#ad').value.split(/\s+/).map(s => s.trim().toLowerCase()).filter(s => s.includes('@')); await setDoc(doc(db, 'config', 'admins'), { emails: L }); $('#mad').textContent = 'Salvo.'; };
+  const h = await getDocs(query(collection(db, 'historico'), orderBy('em', 'desc'), limit(15)));
+  $('#hist').innerHTML = h.empty ? 'Nenhuma publicação ainda.' : '<table>' + h.docs.map(d => { const x = d.data(); return `<tr><td>${x.em && x.em.toDate ? x.em.toDate().toLocaleString('pt-BR') : ''}</td><td>${esc(x.por)}</td><td><button class="peq" data-v="${d.id}">Carregar esta versão</button></td></tr>`; }).join('') + '</table>';
+  $('#hist').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const x = h.docs.find(d => d.id === b.dataset.v).data(); D = JSON.parse(x.json); marca(); b.textContent = 'Carregada: confira e publique'; };
+}
+
+// ---------- indicadores ----------
+let dias = 30;
+const ROT = {
+  ev_clique_comprar_whatsapp: 'Cliques em "comprar" (WhatsApp)', ev_clique_enviar_pedido: 'Pedidos enviados pela sacola', ev_adicionou_sacola: 'Peças adicionadas à sacola',
+  ev_clique_whatsapp_menu: 'WhatsApp pelo menu', ev_clique_whatsapp_duvida: 'WhatsApp para dúvidas', ev_calculou_frete: 'Cálculos de frete', ev_cadastro_enviado: 'Cadastros enviados',
+  ev_clique_campanha: 'Cliques no carrossel', ev_abriu_foto: 'Fotos ampliadas', ev_zoom_foto: 'Zoom nas fotos', ev_filtro_categoria: 'Filtros de categoria', ev_filtro_tamanho: 'Filtros de tamanho',
+  ev_escolheu_cor: 'Escolhas de cor', ev_escolheu_tamanho: 'Escolhas de tamanho', ev_abriu_menu: 'Aberturas do menu'
+};
+const PAG = { pg_index: 'Início', pg_catalogo: 'Catálogo', pg_pagamento: 'Pagamento e entrega', pg_tamanhos: 'Guia de tamanhos', 'pg_quem_somos': 'Quem somos', pg_cadastro: 'Cadastre-se' };
+async function indicadores() {
+  const M = $('#main');
+  M.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>Indicadores do site</h2><select id="per" class="fix" style="width:auto">${[7, 30, 90].map(n => `<option value="${n}" ${n === dias ? 'selected' : ''}>Últimos ${n} dias</option>`).join('')}</select></div><div id="ind">Carregando…</div>`;
+  $('#per').onchange = e => { dias = +e.target.value; indicadores(); };
+  const fmt = d => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(d);
+  const hoje = new Date(), ini = new Date(hoje.getTime() - (dias - 1) * 864e5);
+  const s = await getDocs(query(collection(db, 'metricas'), where(documentId(), '>=', fmt(ini)), where(documentId(), '<=', fmt(hoje))));
+  const porDia = {}; s.docs.forEach(d => porDia[d.id] = d.data());
+  const T = {}; Object.values(porDia).forEach(x => { for (const k in x) T[k] = (T[k] || 0) + x[k]; });
+  const g = k => T[k] || 0;
+  const contatos = g('ev_clique_comprar_whatsapp') + g('ev_clique_enviar_pedido') + g('ev_clique_whatsapp_menu') + g('ev_clique_whatsapp_duvida');
+  const conv = g('sessoes') ? (100 * contatos / g('sessoes')) : 0;
+  const lista = [];
+  for (let t = ini.getTime(); t <= hoje.getTime() + 1; t += 864e5) lista.push(fmt(new Date(t)));
+  const uniq = [...new Set(lista)];
+  const mx = Math.max(1, ...uniq.map(d => (porDia[d] || {}).visitas || 0));
+  const W = 900, H = 160, bw = W / uniq.length;
+  const svg = `<svg viewBox="0 0 ${W} ${H + 22}" style="width:100%;height:auto" role="img" aria-label="Visitas por dia">${uniq.map((d, i) => { const v = (porDia[d] || {}).visitas || 0, h = v / mx * H; return `<rect class="barra" x="${i * bw + 1}" y="${H - h}" width="${Math.max(1, bw - 2)}" height="${h}"><title>${d.split('-').reverse().slice(0, 2).join('/')}: ${v} visitas</title></rect>`; }).join('')}
+    <text x="0" y="${H + 16}" font-size="12" fill="#7d5560">${uniq[0].split('-').reverse().slice(0, 2).join('/')}</text><text x="${W}" y="${H + 16}" font-size="12" fill="#7d5560" text-anchor="end">${uniq[uniq.length - 1].split('-').reverse().slice(0, 2).join('/')}</text><text x="0" y="12" font-size="12" fill="#7d5560">máx. ${mx}/dia</text></svg>`;
+  const prods = {}; for (const k in T) { const m = k.match(/^prod_(.+?)__(.+)$/); if (m) { (prods[m[1]] = prods[m[1]] || {})[m[2]] = (prods[m[1]][m[2]] || 0) + T[k]; } }
+  const nomeP = id => { const x = D.produtos.find(p => p.id.replace(/-/g, '_') === id); return x ? x.n : id.replace(/_/g, ' '); };
+  const PR = Object.entries(prods).map(([id, v]) => ({ n: nomeP(id), ver: (v.abriu_foto || 0) + (v.zoom_foto || 0), cor: (v.escolheu_cor || 0) + (v.escolheu_tamanho || 0), sac: v.adicionou_sacola || 0, wa: v.clique_comprar_whatsapp || 0 })).sort((a, b) => (b.wa + b.sac) - (a.wa + a.sac) || b.ver - a.ver);
+  const tab = (titulo, linhas, cab) => `<div class="card"><h3>${titulo}</h3>${linhas.length ? `<table><tr>${cab.map((c, i) => `<th${i ? ' style="text-align:right"' : ''}>${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map((c, i) => `<td${i ? ' class="n"' : ''}>${typeof c === 'number' ? c.toLocaleString('pt-BR') : esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="mute">Sem dados no período.</p>'}</div>`;
+  const orig = Object.keys(T).filter(k => k.startsWith('orig_')).map(k => [k.slice(5).replace(/_/g, ' '), T[k]]).sort((a, b) => b[1] - a[1]);
+  const pags = Object.keys(PAG).map(k => [PAG[k], g(k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  const evs = Object.keys(ROT).map(k => [ROT[k], g(k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  $('#ind').innerHTML = (s.empty ? '<div class="aviso">Ainda não há dados neste período. Os indicadores começam a contar a partir do momento em que o site estiver ligado ao Firebase.</div>' : '') + `
+  <div class="kpis">
+   <div class="kpi"><b>${g('visitas').toLocaleString('pt-BR')}</b><span>Páginas vistas</span></div>
+   <div class="kpi"><b>${g('sessoes').toLocaleString('pt-BR')}</b><span>Visitas (sessões)</span></div>
+   <div class="kpi"><b>${contatos.toLocaleString('pt-BR')}</b><span>Contatos pelo WhatsApp</span></div>
+   <div class="kpi"><b>${g('ev_clique_enviar_pedido').toLocaleString('pt-BR')}</b><span>Pedidos enviados pela sacola</span></div>
+   <div class="kpi"><b>${g('ev_adicionou_sacola').toLocaleString('pt-BR')}</b><span>Adições à sacola</span></div>
+   <div class="kpi"><b>${conv.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b><span>Visitas que chamaram no WhatsApp</span></div>
+   <div class="kpi"><b>${g('ev_cadastro_enviado').toLocaleString('pt-BR')}</b><span>Cadastros de clientes</span></div>
+   <div class="kpi"><b>${g('sessoes') ? Math.round(100 * g('disp_celular') / g('sessoes')) : 0}%</b><span>Visitas pelo celular</span></div>
+  </div>
+  <div class="card"><h3>Páginas vistas por dia</h3>${svg}</div>
+  ${tab('Peças que mais atraem', PR.slice(0, 15).map(x => [x.n, x.ver, x.cor, x.sac, x.wa]), ['Peça', 'Fotos abertas', 'Cor/tamanho', 'Sacola', 'WhatsApp'])}
+  <div class="grid">${tab('De onde vêm as visitas', orig, ['Origem', 'Visitas'])}${tab('Páginas mais vistas', pags, ['Página', 'Vistas'])}</div>
+  ${tab('Tudo o que as clientes fizeram no site', evs, ['Ação', 'Vezes'])}
+  <p class="mute">Para mapas de calor e gravações das visitas, use o <a href="https://clarity.microsoft.com/projects/view/zpka8mhp7g/dashboard" target="_blank" rel="noopener">Microsoft Clarity</a>. Dica: nos links do Instagram, use <code>belleusar.com.br/?origem=instagram</code> para ver quantas visitas vieram de lá.</p>`;
+}
+</script>
+</body>
+</html>

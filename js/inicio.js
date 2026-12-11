@@ -1,5 +1,5 @@
 /* Início: carrossel de campanhas e vitrine de novidades */
-(function(){
+BU.pronto(function(){
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -23,6 +23,8 @@ carr.addEventListener('touchstart',()=>clearInterval(timer),{passive:true});carr
 tr.addEventListener('click',e=>{const a=e.target.closest('a[data-camp]');if(a)ev('clique_campanha',{campanha:a.dataset.camp})});
 marca();reinicia();
 // novidades
-const PR=typeof P!=='undefined'?P:[];let L=PR.filter(p=>p.novo);if(L.length<4)L=L.concat(PR.filter(p=>!p.novo)).slice(0,4);
-$('novs').innerHTML=L.slice(0,8).map(p=>{const f=(p.cores[0]||[])[2]||'';return `<a class="mc" href="catalogo.html#p-${esc(p.id)}"><div class="mf">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:''}${p.novo?'<span class="tag">Novidade</span>':''}</div><div class="mt"><b>${esc(p.n)}</b><span>${brl(p.p)}</span></div></a>`}).join('');
-})();
+const PR=typeof P!=='undefined'?P:[];
+const mini=p=>{const f=(p.cores[0]||[])[2]||'';return `<a class="mc" href="catalogo.html#p-${esc(p.id)}"><div class="mf">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:''}${p.de?`<span class="tag promo">-${p.off}%</span>`:(p.novo?'<span class="tag">Novidade</span>':'')}</div><div class="mt"><b>${esc(p.n)}</b><span>${p.de?`<s class="de">${brl(p.de)}</s>`:''}${brl(p.p)}</span></div></a>`};
+const PRO=PR.filter(p=>p.de);if(PRO.length){$('promos').innerHTML=PRO.slice(0,8).map(mini).join('');$('promo-sec').hidden=false}let L=PR.filter(p=>p.novo);if(L.length<4)L=L.concat(PR.filter(p=>!p.novo)).slice(0,4);
+$('novs').innerHTML=L.slice(0,8).map(mini).join('');
+});

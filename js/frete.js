@@ -1,8 +1,8 @@
 /* Frete compartilhado (catálogo e página de pagamento) */
 // ===== FRETE — cotado no Melhor Envio em 07/12/2026, 1 peça (300 g, 20x16x4 cm).
 // [modalidade, preço R$, prazo]. Mini Envios só aparece para 1 peça. EXTRA = acréscimo por peça adicional (PAC/SEDEX).
-const EXTRA=4.5;
-/*c:frete*/const FRETE={
+var EXTRA=4.5;
+/*c:frete*/var FRETE={
  local:{nome:"Goiânia e região",ops:[["Motoboy / Uber Flash", 12.0, "no mesmo dia"], ["Retirada combinada", 0.0, "a combinar"]]},
  go:{nome:"Interior de Goiás",ops:[["Mini Envios", 13.37, "até 9 dias úteis"], ["PAC", 16.51, "até 6 dias úteis"], ["SEDEX", 20.08, "até 3 dias úteis"]]},
  co:{nome:"Centro-Oeste e DF",ops:[["Mini Envios", 13.37, "até 9 dias úteis"], ["PAC", 16.51, "até 6 dias úteis"], ["SEDEX", 20.08, "até 3 dias úteis"]]},
