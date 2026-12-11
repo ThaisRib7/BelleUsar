@@ -71,7 +71,8 @@ function render(){
    <div class="pp-op"><span class="lbl">Tamanho: <b>${tam}</b>${meu?` <em class="pp-meu">seu tamanho: ${esc(meu)}</em>`:''}</span><div>${SIZES.map(z=>`<button type="button" class="sz${est0(cor).includes(z)?'':' enc'}" data-s="${z}" aria-pressed="${z===tam}" aria-label="Tamanho ${z}${est0(cor).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
     <a href="#" class="pp-quiz" data-tamanho-quiz="produto">${meu?'Refazer o guia de tamanho':'Não sabe seu tamanho? Descubra em 1 minuto'}</a></div>
    <p class="hint pp-est">${pronta()?'<b>Pronta entrega</b>':'<b>Por encomenda</b> · chega em até 2 semanas'}</p>
-   <div class="acts pp-acts" id="ppacts"><a class="buy" id="ppwa" href="${wa('Olá, Belle Usar! Quero comprar: '+linha())}" target="_blank" rel="noopener">Comprar no WhatsApp</a><button type="button" class="add" id="ppadd">+ Sacola</button></div>
+   <div class="acts pp-acts" id="ppacts">${ON&&pronta()?'<a class="buy" id="ppwa" href="checkout.html">Comprar agora</a>':`<a class="buy wa" id="ppwa" href="${wa('Olá, Belle Usar! Quero '+(pronta()?'comprar':'encomendar')+': '+linha())}" target="_blank" rel="noopener">${pronta()?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}<button type="button" class="add" id="ppadd">+ Sacola</button></div>
+   ${ON&&pronta()?`<p class="pp-wa2">Pix ou cartão em até 3x, direto no site. <a href="${wa('Olá, Belle Usar! Quero comprar: '+linha())}" target="_blank" rel="noopener">Prefere comprar pelo WhatsApp?</a></p>`:''}
    <ul class="pp-sel"><li>Embalagem especial para presente, sob pedido</li><li>Pix, cartão ou dinheiro na entrega em Goiânia</li><li>Enviamos para todo o Brasil</li></ul>
    <details class="pp-frete"><summary>Calcular frete</summary><div class="cepr"><input id="cep2" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9" aria-label="CEP"><button type="button" id="cepok2">Calcular</button></div><div class="fops" id="fops2"></div></details>
   </div>
@@ -89,13 +90,15 @@ function render(){
   </details>
  </section>
  ${outras.length?`<section class="pp-mais" aria-labelledby="t-mais"><div class="cab"><h2 id="t-mais">Você também pode gostar</h2></div><div class="mini">${outras.map(p=>{const f=(p.cores.find(c=>c[2])||[])[2]||'';return `<a class="mc" href="produto.html?p=${encodeURIComponent(p.id)}"><div class="mf">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:''}${p.de?`<span class="tag promo">-${p.off}%</span>`:''}</div><div class="mt"><b>${esc(p.n)}</b><span>${p.de?`<s class="de">${brl(p.de)}</s>`:''}${brl(p.p)}</span></div></a>`}).join('')}</div></section>`:''}`;
- $('ppbar-n').textContent=x.n;$('ppbar-p').innerHTML=(x.de?`<s class="de">${brl(x.de)}</s>`:'')+brl(x.p);$('ppbar-wa').href=wa('Olá, Belle Usar! Quero comprar: '+linha());
+ $('ppbar-n').textContent=x.n;$('ppbar-p').innerHTML=(x.de?`<s class="de">${brl(x.de)}</s>`:'')+brl(x.p);const bw=$('ppbar-wa');if(ON&&pronta()){bw.href='checkout.html';bw.removeAttribute('target');bw.textContent='Comprar agora'}else{bw.href=wa('Olá, Belle Usar! Quero '+(pronta()?'comprar':'encomendar')+': '+linha());bw.target='_blank';bw.textContent=pronta()?'Comprar':'Encomendar'}
  liga();
 }
 // sacola compartilhada com o catálogo (fica só neste aparelho)
 const lerSac=()=>{try{return JSON.parse(localStorage.getItem('bu_sacola')||'[]')}catch(_){return []}};
 const gravaSac=b=>{try{localStorage.setItem('bu_sacola',JSON.stringify(b))}catch(_){}};
 function mostraSac(){const b=lerSac(),s=$('ppsac');if(!b.length){s.hidden=true;return}const t=b.reduce((a,i)=>a+i.p,0);s.hidden=false;s.textContent=`Sacola: ${b.length} ${b.length>1?'peças':'peça'} · ${brl(t)} · Ver e finalizar`}
+const ON=!!(window.BU_FB||{}).checkoutUrl;
+function compraAgora(local){const b=lerSac(),c=x.cores[cor][0];if(!b.some(i=>i.id===x.id&&i.cor===c&&i.tam===tam))b.push({t:linha(),p:x.p,id:x.id,cor:c,tam,e:0});gravaSac(b);ev('clique_comprar_agora',{produto:x.id,local});location.href='checkout.html'}
 function adiciona(btn){const b=lerSac();b.push({t:linha(),p:x.p,id:x.id,cor:x.cores[cor][0],tam,e:pronta()?0:1});gravaSac(b);mostraSac();ev('adicionou_sacola',{produto:x.n,tamanho:tam,local:'pagina_peca'});
  [btn,$('ppbar-add')].forEach(k=>{if(!k)return;k.textContent='Adicionado ✓';setTimeout(()=>{k.textContent='+ Sacola'},1400)})}
 function liga(){
@@ -106,7 +109,7 @@ function liga(){
  M.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{cor=+b.dataset.c;if(!est0(cor).includes(tam)&&est0(cor).length&&!(meu&&tam===meu))tam=est0(cor)[0];ev('escolheu_cor',{produto:x.id,cor:x.cores[cor][0]});render()});
  M.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tam=b.dataset.s;ev('escolheu_tamanho',{produto:x.id,tamanho:tam});render()});
  $('ppadd').onclick=e=>adiciona(e.currentTarget);
- $('ppwa').onclick=()=>ev('clique_comprar_whatsapp',{produto:x.id,local:'pagina_peca'});
+ $('ppwa').onclick=e=>{if(ON&&pronta()){e.preventDefault();compraAgora('pagina_peca')}else ev('clique_comprar_whatsapp',{produto:x.id,local:'pagina_peca'})};
  const calc=()=>{const c=limpaCep($('cep2').value);$('cep2').value=fmtCep(c);$('fops2').innerHTML=htmlOpsSimples(c,1);if(c.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(c)].nome,local:'pagina_peca'})};
  $('cepok2').onclick=calc;$('cep2').onkeydown=e=>{if(e.key==='Enter')calc()};
  const f=$('avform');f.onsubmit=async e=>{e.preventDefault();const msg=f.querySelector('.av-msg');const nota=(f.querySelector('[name=nota]:checked')||{}).value;
@@ -119,7 +122,7 @@ function liga(){
  const bar=$('ppbar');if('IntersectionObserver' in window){new IntersectionObserver(es=>{const vis=es[0].isIntersecting;bar.classList.toggle('on',!vis);bar.setAttribute('aria-hidden',vis)},{rootMargin:'0px 0px -40px 0px'}).observe($('ppacts'))}
 }
 $('ppbar-add').onclick=e=>adiciona(e.currentTarget);
-$('ppbar-wa').onclick=()=>ev('clique_comprar_whatsapp',{produto:x.id,local:'barra_fixa'});
+$('ppbar-wa').onclick=e=>{if(ON&&pronta()){e.preventDefault();compraAgora('barra_fixa')}else ev('clique_comprar_whatsapp',{produto:x.id,local:'barra_fixa'})};
 document.addEventListener('bu:tamanho',e=>{meu=e.detail||'';if(SIZES.includes(meu))tam=meu;render()});
 render();mostraSac();
 ev('viu_peca',{produto:x.id});

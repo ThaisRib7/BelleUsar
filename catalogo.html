@@ -87,7 +87,7 @@ function card(x){
   <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
   <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
   <p class="hint">${pronta?'Pronta entrega':'Por encomenda, até 2 semanas'}</p>
-  <div class="acts"><a class="buy" href="${wa('Olá, Belle Usar! Quero comprar: '+line(x))}" target="_blank" rel="noopener">Comprar no WhatsApp</a><button type="button" class="add" data-add="${x.id}">+ Sacola</button></div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
+  <div class="acts">${(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}<button type="button" class="add" data-add="${x.id}">+ Sacola</button></div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
 }
 function render(){
   const mt=meuT();$('meutam').innerHTML=mt?`Seu tamanho: <b>${mt}</b> · <button type="button" class="lnk" data-size="${mt}">ver só peças no ${mt} a pronta entrega</button> · <a href="#" data-tamanho-quiz="catalogo">refazer</a>`:`<a href="#" data-tamanho-quiz="catalogo">Não sabe seu tamanho? Descubra em 1 minuto</a>`;
@@ -109,12 +109,16 @@ function renderBag(){
   $('pagarbox').innerHTML=!n||!(window.BU_FB||{}).checkoutUrl?'':enc?`<p class="hint">${enc>1?enc+' peças são':'1 peça é'} por encomenda: finalize pelo WhatsApp (botão Enviar pedido).</p>`:'<a class="buy" href="checkout.html" id="pagar">Pagar no site · Pix ou cartão até 3x</a>';
   const tf=t+(frete?frete.v:0);
   $('tot').textContent=brl(tf)+(frete?'':' + frete');
-  $('send').href=wa('Olá, Belle Usar! Quero fazer este pedido:\n'+bag.map(b=>'• '+b.t).join('\n')+(frete?`\nFrete estimado: ${frete.n} (${frete.p}) – ${frete.v?brl(frete.v):'grátis'} – CEP ${fmtCep(cepBag)}\nTotal: ${brl(tf)}`:'\nTotal: '+brl(t)+' + frete'));
+  const waPed=wa('Olá, Belle Usar! Quero fazer este pedido:\n'+bag.map(b=>'• '+b.t).join('\n')+(frete?`\nFrete estimado: ${frete.n} (${frete.p}) – ${frete.v?brl(frete.v):'grátis'} – CEP ${fmtCep(cepBag)}\nTotal: ${brl(tf)}`:'\nTotal: '+brl(t)+' + frete'));
+  const ON=!!(window.BU_FB||{}).checkoutUrl,sd=$('send');
+  if(ON&&n&&!enc){sd.href='checkout.html';sd.removeAttribute('target');sd.textContent='Finalizar compra'}else{sd.href=waPed;sd.target='_blank';sd.textContent='Enviar pedido'}
+  if(ON&&n&&!enc)$('pagarbox').insertAdjacentHTML('beforeend',`<p class="hint" style="margin-top:6px"><a href="${waPed}" target="_blank" rel="noopener">Prefere enviar o pedido pelo WhatsApp?</a></p>`);
 }
 const ev=(n,tags)=>{try{if(!window.clarity)return;for(const k in tags||{})clarity('set',k,String(tags[k]));clarity('event',n)}catch(_){}};
 try{const q=new URLSearchParams(location.search);const o=q.get('origem')||q.get('utm_source');if(o)ev('origem_'+o.replace(/\W/g,'').slice(0,20),{origem:o})}catch(_){}
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');
+  if(a&&a.dataset.agora){e.preventDefault();const x=P.find(p=>p.id===a.dataset.agora),z=sel[x.id],c=x.cores[z.c][0];if(!bag.some(i=>i.id===x.id&&i.cor===c&&i.tam===z.s))bag.push({t:line(x),p:x.p,id:x.id,cor:c,tam:z.s,e:0});renderBag();ev('clique_comprar_agora',{produto:x.n,local:'catalogo'});location.href='checkout.html';return}
   if(a){if(a.classList.contains('buy'))ev('clique_comprar_whatsapp',{produto:(a.closest('.card')?.querySelector('h3')?.textContent)||''});
    else if(a.id==='send')ev('clique_enviar_pedido',{pecas_sacola:bag.length,frete:frete?frete.n:'sem'});
    else if(a.classList.contains('wa'))ev('clique_whatsapp_duvida');return}
