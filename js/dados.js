@@ -59,7 +59,7 @@
       const preco = Number(p.p) || 0, promo = Number(p.promo) || 0;
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
       const emPromo = promo > 0 && promo < preco && (!p.promoAte || hoje <= p.promoAte);
-      const x = { id: p.id || slug(p.n).replace(/_/g, '-'), n: p.n, c: p.c || 'Outros', p: emPromo ? promo : preco, d: p.d || '', k: K[p.c] || 'cami', cores, estoque: est, novo: p.novo ? 1 : 0 };
+      const x = { id: p.id || slug(p.n).replace(/_/g, '-'), n: p.n, c: p.c || 'Outros', p: emPromo ? promo : preco, d: p.d || '', k: K[p.c] || 'cami', cores, estoque: est, novo: p.novo ? 1 : 0, fotos: (p.fotos || []).filter(Boolean) };
       if (emPromo) { x.de = preco; x.off = Math.round((1 - promo / preco) * 100); if (p.promoAte) x.ate = p.promoAte; }
       return x;
     });
@@ -68,6 +68,11 @@
     if (camps.length) { if (typeof CAMPANHAS !== 'undefined') CAMPANHAS = camps; else window.CAMPANHAS = camps; }
     if (D.frete && typeof FRETE !== 'undefined') { FRETE = D.frete; if (D.extra != null) EXTRA = Number(D.extra) || 0; }
     textos(D.textos);
+    if (D.textos && Array.isArray(D.textos.tamanhos) && D.textos.tamanhos.length) window.BU_TAM = D.textos.tamanhos;
+    // avaliações aprovadas (só primeiro nome, cidade, nota, texto e foto)
+    const A = (D.avaliacoes || []).filter(a => a && a.produto && a.nota >= 1 && a.nota <= 5);
+    window.AVAL = A;
+    prods.forEach(x => { const l = A.filter(a => a.produto === x.id); if (l.length) { x.nAval = l.length; x.media = Math.round(l.reduce((s, a) => s + Number(a.nota), 0) / l.length * 10) / 10; } });
     if (prods.some(x => x.de)) menuPromo();
     return true;
   }
@@ -122,6 +127,13 @@
     try { evOrig(nome, tags); } catch (_) { }
     soma('ev_' + nome);
     if (tags && tags.produto) soma('prod_' + slug(idDe(tags.produto)) + '__' + slug(nome), 1, true);
+  };
+  // avaliação enviada pela cliente: entra como pendente e só aparece no site depois de aprovada na Gestão
+  BU.enviaAvaliacao = function (v) {
+    const S = x => ({ stringValue: String(x || '').slice(0, 1000) });
+    const f = { produto: S(v.produto), nome: S(v.nome).stringValue ? { stringValue: String(v.nome).slice(0, 60) } : S(''), nota: { integerValue: String(Math.max(1, Math.min(5, parseInt(v.nota) || 0))) },
+      texto: S(v.texto), cidade: { stringValue: String(v.cidade || '').slice(0, 60) }, status: { stringValue: 'pendente' }, consentimento: { booleanValue: true }, criadoEm: { timestampValue: new Date().toISOString() } };
+    return fetch(`${BASE}/avaliacoes?key=${CFG.apiKey}`, { method: 'POST', body: JSON.stringify({ fields: f }), headers: { 'Content-Type': 'application/json' } }).then(r => r.ok);
   };
   // cadastro de clientes: guarda no Firebase além de abrir o WhatsApp
   BU.salvaCliente = function (c) {

@@ -80,11 +80,11 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612102234"></script>
+<script src="js/firebase-config.js?v=202612111935"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, addDoc, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const $ = s => document.querySelector(s);
@@ -144,12 +144,12 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
 }
-function mostra() { ({ indicadores, pecas, promocoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ indicadores, pecas, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file) {
@@ -211,6 +211,8 @@ function editaPeca(i) {
   <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
   <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e os tamanhos a pronta entrega)</span></h3><div id="cores"></div>
   <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
+  <h3 style="margin-top:14px">Fotos extras <span class="mute">(detalhe da renda, costas, no corpo; aparecem na galeria da página da peça)</span></h3>
+  <div class="row" id="extras" style="justify-content:flex-start"></div><input type="file" accept="image/*" multiple id="maisfotos"><div class="mute" id="mfmsg"></div>
   <div class="row" style="margin-top:16px">${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="pri fix" data-ok>Salvar peça</button></div><p class="erro" id="ferr"></p></div>`;
   document.body.appendChild(m);
   const desenhaCores = () => {
@@ -229,6 +231,11 @@ function editaPeca(i) {
   };
   desenhaCores();
   m.querySelector('#maiscor').onclick = () => { p.cores.push(['', '#f2b8c6', '', []]); desenhaCores(); };
+  p.fotos = p.fotos || [];
+  const desenhaExtras = () => { const b = m.querySelector('#extras'); b.innerHTML = p.fotos.map((u, k) => `<div class="fix" style="position:relative"><img class="thumb" src="${esc(fotoSrc(u))}" alt=""><button class="peq perigo" data-rmf="${k}" style="position:absolute;top:2px;right:2px;padding:0 7px" title="Remover">✕</button></div>`).join('') || '<span class="mute">Nenhuma foto extra.</span>';
+    b.querySelectorAll('[data-rmf]').forEach(x => x.onclick = () => { p.fotos.splice(+x.dataset.rmf, 1); desenhaExtras(); }); };
+  desenhaExtras();
+  m.querySelector('#maisfotos').onchange = async e => { const fs = [...e.target.files]; const msg = m.querySelector('#mfmsg'); for (let k = 0; k < fs.length; k++) { msg.textContent = `Enviando ${k + 1} de ${fs.length}…`; try { p.fotos.push(await enviaFoto(fs[k])); desenhaExtras(); } catch (er) { msg.textContent = er.message; return; } } msg.textContent = 'Fotos enviadas. Salve a peça e publique.'; e.target.value = ''; };
   m.onclick = e => {
     if (e.target.closest('[data-x]') || e.target === m) m.remove();
     else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
@@ -265,6 +272,54 @@ function promocoes() {
   $('#tira').onclick = () => { marcadas().forEach(i => { delete L[i].promo; delete L[i].promoAte; }); marca(); promocoes(); };
   M.querySelectorAll('[data-pr]').forEach(x => x.onchange = () => { const p = L[+x.dataset.pr], v = parseFloat(x.value || 0); if (v > 0 && v < p.p) p.promo = Math.round(v * 100) / 100; else { delete p.promo; delete p.promoAte; } marca(); promocoes(); });
   M.querySelectorAll('[data-at]').forEach(x => x.onchange = () => { const p = L[+x.dataset.at]; if (p.promo) { p.promoAte = x.value || ''; marca(); promocoes(); } });
+}
+
+// ---------- avaliações ----------
+const estrelasTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+async function avaliacoes() {
+  const M = $('#main'); const A = D.avaliacoes || (D.avaliacoes = []);
+  const nomeP = id => (D.produtos.find(p => p.id === id) || {}).n || id;
+  M.innerHTML = `<h2>Avaliações</h2><p class="mute">As clientes avaliam pela página de cada peça. Nada aparece no site antes de vocês aprovarem e publicarem. Só o primeiro nome e a cidade são mostrados.</p>
+  <div class="card"><h3>Aguardando aprovação</h3><div id="pend">Carregando…</div></div>
+  <div class="card"><div class="row"><h3>Publicadas no site (${A.length})</h3><button class="peq fix" id="nova">+ Cadastrar avaliação recebida pelo WhatsApp</button></div><div id="pub"></div></div>`;
+  const pub = () => {
+    $('#pub').innerHTML = A.length ? A.map((a, i) => `<div class="card" style="margin:8px 0"><div class="row"><div><b>${esc(nomeP(a.produto))}</b> · <span style="color:#9a6a2c">${estrelasTxt(+a.nota)}</span><div>${esc(a.texto)}</div><div class="mute">${esc(a.nome)}${a.cidade ? ' · ' + esc(a.cidade) : ''}${a.data ? ' · ' + esc(a.data) : ''}</div></div><div class="fix" style="display:grid;gap:6px;justify-items:end">${a.foto ? `<img class="thumb" src="${esc(fotoSrc(a.foto))}" alt="">` : ''}<label class="peq" style="border:1px solid var(--rose);border-radius:999px;padding:3px 10px;cursor:pointer;color:var(--ink)">${a.foto ? 'Trocar foto' : '+ Foto'}<input type="file" accept="image/*" data-foto="${i}" hidden></label>${a.foto ? `<button class="peq" data-semfoto="${i}">Tirar foto</button>` : ''}<button class="peq perigo" data-tira="${i}">Tirar do site</button></div></div></div>`).join('') : '<p class="mute">Nenhuma avaliação publicada ainda.</p>';
+    $('#pub').querySelectorAll('[data-foto]').forEach(x => x.onchange = async e => { const f = e.target.files[0]; if (!f) return; try { A[+x.dataset.foto].foto = await enviaFoto(f); marca(); pub(); } catch (er) { alert(er.message); } });
+    $('#pub').querySelectorAll('[data-semfoto]').forEach(x => x.onclick = () => { delete A[+x.dataset.semfoto].foto; marca(); pub(); });
+    $('#pub').querySelectorAll('[data-tira]').forEach(x => x.onclick = () => { if (!x.dataset.conf) { x.dataset.conf = 1; x.textContent = 'Confirmar'; return; } A.splice(+x.dataset.tira, 1); marca(); avaliacoes(); });
+  };
+  pub();
+  $('#nova').onclick = () => editaAval({ produto: D.produtos[0] && D.produtos[0].id, nota: 5, texto: '', nome: '', cidade: '' }, v => { A.unshift(v); marca(); avaliacoes(); });
+  const s = await getDocs(query(collection(db, 'avaliacoes'), where('status', '==', 'pendente'), limit(200)));
+  const L = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.criadoEm?.seconds || 0) - (a.criadoEm?.seconds || 0));
+  $('#pend').innerHTML = L.length ? L.map(a => `<div class="card" style="margin:8px 0"><div class="row"><div><b>${esc(nomeP(a.produto))}</b> · <span style="color:#9a6a2c">${estrelasTxt(+a.nota)}</span><div>${esc(a.texto)}</div><div class="mute">${esc(a.nome)}${a.cidade ? ' · ' + esc(a.cidade) : ''} · ${a.criadoEm?.toDate ? a.criadoEm.toDate().toLocaleDateString('pt-BR') : ''}</div></div><div class="fix" style="display:grid;gap:6px"><button class="pri peq" data-ok="${a.id}">Aprovar</button><button class="peq" data-ed="${a.id}">Editar e aprovar</button><button class="peq perigo" data-rec="${a.id}">Recusar</button></div></div></div>`).join('') : '<p class="mute">Nenhuma avaliação nova.</p>';
+  const aprova = async (a, v) => { A.unshift({ produto: v.produto, nota: +v.nota, texto: v.texto, nome: v.nome, cidade: v.cidade || '', foto: v.foto || '', data: a.criadoEm?.toDate ? a.criadoEm.toDate().toISOString().slice(0, 10) : hojeSP() }); await updateDoc(doc(db, 'avaliacoes', a.id), { status: 'aprovada' }); marca(); avaliacoes(); };
+  $('#pend').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return; const a = L.find(x => x.id === (b.dataset.ok || b.dataset.ed || b.dataset.rec)); if (!a) return;
+    if (b.dataset.ok) aprova(a, a);
+    else if (b.dataset.ed) editaAval({ ...a }, v => aprova(a, v));
+    else if (b.dataset.rec) { if (!b.dataset.conf) { b.dataset.conf = 1; b.textContent = 'Confirmar recusa'; return; } await deleteDoc(doc(db, 'avaliacoes', a.id)); avaliacoes(); }
+  };
+}
+function editaAval(a, salvar) {
+  const m = document.createElement('div'); m.className = 'modal';
+  m.innerHTML = `<div class="card"><div class="row"><h2>Avaliação</h2><button class="fix" data-x>Fechar</button></div>
+  <label>Peça</label><select id="ap">${D.produtos.map(p => `<option value="${esc(p.id)}" ${p.id === a.produto ? 'selected' : ''}>${esc(p.n)}</option>`).join('')}</select>
+  <div class="row"><div><label>Nota</label><select id="an">${[5, 4, 3, 2, 1].map(n => `<option ${n == a.nota ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label>Primeiro nome</label><input id="anm" value="${esc(a.nome)}"></div><div><label>Cidade</label><input id="ac" value="${esc(a.cidade || '')}"></div></div>
+  <label>Comentário</label><textarea id="at">${esc(a.texto)}</textarea>
+  <label>Foto (opcional)</label><div id="af"></div>
+  <p class="mute">Publique só com autorização da cliente.</p>
+  <div class="row"><span></span><button class="pri fix" data-ok>Salvar</button></div><p class="erro" id="aerr"></p></div>`;
+  document.body.appendChild(m);
+  m.querySelector('#af').appendChild(campoFoto(a.foto || '', u => { a.foto = u; }));
+  m.onclick = e => {
+    if (e.target.closest('[data-x]') || e.target === m) m.remove();
+    else if (e.target.closest('[data-ok]')) {
+      const v = { produto: m.querySelector('#ap').value, nota: +m.querySelector('#an').value, nome: m.querySelector('#anm').value.trim().split(/\s+/)[0], cidade: m.querySelector('#ac').value.trim(), texto: m.querySelector('#at').value.trim(), foto: a.foto || '' };
+      if (!v.nome || !v.texto) { m.querySelector('#aerr').textContent = 'Preencha nome e comentário.'; return; }
+      m.remove(); salvar(v);
+    }
+  };
 }
 
 // ---------- carrossel ----------
