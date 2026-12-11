@@ -28,4 +28,25 @@ Projeto `belleusar-96bde`, banco Firestore `belleusar`, Storage `belleusar-96bde
 Regras de segurança do banco e do Storage ficam só no console do Firebase (não no repositório) (fotos: leitura pública, envio só por e-mails autorizados).
 Para dar acesso à sócia: Gestão > Configurações (banco) e incluir o e-mail dela na lista `admin()` das regras do Storage.
 
+## Alerta de tentativas de acesso
+
+Quando uma conta Google sem permissão tenta entrar na Gestão, a página registra a tentativa na coleção `tentativas` (e-mail, data e tipo de aparelho) antes de desconectar a pessoa. A lista aparece em Gestão > Configurações, e o script `tools/alerta-acessos.gs` (Google Apps Script, na conta dona do Firebase) manda um e-mail a cada tentativa nova (confere a cada 5 minutos).
+
+Regra a incluir nas regras do Firestore (dentro de `match /databases/{database}/documents { ... }`), usando a mesma condição de administradora que as outras coleções já usam:
+
+```
+match /tentativas/{id} {
+  allow create: if request.auth != null
+    && request.resource.data.keys().hasOnly(['email', 'uid', 'em', 'aparelho'])
+    && request.resource.data.uid == request.auth.uid
+    && request.resource.data.email == request.auth.token.email
+    && request.resource.data.em == request.time
+    && request.resource.data.aparelho is string && request.resource.data.aparelho.size() <= 300;
+  allow read: if admin();   // mesma condição usada para config/admins
+  allow update, delete: if false;
+}
+```
+
+Quem não tem acesso só consegue criar o registro da própria tentativa: não lê, não altera e não apaga nada.
+
 Dica: nos links do Instagram use `belleusar.com.br/?origem=instagram` para medir as visitas que vêm de lá.

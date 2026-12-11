@@ -112,6 +112,7 @@ onAuthStateChanged(auth, async u => {
   usuario = u;
   if (!u) { $('#login').hidden = false; $('#app').hidden = true; return; }
   try { await carregar(); } catch (e) {
+    if (e.code === 'permission-denied') { try { await addDoc(collection(db, 'tentativas'), { email: u.email || '', uid: u.uid, em: serverTimestamp(), aparelho: String(navigator.userAgent || '').slice(0, 280) }); } catch (_) {} }
     await signOut(auth); $('#login').hidden = false; $('#app').hidden = true;
     $('#loginMsg').textContent = e.code === 'permission-denied' ? `A conta ${u.email} não tem acesso. Peça para uma sócia liberar em Configurações.` : 'Erro ao carregar: ' + (e.code || e.message);
     return;
@@ -354,8 +355,12 @@ async function config() {
   const a = await getDoc(doc(db, 'config', 'admins')); const emails = a.exists() ? a.data().emails || [] : [];
   M.innerHTML = `<h2 style="margin-bottom:12px">Configurações</h2>
   <div class="card"><h3>Quem pode acessar a Gestão</h3><p class="mute">A conta principal sempre tem acesso. Adicione aqui o Gmail da sua sócia (um por linha). Para ela também enviar fotos, o e-mail precisa entrar nas regras do Storage (peça ao Claude).</p><textarea id="ad">${esc(emails.join('\n'))}</textarea><button class="pri" id="sad" style="margin-top:8px">Salvar acessos</button> <span id="mad"></span></div>
+  <div class="card"><h3>Tentativas de acesso negadas</h3><p class="mute">Contas Google que tentaram entrar na Gestão sem permissão. Cada tentativa também gera um e-mail de alerta para a conta principal.</p><div id="tent">Carregando…</div></div>
   <div class="card"><h3>Versões publicadas</h3><p class="mute">Cada publicação guarda uma cópia. Para voltar a uma versão, carregue-a e publique de novo.</p><div id="hist">Carregando…</div></div>`;
   $('#sad').onclick = async () => { const L = $('#ad').value.split(/\s+/).map(s => s.trim().toLowerCase()).filter(s => s.includes('@')); await setDoc(doc(db, 'config', 'admins'), { emails: L }); $('#mad').textContent = 'Salvo.'; };
+  getDocs(query(collection(db, 'tentativas'), orderBy('em', 'desc'), limit(20))).then(t => {
+    $('#tent').innerHTML = t.empty ? 'Nenhuma tentativa registrada.' : '<table>' + t.docs.map(d => { const x = d.data(); return `<tr><td>${x.em && x.em.toDate ? x.em.toDate().toLocaleString('pt-BR') : ''}</td><td>${esc(x.email)}</td><td class="mute">${/Mobi|Android|iPhone/i.test(x.aparelho || '') ? 'Celular' : 'Computador'}</td></tr>`; }).join('') + '</table>';
+  }).catch(() => { $('#tent').textContent = 'Ainda não disponível: falta publicar a regra "tentativas" no Firebase (ver README).'; });
   const h = await getDocs(query(collection(db, 'historico'), orderBy('em', 'desc'), limit(15)));
   $('#hist').innerHTML = h.empty ? 'Nenhuma publicação ainda.' : '<table>' + h.docs.map(d => { const x = d.data(); return `<tr><td>${x.em && x.em.toDate ? x.em.toDate().toLocaleString('pt-BR') : ''}</td><td>${esc(x.por)}</td><td><button class="peq" data-v="${d.id}">Carregar esta versão</button></td></tr>`; }).join('') + '</table>';
   $('#hist').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; const x = h.docs.find(d => d.id === b.dataset.v).data(); D = JSON.parse(x.json); marca(); b.textContent = 'Carregada: confira e publique'; };
