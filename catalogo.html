@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css?v=202612111935">
+<link rel="stylesheet" href="css/site.css?v=202612111945">
 </head>
 <body>
 
@@ -30,18 +30,18 @@
 
 
 
-<div class="panel" id="panel" role="dialog" aria-label="Sua sacola"><h3>Sua sacola</h3><ul id="items"></ul><div class="frete"><label for="cep">Calcule o frete</label><div class="cepr"><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok">Calcular</button></div><div class="fops" id="fops"></div></div><div class="tot"><span>Total</span><span id="tot"></span></div><p class="hint">Frete estimado. Confirmamos o valor exato no WhatsApp.</p></div>
+<div class="panel" id="panel" role="dialog" aria-label="Sua sacola"><h3>Sua sacola</h3><ul id="items"></ul><div class="frete"><label for="cep">Calcule o frete</label><div class="cepr"><input id="cep" inputmode="numeric" autocomplete="postal-code" placeholder="00000-000" maxlength="9"><button type="button" id="cepok">Calcular</button></div><div class="fops" id="fops"></div></div><div class="tot"><span>Total</span><span id="tot"></span></div><p class="hint">Frete estimado. Confirmamos o valor exato no WhatsApp.</p><div class="pagar" id="pagarbox"></div></div>
 <div class="bag" id="bag"><span id="cnt"></span><button id="see" type="button">Ver</button><a id="send" href="#" target="_blank" rel="noopener">Enviar pedido</a></div>
 
 
 <footer><div class="wrap"><div><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a></div></div></footer>
 
-<script src="js/comum.js?v=202612111935"></script>
-<script src="js/frete.js?v=202612111935"></script>
-<script src="js/produtos.js?v=202612111935"></script>
-<script src="js/firebase-config.js?v=202612111935"></script>
-<script src="js/dados.js?v=202612111935"></script>
-<script src="js/tamanho.js?v=202612111935"></script>
+<script src="js/comum.js?v=202612111945"></script>
+<script src="js/frete.js?v=202612111945"></script>
+<script src="js/produtos.js?v=202612111945"></script>
+<script src="js/firebase-config.js?v=202612111945"></script>
+<script src="js/dados.js?v=202612111945"></script>
+<script src="js/tamanho.js?v=202612111945"></script>
 <script>
 BU.pronto(function(){
 const PHONE='5562992316145';
@@ -105,6 +105,8 @@ function renderBag(){
   $('bag').classList.toggle('on',n>0);if(!n)$('panel').classList.remove('on');
   $('cnt').textContent=n+(n>1?' peças · ':' peça · ')+brl(t);
   $('items').innerHTML=bag.map((b,i)=>`<li><span>${b.t}</span><button type="button" data-rm="${i}" aria-label="Remover">✕</button></li>`).join('');
+  const enc=bag.filter(b=>!b.id||b.e).length;
+  $('pagarbox').innerHTML=!n||!(window.BU_FB||{}).checkoutUrl?'':enc?`<p class="hint">${enc>1?enc+' peças são':'1 peça é'} por encomenda: finalize pelo WhatsApp (botão Enviar pedido).</p>`:'<a class="buy" href="checkout.html" id="pagar">Pagar no site · Pix ou cartão até 3x</a>';
   const tf=t+(frete?frete.v:0);
   $('tot').textContent=brl(tf)+(frete?'':' + frete');
   $('send').href=wa('Olá, Belle Usar! Quero fazer este pedido:\n'+bag.map(b=>'• '+b.t).join('\n')+(frete?`\nFrete estimado: ${frete.n} (${frete.p}) – ${frete.v?brl(frete.v):'grátis'} – CEP ${fmtCep(cepBag)}\nTotal: ${brl(tf)}`:'\nTotal: '+brl(t)+' + frete'));
@@ -126,7 +128,7 @@ document.addEventListener('click',e=>{
   else if(b.dataset.size){size=b.dataset.size;chips();render()}
   else if(b.dataset.s){sel[b.dataset.id].s=b.dataset.s;render()}
   else if(b.dataset.c){sel[b.dataset.id].c=+b.dataset.c;render()}
-  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);bag.push({t:line(x),p:x.p});renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
+  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);{const z=sel[x.id];bag.push({t:line(x),p:x.p,id:x.id,cor:x.cores[z.c][0],tam:z.s,e:est(x).includes(z.s)?0:1})}renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
   else if(b.dataset.rm){bag.splice(+b.dataset.rm,1);renderBag()}
   else if(b.id==='see'){$('panel').classList.toggle('on')}
 });

@@ -50,3 +50,9 @@ match /tentativas/{id} {
 Quem não tem acesso só consegue criar o registro da própria tentativa: não lê, não altera e não apaga nada.
 
 Dica: nos links do Instagram use `belleusar.com.br/?origem=instagram` para medir as visitas que vêm de lá.
+
+## Pagamento no site (Mercado Pago)
+
+`checkout.html` envia a sacola para a função `checkout` (pasta `functions/`, Cloud Run functions no projeto do Firebase). A função recalcula preço, promoção e frete pelo catálogo publicado, grava o pedido em `pedidos` e cria o pagamento (Checkout Pro, até 3x, Pix e cartão). A função `mpWebhook` recebe o aviso do Mercado Pago, confere o pagamento direto na API e atualiza o pedido. Os pedidos aparecem em Gestão > Pedidos.
+
+O token do Mercado Pago fica só no Secret Manager do Google Cloud (segredo `mp-access-token`), nunca no repositório nem no site. Peças por encomenda continuam só pelo WhatsApp. O botão "Pagar no site" só aparece quando `checkoutUrl` está em `js/firebase-config.js`.

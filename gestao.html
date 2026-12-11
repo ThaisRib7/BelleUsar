@@ -80,7 +80,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612111935"></script>
+<script src="js/firebase-config.js?v=202612111945"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -144,12 +144,12 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
 }
-function mostra() { ({ indicadores, pecas, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ indicadores, pecas, pedidos, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file) {
@@ -388,6 +388,35 @@ function frete() {
 }
 
 // ---------- clientes ----------
+// ---------- pedidos pagos no site (Mercado Pago) ----------
+const ST = { aguardando_pagamento: ['Aguardando pagamento', '#8a6d1d'], em_analise: ['Pagamento em análise', '#8a6d1d'], pago: ['Pago: separar e enviar', '#1d7a3a'], conferir_valor: ['Pago com valor diferente: conferir', '#a3132f'], enviado: ['Enviado', '#2b4f8a'], entregue: ['Entregue', '#555'], recusado: ['Recusado', '#999'], cancelado: ['Cancelado', '#999'], devolvido: ['Devolvido', '#999'], contestado: ['Contestado: ver no Mercado Pago', '#a3132f'] };
+async function pedidos() {
+  const M = $('#main'); M.innerHTML = '<h2>Pedidos do site</h2><p class="mute">Compras pagas pelo Mercado Pago no site. Pedidos "Aguardando pagamento" com mais de 2 dias expiram sozinhos. Lembre de tirar do estoque (aba Peças) o que for vendido e clicar em Publicar.</p><div class="row" style="margin:8px 0"><label><input type="checkbox" id="todos"> Mostrar também os não pagos</label></div><div id="pl">Carregando…</div>';
+  const s = await getDocs(query(collection(db, 'pedidos'), orderBy('criadoEm', 'desc'), limit(200)));
+  const L = s.docs.map(d => ({ id: d.id, ...d.data() }));
+  const dt = x => x && x.toDate ? x.toDate().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
+  const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+  const desenha = () => {
+    const todos = $('#todos').checked;
+    const V = L.filter(x => todos || !['aguardando_pagamento', 'recusado', 'cancelado'].includes(x.status));
+    $('#pl').innerHTML = !V.length ? '<div class="card">Nenhum pedido pago ainda.</div>' : V.map(x => {
+      const st = ST[x.status] || [x.status, '#555'], e = x.endereco, c = x.cliente || {};
+      return `<div class="card"><div class="row"><b>Pedido ${esc(x.numero)}</b><span style="color:${st[1]};font-weight:600">${esc(st[0])}</span><span class="mute">${dt(x.criadoEm)}</span><b class="fix">${brl(x.total)}</b></div>
+      <ul style="margin:8px 0 8px 18px">${(x.itens || []).map(i => `<li>${esc(i.nome)}: ${esc(i.cor)}, tam. ${esc(i.tam)}${i.q > 1 ? ' ×' + i.q : ''} (${brl(i.preco * i.q)})</li>`).join('')}<li>Frete: ${esc(x.frete && x.frete.nome)} (${brl(x.frete && x.frete.valor)})</li></ul>
+      <p><b>${esc(c.nome)}</b> · <a href="https://wa.me/55${String(c.whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}" target="_blank" rel="noopener">WhatsApp ${esc(c.whatsapp)}</a> · ${esc(c.email)}</p>
+      <p class="mute">${e ? `${esc(e.rua)}, ${esc(e.numero)}${e.complemento ? ' – ' + esc(e.complemento) : ''} · ${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)} · CEP ${esc(e.cep)}` : 'Retirada combinada'}${x.metodo ? ` · pago via ${esc(x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'cartão de crédito' + (x.parcelas > 1 ? ' em ' + x.parcelas + 'x' : '') : x.metodo)}` : ''}${x.rastreio ? ' · rastreio ' + esc(x.rastreio) : ''}</p>
+      ${['pago', 'conferir_valor', 'enviado'].includes(x.status) ? `<div class="row">${x.status !== 'enviado' ? `<input placeholder="Código de rastreio (opcional)" data-r="${x.id}" maxlength="40" style="max-width:240px"><button class="peq" data-env="${x.id}">Marcar como enviado</button>` : `<button class="peq" data-ent="${x.id}">Marcar como entregue</button>`}</div>` : ''}</div>`;
+    }).join('');
+  };
+  $('#todos').onchange = desenha; desenha();
+  $('#pl').onclick = async e => {
+    const b = e.target.closest('[data-env],[data-ent]'); if (!b) return;
+    const id = b.dataset.env || b.dataset.ent, x = L.find(k => k.id === id);
+    const up = b.dataset.env ? { status: 'enviado', enviadoEm: serverTimestamp(), rastreio: ($(`[data-r="${id}"]`) || {}).value ? $(`[data-r="${id}"]`).value.trim().slice(0, 40) : '' } : { status: 'entregue', entregueEm: serverTimestamp() };
+    b.disabled = true; await updateDoc(doc(db, 'pedidos', id), up); Object.assign(x, up); desenha();
+  };
+}
+
 async function clientes() {
   const M = $('#main'); M.innerHTML = '<h2>Clientes cadastradas</h2><p class="mute">Cadastros feitos na página "Cadastre-se" do site.</p><div class="card" id="cl">Carregando…</div>';
   const s = await getDocs(query(collection(db, 'clientes'), orderBy('criadoEm', 'desc'), limit(500)));

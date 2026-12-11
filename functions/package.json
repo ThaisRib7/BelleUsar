@@ -1,0 +1,10 @@
+{
+  "name": "belleusar-checkout",
+  "private": true,
+  "main": "index.js",
+  "engines": { "node": "22" },
+  "dependencies": {
+    "@google-cloud/firestore": "^7.11.0",
+    "@google-cloud/functions-framework": "^3.4.5"
+  }
+}
