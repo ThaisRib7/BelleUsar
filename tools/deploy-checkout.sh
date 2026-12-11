@@ -12,6 +12,8 @@ C="--gen2 --runtime=nodejs22 --region=$R --source=. --trigger-http --allow-unaut
 gcloud functions deploy mpWebhook --entry-point=mpWebhook $C
 W=$(gcloud functions describe mpWebhook --gen2 --region=$R --format='value(serviceConfig.uri)')
 gcloud functions deploy checkout --entry-point=checkout --set-env-vars=WEBHOOK_URL=$W $C
+gcloud functions deploy status --entry-point=status $C
+echo "STATUS_URL=$(gcloud functions describe status --gen2 --region=$R --format='value(serviceConfig.uri)')"
 echo "CHECKOUT_URL=$(gcloud functions describe checkout --gen2 --region=$R --format='value(serviceConfig.uri)')"
 echo "WEBHOOK_URL=$W"
 echo FIM_OK

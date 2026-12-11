@@ -124,7 +124,7 @@ ff.http('checkout', async (req, res) => {
     if (!r.ok || !j.init_point) { console.error('mp_preferencia', r.status, j && j.message); return falha(res, 502, 'Não foi possível abrir o pagamento agora. Tente de novo ou finalize pelo WhatsApp.'); }
     pedido.mpPreferencia = j.id;
     await ref.set(pedido);
-    res.json({ url: j.init_point, numero: pedido.numero, total });
+    res.json({ url: j.init_point, numero: pedido.numero, total, pedido: ref.id });
   } catch (err) {
     console.error('checkout', err && err.message);
     falha(res, 500, 'Erro ao processar o pedido. Tente de novo ou finalize pelo WhatsApp.');
@@ -157,4 +157,38 @@ ff.http('mpWebhook', async (req, res) => {
     });
     res.status(200).send('ok');
   } catch (err) { console.error('webhook', err && err.message); res.status(500).send('erro'); }
+});
+
+// status de um pedido para a cliente acompanhar (só número e situação, nada pessoal).
+// Se ainda consta como não pago, confere direto no Mercado Pago (caso o aviso tenha atrasado).
+async function confereNoMP(ref, ped) {
+  const r = await fetch(`${MP}/v1/payments/search?external_reference=${ref.id}&sort=date_created&criteria=desc&limit=5`, { headers: { Authorization: `Bearer ${process.env.MP_TOKEN}` } });
+  if (!r.ok) return ped.status;
+  const L = ((await r.json()).results || []);
+  const p = L.find(x => x.status === 'approved') || L[0]; if (!p) return ped.status;
+  const valorOk = Math.abs(Number(p.transaction_amount) - Number(ped.total)) < 0.02;
+  let st = STATUS[p.status] || ped.status; if (st === 'pago' && !valorOk) st = 'conferir_valor';
+  if (st !== ped.status) {
+    const up = { status: st, mpPagamento: String(p.id), mpStatus: String(p.status), metodo: String(p.payment_type_id || ''), parcelas: Number(p.installments) || 1, valorPago: Number(p.transaction_amount) || 0, atualizadoEm: FieldValue.serverTimestamp() };
+    if (st === 'pago') up.pagoEm = FieldValue.serverTimestamp();
+    await ref.update(up);
+  }
+  return st;
+}
+ff.http('status', async (req, res) => {
+  const o = req.get('origin') || '';
+  if (ORIGENS.includes(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); }
+  res.set('Cache-Control', 'no-store');
+  if (req.method === 'OPTIONS') { res.set('Access-Control-Allow-Methods', 'GET'); return res.status(204).send(''); }
+  try {
+    const id = String(req.query.p || '');
+    if (!/^[A-Za-z0-9]{20}$/.test(id)) return res.status(400).json({ erro: 'pedido' });
+    const ref = db.collection('pedidos').doc(id); const s = await ref.get();
+    if (!s.exists) return res.status(404).json({ erro: 'pedido' });
+    const ped = s.data(); let st = ped.status;
+    const criado = ped.criadoEm && ped.criadoEm.toMillis ? ped.criadoEm.toMillis() : 0;
+    if (['aguardando_pagamento', 'em_analise'].includes(st) && Date.now() - criado < 3 * 864e5) st = await confereNoMP(ref, ped);
+    const pub = { aguardando_pagamento: 'aguardando', em_analise: 'aguardando', pago: 'aprovado', conferir_valor: 'aprovado', enviado: 'enviado', entregue: 'entregue' }[st] || 'nao_aprovado';
+    res.json({ numero: ped.numero, status: pub });
+  } catch (err) { console.error('status', err && err.message); res.status(500).json({ erro: 'tente_de_novo' }); }
 });
