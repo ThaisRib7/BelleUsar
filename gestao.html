@@ -64,6 +64,14 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 .modal .card{width:min(720px,100%);margin:0}
 #login{max-width:420px;margin:12vh auto;text-align:center}
 .mute{color:var(--mute);font-size:13px}
+.kb{display:grid;gap:12px;grid-template-columns:1fr}@media(min-width:960px){.kb{grid-template-columns:repeat(3,1fr);align-items:start}}
+.kcol{background:var(--soft);border-radius:14px;padding:10px;min-height:120px}.kcol h3{margin:2px 4px 10px;font-size:16px}.kcol h3 span{background:var(--deep);color:#fbf1ef;border-radius:999px;padding:1px 9px;font-size:13px;margin-left:4px}
+.kc{background:var(--card);border:1px solid var(--rose);border-radius:12px;padding:10px 12px;margin-bottom:10px;cursor:grab}.kc.alerta{border-color:var(--bad)}.kc p{margin:6px 0}.kc .bad{color:var(--bad);font-weight:600}
+.ki{list-style:none;margin:6px 0;padding:0}.ki li{padding:3px 0}.ki input{width:auto;margin-right:4px}
+.ka{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}.ka input{flex:1 1 140px;width:auto;padding:4px 8px}
+button.link{border:0;background:none;padding:0 4px;font-size:12px;color:var(--mute);text-decoration:underline}
+a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink);text-decoration:none;background:#fff}
+.toast{position:fixed;top:16px;right:16px;z-index:20;background:var(--ok);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px #0003;font-weight:600}
 </style>
 </head>
 <body>
@@ -84,7 +92,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
 const $ = s => document.querySelector(s);
@@ -117,7 +125,7 @@ onAuthStateChanged(auth, async u => {
     $('#loginMsg').textContent = e.code === 'permission-denied' ? `A conta ${u.email} não tem acesso. Peça para uma sócia liberar em Configurações.` : 'Erro ao carregar: ' + (e.code || e.message);
     return;
   }
-  $('#login').hidden = true; $('#app').hidden = false; $('#quem').textContent = u.email; desenhaAbas(); mostra();
+  $('#login').hidden = true; $('#app').hidden = false; $('#quem').textContent = u.email; desenhaAbas(); mostra(); vigiaPedidos();
 });
 
 async function carregar() {
@@ -148,6 +156,7 @@ const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes',
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
+  if (typeof contaPed === 'function' && PED.length) contaPed();
 }
 function mostra() { ({ indicadores, pecas, pedidos, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
@@ -388,33 +397,85 @@ function frete() {
 }
 
 // ---------- clientes ----------
-// ---------- pedidos pagos no site (Mercado Pago) ----------
-const ST = { aguardando_pagamento: ['Aguardando pagamento', '#8a6d1d'], em_analise: ['Pagamento em análise', '#8a6d1d'], pago: ['Pago: separar e enviar', '#1d7a3a'], conferir_valor: ['Pago com valor diferente: conferir', '#a3132f'], enviado: ['Enviado', '#2b4f8a'], entregue: ['Entregue', '#555'], recusado: ['Recusado', '#999'], cancelado: ['Cancelado', '#999'], devolvido: ['Devolvido', '#999'], contestado: ['Contestado: ver no Mercado Pago', '#a3132f'] };
+// ---------- pedidos do site (Mercado Pago): quadro ao vivo ----------
+const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };
+const COLS = [['separar', 'A separar', ['pago', 'conferir_valor']], ['rota', 'Em rota / retirada', ['enviado']], ['entregue', 'Entregues', ['entregue']]];
+let PED = [], vistos = null, pararPed = null;
+const brlG = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const quando = t => t && t.toDate ? t.toDate().toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const waCli = (x, txt) => `https://wa.me/55${String((x.cliente || {}).whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}?text=${encodeURIComponent(txt)}`;
+const retira = x => !x.endereco;
+function contaPed() { const n = PED.filter(x => ['pago', 'conferir_valor'].includes(x.status)).length; const b = $('nav.abas [data-aba="pedidos"]'); if (b) b.textContent = n ? `Pedidos (${n})` : 'Pedidos'; document.title = (n ? `(${n}) ` : '') + 'Gestão · Belle Usar'; }
+function avisaNovo(x) {
+  try { const c = new AudioContext(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = 880; g.gain.value = .08; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + .25); } catch (_) {}
+  const t = `Novo pedido pago: ${x.numero} · ${brlG(x.total)}`;
+  try { if (window.Notification && Notification.permission === 'granted') new Notification('Belle Usar', { body: t + '\nSeparar: ' + (x.itens || []).map(i => `${i.nome} ${i.cor} ${i.tam}`).join(', ') }); } catch (_) {}
+  const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 8000);
+}
+// fica de olho nos pedidos enquanto a Gestão estiver aberta: pedido pago entra sozinho em "A separar"
+function vigiaPedidos() {
+  if (pararPed) return;
+  pararPed = onSnapshot(query(collection(db, 'pedidos'), orderBy('criadoEm', 'desc'), limit(300)), s => {
+    PED = s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const pagos = new Set(PED.filter(x => ['pago', 'conferir_valor'].includes(x.status)).map(x => x.id));
+    if (vistos) PED.filter(x => pagos.has(x.id) && !vistos.has(x.id)).forEach(avisaNovo);
+    vistos = new Set([...(vistos || []), ...pagos]);
+    contaPed(); if (aba === 'pedidos') desenhaPed();
+  }, e => console.warn('pedidos', e.code));
+}
+function cartao(x, col) {
+  const e = x.endereco, c = x.cliente || {}, sep = x.separados || [];
+  const itens = (x.itens || []).map((i, k) => `<li><label><input type="checkbox" data-sep="${x.id}" data-k="${k}" ${sep.includes(k) ? 'checked' : ''} ${col !== 'separar' ? 'disabled' : ''}> ${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</label>${col === 'separar' ? ` <button class="link" data-esg="${x.id}" data-k="${k}" title="Tira este tamanho do estoque do site">esgotou?</button>` : ''}</li>`).join('');
+  const pronto = (x.itens || []).every((_, k) => sep.includes(k));
+  const metodo = x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'Cartão' + (x.parcelas > 1 ? ' ' + x.parcelas + 'x' : '') : (x.metodo || '');
+  const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você?` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Obrigada pela compra! 💗`;
+  return `<article class="kc${x.status === 'conferir_valor' ? ' alerta' : ''}" draggable="true" data-id="${x.id}">
+   <div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.pagoEm || x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div>
+   ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}
+   <ul class="ki">${itens}</ul>
+   <p><b>${esc(c.nome)}</b> · <a href="${waCli(x, `Oi, ${String(c.nome || '').split(' ')[0]}! Aqui é da Belle Usar, sobre o seu pedido ${x.numero}.`)}" target="_blank" rel="noopener">WhatsApp</a></p>
+   <p class="mute">${e ? `${esc(e.rua)}, ${esc(e.numero)}${e.complemento ? ' – ' + esc(e.complemento) : ''}, ${esc(e.bairro)}, ${esc(e.cidade)}/${esc(e.uf)}, CEP ${esc(e.cep)}` : '<b>Retirada combinada</b>'}<br>${esc(x.frete && x.frete.nome)} · ${esc(metodo)}${x.rastreio ? ' · rastreio ' + esc(x.rastreio) : ''}</p>
+   <div class="ka">${col === 'separar' ? `${e ? `<button class="peq" data-copia="${x.id}">Copiar endereço</button>` : ''}<input placeholder="Rastreio (opcional)" data-r="${x.id}" maxlength="40"><button class="peq pri" data-mv="${x.id}" data-para="enviado" ${pronto ? '' : 'title="Marque as peças separadas"'}>${retira(x) ? 'Pronto p/ retirada →' : 'Saiu para entrega →'}</button>`
+      : col === 'rota' ? `<a class="peq btn" href="${waCli(x, msgRota)}" target="_blank" rel="noopener">Avisar cliente</a><button class="peq" data-mv="${x.id}" data-para="pago">← Voltar</button><button class="peq pri" data-mv="${x.id}" data-para="entregue">Entregue ✓</button>`
+      : `<a class="peq btn" href="${waCli(x, `Oi, ${String(c.nome || '').split(' ')[0]}! Gostou da sua peça da Belle Usar? Se puder, deixe sua avaliação aqui: https://belleusar.com.br/produto.html?p=${encodeURIComponent((x.itens || [{}])[0].id || '')}#avaliar 💗`)}" target="_blank" rel="noopener">Pedir avaliação</a><button class="peq" data-mv="${x.id}" data-para="enviado">← Voltar</button>`}</div></article>`;
+}
+function desenhaPed() {
+  const M = $('#main'); if (!$('#kb')) return;
+  const tem = st => PED.filter(x => st.includes(x.status));
+  $('#kb').innerHTML = COLS.map(([k, t, st]) => { const L = k === 'entregue' ? tem(st).slice(0, 30) : tem(st); return `<section class="kcol" data-col="${k}"><h3>${t} <span>${tem(st).length}</span></h3>${L.map(x => cartao(x, k)).join('') || '<p class="mute">Nada aqui.</p>'}</section>`; }).join('');
+  const ag = PED.filter(x => ['aguardando_pagamento', 'em_analise'].includes(x.status));
+  $('#ag').innerHTML = ag.length ? `<details><summary>${ag.length} aguardando pagamento (entram sozinhos em "A separar" quando o pagamento for aprovado)</summary><ul>${ag.map(x => `<li>${esc(x.numero)} · ${quando(x.criadoEm)} · ${brlG(x.total)} · ${esc((x.cliente || {}).nome)}</li>`).join('')}</ul></details>` : '';
+}
+async function move(id, para) {
+  const x = PED.find(k => k.id === id); if (!x) return;
+  const up = { status: para, atualizadoEm: serverTimestamp() };
+  if (para === 'enviado') { up.enviadoEm = serverTimestamp(); const r = $(`[data-r="${id}"]`); if (r && r.value.trim()) up.rastreio = r.value.trim().slice(0, 40); }
+  if (para === 'entregue') up.entregueEm = serverTimestamp();
+  await updateDoc(doc(db, 'pedidos', id), up);
+}
 async function pedidos() {
-  const M = $('#main'); M.innerHTML = '<h2>Pedidos do site</h2><p class="mute">Compras pagas pelo Mercado Pago no site. Pedidos "Aguardando pagamento" com mais de 2 dias expiram sozinhos. Lembre de tirar do estoque (aba Peças) o que for vendido e clicar em Publicar.</p><div class="row" style="margin:8px 0"><label><input type="checkbox" id="todos"> Mostrar também os não pagos</label></div><div id="pl">Carregando…</div>';
-  const s = await getDocs(query(collection(db, 'pedidos'), orderBy('criadoEm', 'desc'), limit(200)));
-  const L = s.docs.map(d => ({ id: d.id, ...d.data() }));
-  const dt = x => x && x.toDate ? x.toDate().toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '';
-  const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  const desenha = () => {
-    const todos = $('#todos').checked;
-    const V = L.filter(x => todos || !['aguardando_pagamento', 'recusado', 'cancelado'].includes(x.status));
-    $('#pl').innerHTML = !V.length ? '<div class="card">Nenhum pedido pago ainda.</div>' : V.map(x => {
-      const st = ST[x.status] || [x.status, '#555'], e = x.endereco, c = x.cliente || {};
-      return `<div class="card"><div class="row"><b>Pedido ${esc(x.numero)}</b><span style="color:${st[1]};font-weight:600">${esc(st[0])}</span><span class="mute">${dt(x.criadoEm)}</span><b class="fix">${brl(x.total)}</b></div>
-      <ul style="margin:8px 0 8px 18px">${(x.itens || []).map(i => `<li>${esc(i.nome)}: ${esc(i.cor)}, tam. ${esc(i.tam)}${i.q > 1 ? ' ×' + i.q : ''} (${brl(i.preco * i.q)})</li>`).join('')}<li>Frete: ${esc(x.frete && x.frete.nome)} (${brl(x.frete && x.frete.valor)})</li></ul>
-      <p><b>${esc(c.nome)}</b> · <a href="https://wa.me/55${String(c.whatsapp || '').replace(/\D/g, '').replace(/^55(?=\d{10,11}$)/, '')}" target="_blank" rel="noopener">WhatsApp ${esc(c.whatsapp)}</a> · ${esc(c.email)}</p>
-      <p class="mute">${e ? `${esc(e.rua)}, ${esc(e.numero)}${e.complemento ? ' – ' + esc(e.complemento) : ''} · ${esc(e.bairro)} · ${esc(e.cidade)}/${esc(e.uf)} · CEP ${esc(e.cep)}` : 'Retirada combinada'}${x.metodo ? ` · pago via ${esc(x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'cartão de crédito' + (x.parcelas > 1 ? ' em ' + x.parcelas + 'x' : '') : x.metodo)}` : ''}${x.rastreio ? ' · rastreio ' + esc(x.rastreio) : ''}</p>
-      ${['pago', 'conferir_valor', 'enviado'].includes(x.status) ? `<div class="row">${x.status !== 'enviado' ? `<input placeholder="Código de rastreio (opcional)" data-r="${x.id}" maxlength="40" style="max-width:240px"><button class="peq" data-env="${x.id}">Marcar como enviado</button>` : `<button class="peq" data-ent="${x.id}">Marcar como entregue</button>`}</div>` : ''}</div>`;
-    }).join('');
+  const M = $('#main');
+  M.innerHTML = `<div class="row"><h2>Pedidos do site</h2><span class="mute">Atualiza sozinho: pedido pago aparece em "A separar" na hora.</span>${window.Notification && Notification.permission !== 'granted' ? '<button class="peq fix" id="alertas">Ativar alerta de novo pedido</button>' : ''}</div>
+  <div class="kb" id="kb"></div><div id="ag" style="margin-top:12px"></div>`;
+  if ($('#alertas')) $('#alertas').onclick = async () => { await Notification.requestPermission(); pedidos(); };
+  vigiaPedidos(); desenhaPed();
+  const kb = $('#kb');
+  kb.onclick = async e => {
+    const b = e.target.closest('[data-mv],[data-copia],[data-esg]'); if (!b) return;
+    if (b.dataset.mv) { b.disabled = true; await move(b.dataset.mv, b.dataset.para); return; }
+    if (b.dataset.copia) { const x = PED.find(k => k.id === b.dataset.copia), en = x.endereco, c = x.cliente || {}; await navigator.clipboard.writeText(`${c.nome}\n${en.rua}, ${en.numero}${en.complemento ? ' – ' + en.complemento : ''}\n${en.bairro} – ${en.cidade}/${en.uf}\nCEP ${en.cep}\nTel. ${c.whatsapp}`); b.textContent = 'Copiado ✓'; return; }
+    if (b.dataset.esg) {
+      const x = PED.find(k => k.id === b.dataset.esg), i = x.itens[+b.dataset.k], p = D.produtos.find(k => k.id === i.id); if (!p) return;
+      const c = (p.cores || []).find(k => (k[0] || 'Única') === i.cor); if (!c) return;
+      c[3] = (c[3] || []).filter(t => t !== i.tam); marca(); b.textContent = 'tirado do estoque: clique em Publicar'; b.disabled = true;
+    }
   };
-  $('#todos').onchange = desenha; desenha();
-  $('#pl').onclick = async e => {
-    const b = e.target.closest('[data-env],[data-ent]'); if (!b) return;
-    const id = b.dataset.env || b.dataset.ent, x = L.find(k => k.id === id);
-    const up = b.dataset.env ? { status: 'enviado', enviadoEm: serverTimestamp(), rastreio: ($(`[data-r="${id}"]`) || {}).value ? $(`[data-r="${id}"]`).value.trim().slice(0, 40) : '' } : { status: 'entregue', entregueEm: serverTimestamp() };
-    b.disabled = true; await updateDoc(doc(db, 'pedidos', id), up); Object.assign(x, up); desenha();
-  };
+  kb.onchange = async e => { const c = e.target.closest('[data-sep]'); if (!c) return; const x = PED.find(k => k.id === c.dataset.sep); const k = +c.dataset.k; const L = new Set(x.separados || []); c.checked ? L.add(k) : L.delete(k); await updateDoc(doc(db, 'pedidos', x.id), { separados: [...L] }); };
+  // arrastar entre colunas (computador)
+  let arr = null;
+  kb.ondragstart = e => { const c = e.target.closest('.kc'); if (c) { arr = c.dataset.id; e.dataTransfer.effectAllowed = 'move'; } };
+  kb.ondragover = e => { if (arr && e.target.closest('.kcol')) e.preventDefault(); };
+  kb.ondrop = async e => { const col = e.target.closest('.kcol'); if (!col || !arr) return; e.preventDefault(); const para = { separar: 'pago', rota: 'enviado', entregue: 'entregue' }[col.dataset.col]; const id = arr; arr = null; const x = PED.find(k => k.id === id); if (x && x.status !== para && !(para === 'pago' && x.status === 'conferir_valor')) await move(id, para); };
 }
 
 async function clientes() {
