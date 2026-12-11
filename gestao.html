@@ -72,6 +72,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums}
 button.link{border:0;background:none;padding:0 4px;font-size:12px;color:var(--mute);text-decoration:underline}
 a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-size:13px;color:var(--ink);text-decoration:none;background:#fff}
 .toast{position:fixed;top:16px;right:16px;z-index:20;background:var(--ok);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px #0003;font-weight:600}
+.ki li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.kf{width:64px;height:80px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
 </style>
 </head>
 <body>
@@ -423,9 +424,11 @@ function vigiaPedidos() {
     contaPed(); if (aba === 'pedidos') desenhaPed();
   }, e => console.warn('pedidos', e.code));
 }
+// foto da peça na cor comprada (vem do catálogo; se a cor não tiver foto, usa a primeira foto da peça)
+function fotoItem(i) { if (i.foto) return i.foto; const p = (D && D.produtos || []).find(k => k.id === i.id); if (!p) return ''; const c = (p.cores || []).find(k => (k[0] || 'Única') === i.cor); return (c && c[2]) || ((p.cores || []).find(k => k[2]) || [])[2] || (p.fotos || [])[0] || ''; }
 function cartao(x, col) {
   const e = x.endereco, c = x.cliente || {}, sep = x.separados || [];
-  const itens = (x.itens || []).map((i, k) => `<li><label><input type="checkbox" data-sep="${x.id}" data-k="${k}" ${sep.includes(k) ? 'checked' : ''} ${col !== 'separar' ? 'disabled' : ''}> ${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</label>${col === 'separar' ? ` <button class="link" data-esg="${x.id}" data-k="${k}" title="Tira este tamanho do estoque do site">esgotou?</button>` : ''}</li>`).join('');
+  const itens = (x.itens || []).map((i, k) => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div><label><input type="checkbox" data-sep="${x.id}" data-k="${k}" ${sep.includes(k) ? 'checked' : ''} ${col !== 'separar' ? 'disabled' : ''}> ${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</label>${col === 'separar' ? ` <button class="link" data-esg="${x.id}" data-k="${k}" title="Tira este tamanho do estoque do site">esgotou?</button>` : ''}</div></li>`).join('');
   const pronto = (x.itens || []).every((_, k) => sep.includes(k));
   const metodo = x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'Cartão' + (x.parcelas > 1 ? ' ' + x.parcelas + 'x' : '') : (x.metodo || '');
   const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você?` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Obrigada pela compra! 💗`;
