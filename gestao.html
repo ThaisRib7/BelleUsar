@@ -74,6 +74,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 .toast{position:fixed;top:16px;right:16px;z-index:20;background:var(--ok);color:#fff;padding:12px 16px;border-radius:12px;box-shadow:0 8px 24px #0003;font-weight:600}
 .ki li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.kf{width:64px;height:80px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
 .knf{margin:8px 0;border-top:1px dashed var(--rose);padding-top:6px}.knf summary{cursor:pointer;font-weight:600}.knf h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.knf dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13.5px}.knf dt{color:var(--mute)}.knf dd{margin:0}.knf-t{width:100%;font-size:13px;border-collapse:collapse}.knf-t td,.knf-t th{padding:3px 4px;border-bottom:1px solid var(--soft);text-align:left}.knf-t td:nth-child(n+2),.knf-t th:nth-child(n+2){text-align:right;white-space:nowrap}
+.estq{border-collapse:collapse;width:100%}.estq th,.estq td{padding:4px 6px;border-bottom:1px solid var(--soft);text-align:left}.estq input{width:64px;padding:4px 6px}
 </style>
 </head>
 <body>
@@ -90,7 +91,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612112110"></script>
+<script src="js/firebase-config.js?v=202612112115"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -135,6 +136,7 @@ async function carregar() {
   const s = await getDoc(doc(db, 'publicado', 'site'));
   if (s.exists()) D = JSON.parse(s.data().json);
   else D = await (await fetch('dados-iniciais.json', { cache: 'no-store' })).json();
+  try { await lerEstoque(); } catch (_) { }
   salvo = s.exists() ? JSON.stringify(D) : '';
   marca();
 }
@@ -142,6 +144,7 @@ async function carregar() {
 $('#publicar').onclick = async () => {
   const b = $('#publicar'); b.disabled = true; $('#pubMsg').textContent = 'Publicando…';
   try {
+    await lerEstoque(); aplicaEstoque(); // tamanhos a pronta entrega sempre conferidos com a quantidade em estoque
     const json = JSON.stringify(D);
     await setDoc(doc(db, 'publicado', 'site'), { json, atualizadoEm: serverTimestamp(), por: usuario.email });
     await addDoc(collection(db, 'historico'), { json, em: serverTimestamp(), por: usuario.email });
@@ -154,13 +157,13 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['promocoes', 'Promoções'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
   if (typeof contaPed === 'function' && PED.length) contaPed();
 }
-function mostra() { ({ indicadores, pecas, pedidos, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ indicadores, pecas, estoque, pedidos, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file) {
@@ -375,6 +378,7 @@ function textos() {
   let c = sec('Início', 'Apresentação e destaques abaixo do carrossel'); texto(c, 'apresentacao', 'Apresentação'); c.insertAdjacentHTML('beforeend', '<label>Destaques</label>'); lista(c, 'destaques', [['titulo', 'Destaque (ex.: P–GG)'], ['texto', 'Explicação']]);
   c = sec('Pagamento e entrega', 'Cartões da página de pagamento'); c.insertAdjacentHTML('beforeend', '<label>Formas de pagamento</label>'); lista(c, 'pagamentos', [['titulo', 'Forma'], ['texto', 'Detalhe']]); c.insertAdjacentHTML('beforeend', '<label>Entrega</label>'); lista(c, 'entrega', [['titulo', 'Título'], ['texto', 'Detalhe']]);
   c = sec('Guia de tamanhos', 'Medidas do corpo em cm'); texto(c, 'tamanhos_nota', 'Nota'); c.insertAdjacentHTML('beforeend', '<label>Tabela</label>'); lista(c, 'tamanhos', [['tamanho', 'Tamanho'], ['busto', 'Busto'], ['cintura', 'Cintura'], ['quadril', 'Quadril']]);
+  c = sec('Dados da loja', 'Obrigatórios por lei em lojas online (Decreto 7.962/2013): aparecem no rodapé de todas as páginas e na página Trocas e privacidade. Preencham com os dados da loja.'); texto(c, 'empresa_nome', 'Nome empresarial (razão social ou nome da responsável)'); texto(c, 'empresa_doc', 'CNPJ (ou CPF da responsável, se não houver CNPJ). Ex.: CNPJ 00.000.000/0001-00'); texto(c, 'empresa_endereco', 'Endereço (rua, número, bairro, cidade/UF, CEP)'); texto(c, 'empresa_email', 'E-mail de atendimento');
   c = sec('Quem somos', 'Texto e valores da marca'); c.insertAdjacentHTML('beforeend', '<label>Parágrafos</label>'); lista(c, 'quem_texto', [['', 'Parágrafo']]); c.insertAdjacentHTML('beforeend', '<label>Valores</label>'); lista(c, 'valores', [['titulo', 'Valor'], ['texto', 'Explicação']]);
 }
 
@@ -399,8 +403,38 @@ function frete() {
 }
 
 // ---------- clientes ----------
+// ---------- estoque com quantidade (coleção estoque/{peça}: { cores: { Cor: { P: n, M: n, G: n, GG: n } } }) ----------
+// Quando uma peça tem estoque cadastrado, ele manda: o pagamento aprovado baixa a quantidade sozinho e o tamanho zerado vira "por encomenda".
+let ESTQ = {};
+async function lerEstoque() { const s = await getDocs(collection(db, 'estoque')); ESTQ = {}; s.docs.forEach(d => ESTQ[d.id] = d.data()); return ESTQ; }
+const corNome = c => c[0] || 'Única';
+function aplicaEstoque() {
+  (D.produtos || []).forEach(p => { const e = ESTQ[p.id]; if (!e || !e.cores) return; (p.cores || []).forEach(c => { const q = e.cores[corNome(c)]; if (q) c[3] = SIZES.filter(t => Number(q[t]) > 0); }); });
+}
+async function estoque() {
+  const M = $('#main'); M.innerHTML = '<h2>Estoque</h2><p class="mute">Quantidade a pronta entrega por cor e tamanho. Cada pagamento aprovado no site baixa a quantidade sozinho; quando chega a zero, o tamanho passa a aparecer como "por encomenda". Peças sem quantidade preenchida seguem como antes (só tem / não tem).</p><div id="est">Carregando…</div>';
+  await lerEstoque();
+  const L = (D.produtos || []).filter(p => (p.n || '').trim());
+  $('#est').innerHTML = `<div class="card" style="overflow-x:auto"><table class="estq"><tr><th>Peça</th><th>Cor</th>${SIZES.map(t => `<th>${t}</th>`).join('')}<th></th></tr>${L.map(p => (p.cores && p.cores.length ? p.cores : [['Única', '', '', []]]).map((c, k) => { const q = ((ESTQ[p.id] || {}).cores || {})[corNome(c)]; return `<tr data-p="${esc(p.id)}" data-c="${esc(corNome(c))}">${k ? '<td></td>' : `<td rowspan="1"><b>${esc(p.n)}</b>${p.ativo === false ? ' <span class="mute">(oculta)</span>' : ''}</td>`}<td>${esc(corNome(c))}</td>${SIZES.map(t => `<td><input type="number" min="0" max="999" step="1" data-t="${t}" value="${q && q[t] != null ? Number(q[t]) : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '–'}" aria-label="${esc(p.n)} ${esc(corNome(c))} ${t}"></td>`).join('')}<td class="mute">${q ? '' : 'sem quantidade'}</td></tr>`; }).join('')).join('')}</table></div>
+  <div class="row"><button class="pri" id="salvaEst">Salvar estoque</button><span id="mEst" class="mute"></span></div>`;
+  $('#salvaEst').onclick = async () => {
+    const porPeca = {};
+    $('#est').querySelectorAll('tr[data-p]').forEach(tr => {
+      const vals = {}; let algum = false;
+      tr.querySelectorAll('[data-t]').forEach(i => { if (i.value !== '') { algum = true; vals[i.dataset.t] = Math.max(0, Math.min(999, parseInt(i.value) || 0)); } });
+      if (!algum) return; SIZES.forEach(t => { if (vals[t] == null) vals[t] = 0; });
+      (porPeca[tr.dataset.p] || (porPeca[tr.dataset.p] = {}))[tr.dataset.c] = vals;
+    });
+    const ids = Object.keys(porPeca); if (!ids.length) { $('#mEst').textContent = 'Preencha ao menos uma quantidade.'; return; }
+    $('#salvaEst').disabled = true;
+    for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() }, { merge: true });
+    await lerEstoque(); aplicaEstoque(); marca();
+    $('#mEst').textContent = 'Estoque salvo. Clique em Publicar no site para atualizar os tamanhos a pronta entrega.'; $('#salvaEst').disabled = false;
+  };
+}
+
 // ---------- pedidos do site (Mercado Pago): quadro ao vivo ----------
-const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };
+const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', expirado: 'Expirado (não pago em 3 dias)', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };
 const COLS = [['aguarda', 'Aguardando pagamento', ['aguardando_pagamento', 'em_analise']], ['separar', 'A separar', ['pago', 'conferir_valor']], ['rota', 'Em rota / retirada', ['enviado']], ['entregue', 'Entregues', ['entregue']]];
 let PED = [], vistos = null, pararPed = null;
 const brlG = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -422,6 +456,9 @@ function vigiaPedidos() {
     const pagos = new Set(PED.filter(x => ['pago', 'conferir_valor'].includes(x.status)).map(x => x.id));
     if (vistos) PED.filter(x => pagos.has(x.id) && !vistos.has(x.id)).forEach(avisaNovo);
     vistos = new Set([...(vistos || []), ...pagos]);
+    // pedidos não pagos em 3 dias saem do quadro sozinhos (o link de pagamento já expirou em 48 h; se o Mercado Pago aprovar depois, o aviso traz o pedido de volta)
+    const lim = Date.now() - 3 * 864e5;
+    PED.filter(x => x.status === 'aguardando_pagamento' && x.criadoEm && x.criadoEm.toMillis && x.criadoEm.toMillis() < lim).forEach(x => updateDoc(doc(db, 'pedidos', x.id), { status: 'expirado', atualizadoEm: serverTimestamp() }).catch(() => { }));
     contaPed(); if (aba === 'pedidos') desenhaPed();
   }, e => console.warn('pedidos', e.code));
 }
@@ -460,11 +497,12 @@ function cartao(x, col) {
   const itens = (x.itens || []).map((i, k) => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div><label><input type="checkbox" data-sep="${x.id}" data-k="${k}" ${sep.includes(k) ? 'checked' : ''} ${col !== 'separar' ? 'disabled' : ''}> ${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</label>${col === 'separar' ? ` <button class="link" data-esg="${x.id}" data-k="${k}" title="Tira este tamanho do estoque do site">esgotou?</button>` : ''}</div></li>`).join('');
   const pronto = (x.itens || []).every((_, k) => sep.includes(k));
   const metodo = x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'Cartão' + (x.parcelas > 1 ? ' ' + x.parcelas + 'x' : '') : (x.metodo || '');
-  const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você?` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Obrigada pela compra! 💗`;
+  const linkAcomp = `https://belleusar.com.br/checkout.html?r=acompanhar&p=${x.id}`;
+  const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você? Acompanhe aqui: ${linkAcomp}` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Acompanhe aqui: ${linkAcomp} Obrigada pela compra! 💗`;
   if (col === 'aguarda') return `<article class="kc" data-id="${x.id}"><div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div><ul class="ki">${(x.itens || []).map(i => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div>${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</div></li>`).join('')}</ul><p class="mute">${esc(c.nome)} · ${esc(ST[x.status] || x.status)}. Vai sozinho para "A separar" quando o pagamento for aprovado.</p></article>`;
   return `<article class="kc${x.status === 'conferir_valor' ? ' alerta' : ''}" draggable="true" data-id="${x.id}">
    <div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.pagoEm || x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div>
-   ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}
+   ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}${x.faltouEstoque ? `<p class="bad">Estoque insuficiente na hora do pagamento: ${esc(x.faltouEstoque)}. Confira antes de separar e combine com a cliente.</p>` : ''}
    <ul class="ki">${itens}</ul>
    <p><b>${esc(c.nome)}</b> · <a href="${waCli(x, `Oi, ${String(c.nome || '').split(' ')[0]}! Aqui é da Belle Usar, sobre o seu pedido ${x.numero}.`)}" target="_blank" rel="noopener">WhatsApp</a></p>
    <p class="mute">${e ? `${esc(e.cidade)}/${esc(e.uf)} · ${esc(x.frete && x.frete.nome)}` : '<b>Retirada combinada</b>'} · ${esc(metodo)}${x.rastreio ? ' · rastreio ' + esc(x.rastreio) : ''}</p>
@@ -501,7 +539,9 @@ async function pedidos() {
     if (b.dataset.esg) {
       const x = PED.find(k => k.id === b.dataset.esg), i = x.itens[+b.dataset.k], p = D.produtos.find(k => k.id === i.id); if (!p) return;
       const c = (p.cores || []).find(k => (k[0] || 'Única') === i.cor); if (!c) return;
-      c[3] = (c[3] || []).filter(t => t !== i.tam); marca(); b.textContent = 'tirado do estoque: clique em Publicar'; b.disabled = true;
+      c[3] = (c[3] || []).filter(t => t !== i.tam);
+      if (ESTQ[p.id] && ESTQ[p.id].cores && ESTQ[p.id].cores[i.cor]) { ESTQ[p.id].cores[i.cor][i.tam] = 0; await setDoc(doc(db, 'estoque', p.id), { cores: ESTQ[p.id].cores, atualizadoEm: serverTimestamp() }, { merge: true }); }
+      marca(); b.textContent = 'tirado do estoque: clique em Publicar'; b.disabled = true;
     }
   };
   kb.onchange = async e => { const c = e.target.closest('[data-sep]'); if (!c) return; const x = PED.find(k => k.id === c.dataset.sep); const k = +c.dataset.k; const L = new Set(x.separados || []); c.checked ? L.add(k) : L.delete(k); await updateDoc(doc(db, 'pedidos', x.id), { separados: [...L] }); };

@@ -80,6 +80,9 @@ ff.http('checkout', async (req, res) => {
       if (!SIZES.includes(it.tam)) return falha(res, 400, 'Tamanho inválido.');
       if (!(c[3] || []).includes(it.tam)) return falha(res, 409, `${p.n} tam. ${it.tam} é por encomenda: finalize esse pelo WhatsApp.`);
       const q = Math.max(1, Math.min(5, parseInt(it.q) || 1));
+      const est = await db.doc('estoque/' + p.id).get();
+      const eq = est.exists && est.get('cores') && est.get('cores')[c[0] || 'Única'];
+      if (eq && (Number(eq[it.tam]) || 0) < q) return falha(res, 409, `${p.n} ${c[0] || ''} tam. ${it.tam} acabou de esgotar. Escolha outro tamanho ou encomende pelo WhatsApp.`);
       itens.push({ id: p.id, nome: p.n, cor: c[0] || 'Única', tam: it.tam, q, preco: cents(precoDe(p)) });
     }
     // junta repetidos
@@ -137,6 +140,49 @@ ff.http('checkout', async (req, res) => {
 
 const STATUS = { approved: 'pago', authorized: 'pago', in_process: 'em_analise', pending: 'aguardando_pagamento', rejected: 'recusado', cancelled: 'cancelado', refunded: 'devolvido', charged_back: 'contestado' };
 
+// atualiza o pedido a partir de um pagamento consultado no Mercado Pago (fonte da verdade).
+// Na primeira aprovação, baixa o estoque (coleção estoque) e, se algum tamanho zerar, tira ele da pronta entrega no site.
+async function aplicaPagamento(ref, p) {
+  let resultado = null;
+  await db.runTransaction(async t => {
+    const s = await t.get(ref); if (!s.exists) return;
+    const ped = s.data();
+    const valorOk = Math.abs(Number(p.transaction_amount) - Number(ped.total)) < 0.02;
+    let st = STATUS[p.status] || 'aguardando_pagamento';
+    if (st === 'pago' && !valorOk) st = 'conferir_valor';
+    const travado = ['enviado', 'entregue'].includes(ped.status);
+    const up = { status: travado ? ped.status : st, mpPagamento: String(p.id), mpStatus: String(p.status), metodo: String(p.payment_type_id || ''), parcelas: Number(p.installments) || 1, valorPago: Number(p.transaction_amount) || 0, atualizadoEm: FieldValue.serverTimestamp() };
+    const pagoAgora = (st === 'pago' || st === 'conferir_valor') && !ped.estoqueBaixado;
+    // leituras (todas antes das gravações)
+    let estDocs = {}, site = null;
+    if (pagoAgora) {
+      const ids = [...new Set((ped.itens || []).map(i => i.id))];
+      for (const id of ids) { const e = await t.get(db.doc('estoque/' + id)); if (e.exists) estDocs[id] = e.data(); }
+      if (Object.keys(estDocs).length) site = await t.get(db.doc('publicado/site'));
+    }
+    // gravações
+    if (pagoAgora) {
+      const falta = [], zerou = [];
+      for (const i of ped.itens || []) {
+        const e = estDocs[i.id]; const q = e && e.cores && e.cores[i.cor]; if (!q) continue;
+        const tem = Number(q[i.tam]) || 0;
+        if (tem < i.q) falta.push(`${i.nome} ${i.cor} ${i.tam} (tinha ${tem})`);
+        q[i.tam] = Math.max(0, tem - i.q); if (q[i.tam] === 0) zerou.push(i);
+      }
+      for (const id of Object.keys(estDocs)) t.set(db.doc('estoque/' + id), { cores: estDocs[id].cores, atualizadoEm: FieldValue.serverTimestamp() }, { merge: true });
+      if (zerou.length && site && site.exists) {
+        const D = JSON.parse(site.get('json'));
+        zerou.forEach(i => { const pr = (D.produtos || []).find(x => x.id === i.id); const c = pr && (pr.cores || []).find(k => (k[0] || 'Única') === i.cor); if (c) c[3] = (c[3] || []).filter(tm => tm !== i.tam); });
+        t.update(db.doc('publicado/site'), { json: JSON.stringify(D), atualizadoEm: FieldValue.serverTimestamp(), por: 'baixa automática de estoque' });
+      }
+      up.estoqueBaixado = true; if (falta.length) up.faltouEstoque = falta.join('; ');
+    }
+    if (st === 'pago' && !ped.pagoEm) up.pagoEm = FieldValue.serverTimestamp();
+    t.update(ref, up); resultado = up.status;
+  });
+  return resultado;
+}
+
 // aviso do Mercado Pago: nunca confia no corpo da mensagem, consulta o pagamento direto na API
 ff.http('mpWebhook', async (req, res) => {
   try {
@@ -148,37 +194,21 @@ ff.http('mpWebhook', async (req, res) => {
     const p = await r.json();
     const pid = String(p.external_reference || '');
     if (!/^[A-Za-z0-9]{20}$/.test(pid)) return res.status(200).send('ok');
-    const ref = db.collection('pedidos').doc(pid);
-    await db.runTransaction(async t => {
-      const s = await t.get(ref); if (!s.exists) return;
-      const ped = s.data();
-      const valorOk = Math.abs(Number(p.transaction_amount) - Number(ped.total)) < 0.02;
-      let st = STATUS[p.status] || 'aguardando_pagamento';
-      if (st === 'pago' && !valorOk) st = 'conferir_valor';
-      const up = { status: ped.status === 'enviado' || ped.status === 'entregue' ? ped.status : st, mpPagamento: String(p.id), mpStatus: String(p.status), metodo: String(p.payment_type_id || ''), parcelas: Number(p.installments) || 1, valorPago: Number(p.transaction_amount) || 0, atualizadoEm: FieldValue.serverTimestamp() };
-      if (st === 'pago' && !ped.pagoEm) up.pagoEm = FieldValue.serverTimestamp();
-      t.update(ref, up);
-    });
+    await aplicaPagamento(db.collection('pedidos').doc(pid), p);
     res.status(200).send('ok');
   } catch (err) { console.error('webhook', err && err.message); res.status(500).send('erro'); }
 });
 
-// status de um pedido para a cliente acompanhar (só número e situação, nada pessoal).
+// status de um pedido para a cliente acompanhar: só número, etapa, datas e rastreio (nada pessoal).
 // Se ainda consta como não pago, confere direto no Mercado Pago (caso o aviso tenha atrasado).
 async function confereNoMP(ref, ped) {
   const r = await fetch(`${MP}/v1/payments/search?external_reference=${ref.id}&sort=date_created&criteria=desc&limit=5`, { headers: { Authorization: `Bearer ${process.env.MP_TOKEN}` } });
   if (!r.ok) return ped.status;
   const L = ((await r.json()).results || []);
   const p = L.find(x => x.status === 'approved') || L[0]; if (!p) return ped.status;
-  const valorOk = Math.abs(Number(p.transaction_amount) - Number(ped.total)) < 0.02;
-  let st = STATUS[p.status] || ped.status; if (st === 'pago' && !valorOk) st = 'conferir_valor';
-  if (st !== ped.status) {
-    const up = { status: st, mpPagamento: String(p.id), mpStatus: String(p.status), metodo: String(p.payment_type_id || ''), parcelas: Number(p.installments) || 1, valorPago: Number(p.transaction_amount) || 0, atualizadoEm: FieldValue.serverTimestamp() };
-    if (st === 'pago') up.pagoEm = FieldValue.serverTimestamp();
-    await ref.update(up);
-  }
-  return st;
+  return (await aplicaPagamento(ref, p)) || ped.status;
 }
+const iso = t => t && t.toDate ? t.toDate().toISOString() : null;
 ff.http('status', async (req, res) => {
   const o = req.get('origin') || '';
   if (ORIGENS.includes(o)) { res.set('Access-Control-Allow-Origin', o); res.set('Vary', 'Origin'); }
@@ -187,12 +217,13 @@ ff.http('status', async (req, res) => {
   try {
     const id = String(req.query.p || '');
     if (!/^[A-Za-z0-9]{20}$/.test(id)) return res.status(400).json({ erro: 'pedido' });
-    const ref = db.collection('pedidos').doc(id); const s = await ref.get();
+    const ref = db.collection('pedidos').doc(id); let s = await ref.get();
     if (!s.exists) return res.status(404).json({ erro: 'pedido' });
-    const ped = s.data(); let st = ped.status;
+    let ped = s.data();
     const criado = ped.criadoEm && ped.criadoEm.toMillis ? ped.criadoEm.toMillis() : 0;
-    if (['aguardando_pagamento', 'em_analise'].includes(st) && Date.now() - criado < 3 * 864e5) st = await confereNoMP(ref, ped);
+    if (['aguardando_pagamento', 'em_analise', 'expirado'].includes(ped.status) && Date.now() - criado < 3 * 864e5) { await confereNoMP(ref, ped); s = await ref.get(); ped = s.data(); }
+    const st = ped.status;
     const pub = { aguardando_pagamento: 'aguardando', em_analise: 'aguardando', pago: 'aprovado', conferir_valor: 'aprovado', enviado: 'enviado', entregue: 'entregue' }[st] || 'nao_aprovado';
-    res.json({ numero: ped.numero, status: pub });
+    res.json({ numero: ped.numero, status: pub, retirada: !ped.endereco, modalidade: (ped.frete || {}).nome || '', prazo: (ped.frete || {}).prazo || '', rastreio: ped.rastreio || '', datas: { pedido: iso(ped.criadoEm), pago: iso(ped.pagoEm), enviado: iso(ped.enviadoEm), entregue: iso(ped.entregueEm) } });
   } catch (err) { console.error('status', err && err.message); res.status(500).json({ erro: 'tente_de_novo' }); }
 });

@@ -43,6 +43,13 @@
     if (pares(T.entrega).length) troca('entrega', '<div class="pags" style="margin-top:14px">' + pares(T.entrega).map(x => `<div class="cartao"><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join('') + '</div>');
     const q = (T.quem_texto || []).filter(p => (p || '').trim());
     if (q.length) troca('quem_texto', '<div>' + q.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>');
+    // dados obrigatórios da loja (Decreto 7.962/2013): nome, CNPJ ou CPF, endereço e contato
+    const emp = [T.empresa_nome, T.empresa_doc, T.empresa_endereco, T.empresa_email].map(v => (v || '').trim());
+    if (emp.some(Boolean)) {
+      const linhas = [emp[0] || 'Belle Usar', emp[1], emp[2], emp[3] ? `<a href="mailto:${esc(emp[3])}">${esc(emp[3])}</a>` : ''].filter(Boolean).map((v, i) => i === 3 || v.startsWith('<a') ? v : esc(v));
+      troca('empresa', '<p>' + linhas.join('<br>') + '<br>WhatsApp (62) 99231-6145</p>');
+      const f = document.querySelector('footer .f-empresa'); if (f) f.innerHTML = `<b>${esc(emp[0] || 'Belle Usar')}</b>${emp[1] ? '<br>' + esc(emp[1]) : ''}<br>${esc(emp[2] || 'Goiânia – GO')}`;
+    }
     if (pares(T.valores).length) troca('valores', '<ul>' + pares(T.valores).map(x => `<li><b>${esc(x.titulo)}</b>${esc(x.texto)}</li>`).join('') + '</ul>');
   }
   function menuPromo() {
