@@ -75,6 +75,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 .ki li{display:flex;gap:10px;align-items:flex-start;padding:6px 0}.kf{width:64px;height:80px;object-fit:cover;border-radius:8px;flex:none;background:var(--soft)}
 .knf{margin:8px 0;border-top:1px dashed var(--rose);padding-top:6px}.knf summary{cursor:pointer;font-weight:600}.knf h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.knf dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13.5px}.knf dt{color:var(--mute)}.knf dd{margin:0}.knf-t{width:100%;font-size:13px;border-collapse:collapse}.knf-t td,.knf-t th{padding:3px 4px;border-bottom:1px solid var(--soft);text-align:left}.knf-t td:nth-child(n+2),.knf-t th:nth-child(n+2){text-align:right;white-space:nowrap}
 .estq{border-collapse:collapse;width:100%}.estq th,.estq td{padding:4px 6px;border-bottom:1px solid var(--soft);text-align:left}.estq input{width:64px;padding:4px 6px}
+.tams.qtd{display:flex;flex-wrap:wrap;gap:8px 14px}.tams.qtd label{display:flex;align-items:center;gap:6px;color:var(--ink)}.tams.qtd input{width:70px}
 </style>
 </head>
 <body>
@@ -223,28 +224,30 @@ function editaPeca(i) {
   <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
   <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
   <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
-  <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e os tamanhos a pronta entrega)</span></h3><div id="cores"></div>
+  <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e a quantidade de cada tamanho)</span></h3><div id="cores"></div>
   <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
   <h3 style="margin-top:14px">Fotos extras <span class="mute">(detalhe da renda, costas, no corpo; aparecem na galeria da página da peça)</span></h3>
   <div class="row" id="extras" style="justify-content:flex-start"></div><input type="file" accept="image/*" multiple id="maisfotos"><div class="mute" id="mfmsg"></div>
   <div class="row" style="margin-top:16px">${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="pri fix" data-ok>Salvar peça</button></div><p class="erro" id="ferr"></p></div>`;
   document.body.appendChild(m);
+  // quantidades por cor (índice da cor → { P, M, G, GG }), vindas da coleção estoque
+  const q = p.cores.map(c => { const e = ((ESTQ[p.id] || {}).cores || {})[c[0] || 'Única']; return e ? { ...e } : null; });
   const desenhaCores = () => {
     const box = m.querySelector('#cores'); box.innerHTML = '';
     p.cores.forEach((c, k) => {
       const d = document.createElement('div'); d.className = 'cor';
       d.innerHTML = `<div class="row"><div><label>Nome da cor</label><input data-cn value="${esc(c[0])}"></div><div class="fix"><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
-      <label>Tamanhos a pronta entrega</label><div class="tams">${SIZES.map(s => `<label><input type="checkbox" data-s="${s}" ${(c[3] || []).includes(s) ? 'checked' : ''}> ${s}</label>`).join('')}<span class="mute">os outros saem por encomenda</span></div><label>Foto</label>`;
+      <label>Quantidade em estoque <span class="mute">(0 ou vazio = por encomenda)</span></label><div class="tams qtd">${SIZES.map(t => `<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
       d.appendChild(campoFoto(c[2], n => { c[2] = n; }));
       d.querySelector('[data-cn]').oninput = e => c[0] = e.target.value;
       d.querySelector('[data-ch]').oninput = e => c[1] = e.target.value;
-      d.querySelectorAll('[data-s]').forEach(x => x.onchange = () => { c[3] = SIZES.filter(s => d.querySelector(`[data-s="${s}"]`).checked); });
-      d.querySelector('[data-rm]').onclick = () => { if (p.cores.length > 1) { p.cores.splice(k, 1); desenhaCores(); } };
+      d.querySelectorAll('[data-q]').forEach(x => x.oninput = () => { const o = q[k] || (q[k] = {}); SIZES.forEach(t => { const v = d.querySelector(`[data-q="${t}"]`).value; o[t] = v === '' ? 0 : Math.max(0, Math.min(999, parseInt(v) || 0)); }); c[3] = SIZES.filter(t => o[t] > 0); });
+      d.querySelector('[data-rm]').onclick = () => { if (p.cores.length > 1) { p.cores.splice(k, 1); q.splice(k, 1); desenhaCores(); } };
       box.appendChild(d);
     });
   };
   desenhaCores();
-  m.querySelector('#maiscor').onclick = () => { p.cores.push(['', '#f2b8c6', '', []]); desenhaCores(); };
+  m.querySelector('#maiscor').onclick = () => { p.cores.push(['', '#f2b8c6', '', []]); q.push(null); desenhaCores(); };
   p.fotos = p.fotos || [];
   const desenhaExtras = () => { const b = m.querySelector('#extras'); b.innerHTML = p.fotos.map((u, k) => `<div class="fix" style="position:relative"><img class="thumb" src="${esc(fotoSrc(u))}" alt=""><button class="peq perigo" data-rmf="${k}" style="position:absolute;top:2px;right:2px;padding:0 7px" title="Remover">✕</button></div>`).join('') || '<span class="mute">Nenhuma foto extra.</span>';
     b.querySelectorAll('[data-rmf]').forEach(x => x.onclick = () => { p.fotos.splice(+x.dataset.rmf, 1); desenhaExtras(); }); };
@@ -252,7 +255,7 @@ function editaPeca(i) {
   m.querySelector('#maisfotos').onchange = async e => { const fs = [...e.target.files]; const msg = m.querySelector('#mfmsg'); for (let k = 0; k < fs.length; k++) { msg.textContent = `Enviando ${k + 1} de ${fs.length}…`; try { p.fotos.push(await enviaFoto(fs[k])); desenhaExtras(); } catch (er) { msg.textContent = er.message; return; } } msg.textContent = 'Fotos enviadas. Salve a peça e publique.'; e.target.value = ''; };
   m.onclick = e => {
     if (e.target.closest('[data-x]') || e.target === m) m.remove();
-    else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
+    else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { if (ESTQ[p.id]) { deleteDoc(doc(db, 'estoque', p.id)).catch(() => { }); delete ESTQ[p.id]; } D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
     else if (e.target.closest('[data-ok]')) {
       p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
       p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked;
@@ -260,6 +263,9 @@ function editaPeca(i) {
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
       if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
       if (novo) D.produtos.unshift(p); else D.produtos[i] = p;
+      // grava as quantidades (se alguma cor tiver quantidade); o site é atualizado ao Publicar
+      const cores = {}; p.cores.forEach((c, k) => { if (q[k]) cores[c[0]] = Object.fromEntries(SIZES.map(t => [t, Number(q[k][t]) || 0])); });
+      if (Object.keys(cores).length) { ESTQ[p.id] = { cores }; setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() }).catch(err => alert('Não foi possível salvar o estoque: ' + (err.code || err.message))); }
       m.remove(); marca(); pecas();
     }
   };
