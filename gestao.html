@@ -199,7 +199,7 @@ function pecas() {
     const est = SIZES.filter(s => (p.cores || []).some(c => (c[3] || []).includes(s)));
     return `<div class="card peca"><img src="${esc(fotoSrc((p.cores[0] || [])[2]))}" alt=""><div>
     <div class="nm">${esc(p.n)}</div><div class="mute">${esc(p.c)} · ${emPromo(p) ? `<s>${brl(p.p)}</s> ${brl(p.promo)}` : brl(p.p)}</div>
-    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag promo">-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
+    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag promo">-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${ESTQ[p.id] && ESTQ[p.id].cores ? 'Estoque: ' + SIZES.map(t => t + ' ' + Object.values(ESTQ[p.id].cores).reduce((n, q) => n + (Number(q[t]) || 0), 0)).join(' · ') : est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
     <div class="row" style="margin-top:6px"><button class="peq fix" data-ed="${i}">Editar</button><button class="peq fix" data-up="${i}" title="Subir">↑</button><button class="peq fix" data-dn="${i}" title="Descer">↓</button><button class="peq fix" data-at="${i}">${p.ativo === false ? 'Mostrar' : 'Ocultar'}</button></div></div></div>`;
   }).join('');
   $('#nova').onclick = () => editaPeca(-1);
