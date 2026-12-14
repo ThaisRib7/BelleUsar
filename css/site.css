@@ -415,3 +415,5 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .liq-nota b{display:block;color:#fac7c6;font-size:17px;margin-bottom:2px}
 .sz.esg{border-style:dashed;color:var(--mute);opacity:.45;text-decoration:line-through;cursor:not-allowed}
 .buy.esg{background:var(--soft);color:var(--mute);cursor:default;pointer-events:none}
+.hint.urg{color:#b0172b;font-weight:600}
+.mc .mt small.urg{display:block;color:#b0172b;font-weight:600;font-size:13px}

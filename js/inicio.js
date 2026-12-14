@@ -24,7 +24,7 @@ tr.addEventListener('click',e=>{const a=e.target.closest('a[data-camp]');if(a)ev
 marca();reinicia();
 // novidades
 const PR=typeof P!=='undefined'?P:[];
-const mini=p=>{const f=(p.cores[0]||[])[2]||'';return `<a class="mc" href="produto.html?p=${encodeURIComponent(p.id)}"><div class="mf">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:''}${p.liq?`<span class="tag liq">Liquida -${p.off}%</span>`:p.de?`<span class="tag promo">-${p.off}%</span>`:(p.novo?'<span class="tag">Novidade</span>':'')}</div><div class="mt"><b>${esc(p.n)}</b><span>${p.de?`<s class="de">${brl(p.de)}</s>`:''}${brl(p.p)}</span></div></a>`};
+const mini=p=>{const f=(p.cores[0]||[])[2]||'';return `<a class="mc" href="produto.html?p=${encodeURIComponent(p.id)}"><div class="mf">${f?`<img src="${esc(f)}" alt="${esc(p.n)}" loading="lazy">`:''}${p.liq?`<span class="tag liq">Liquida -${p.off}%</span>`:p.de?`<span class="tag promo">-${p.off}%</span>`:(p.novo?'<span class="tag">Novidade</span>':'')}</div><div class="mt"><b>${esc(p.n)}</b>${p.liq?(n=>n?`<small class="urg">${n===1?'Última peça!':'Restam '+n+' peças'}</small>`:'')(((t)=>t<=3?t:0)(p.cores.reduce((s,c)=>s+Object.values(c[4]||{}).reduce((a,b)=>a+Number(b||0),0),0))):''}<span>${p.de?`<s class="de">${brl(p.de)}</s>`:''}${brl(p.p)}</span></div></a>`};
 const LIQ=PR.filter(p=>p.liq);if(LIQ.length){$('liqs').innerHTML=LIQ.slice(0,8).map(mini).join('');$('liq-sec').hidden=false}
 const PRO=PR.filter(p=>p.de&&!p.liq);if(PRO.length){$('promos').innerHTML=PRO.slice(0,8).map(mini).join('');$('promo-sec').hidden=false}let L=PR.filter(p=>p.novo);if(L.length<4)L=L.concat(PR.filter(p=>!p.novo)).slice(0,4);
 $('novs').innerHTML=L.slice(0,8).map(mini).join('');

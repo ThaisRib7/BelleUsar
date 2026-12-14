@@ -93,7 +93,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612132130"></script>
+<script src="js/firebase-config.js?v=202612132145"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -439,7 +439,12 @@ let ESTQ = {};
 async function lerEstoque() { const s = await getDocs(collection(db, 'estoque')); ESTQ = {}; s.docs.forEach(d => ESTQ[d.id] = d.data()); return ESTQ; }
 const corNome = c => c[0] || 'Única';
 function aplicaEstoque() {
-  (D.produtos || []).forEach(p => { const e = ESTQ[p.id]; if (!e || !e.cores) return; (p.cores || []).forEach(c => { const q = e.cores[corNome(c)]; if (q) c[3] = SIZES.filter(t => Number(q[t]) > 0); }); });
+  (D.produtos || []).forEach(p => {
+    (p.cores || []).forEach(c => { c.length = Math.min(c.length, 4); }); // quantidade só vai para o site nas peças da Liquida
+    const e = ESTQ[p.id]; if (!e || !e.cores) return;
+    (p.cores || []).forEach(c => { const q = e.cores[corNome(c)]; if (!q) return; c[3] = SIZES.filter(t => Number(q[t]) > 0);
+      if (p.liquida && emPromo(p)) c[4] = Object.fromEntries(SIZES.filter(t => Number(q[t]) > 0).map(t => [t, Number(q[t])])); });
+  });
 }
 async function estoque() {
   const M = $('#main'); M.innerHTML = '<h2>Estoque</h2><p class="mute">Quantidade a pronta entrega por cor e tamanho. Cada pagamento aprovado no site baixa a quantidade sozinho; quando chega a zero, o tamanho passa a aparecer como "por encomenda". Peças sem quantidade preenchida seguem como antes (só tem / não tem).</p><div id="est">Carregando…</div>';

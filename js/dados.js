@@ -62,7 +62,7 @@
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
     const prods = D.produtos.filter(p => p.ativo !== false && (p.n || '').trim()).map(p => {
-      const cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', c[1] || '#cccccc', c[2] || '', SIZES.filter(s => (c[3] || []).includes(s))]);
+      const cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', c[1] || '#cccccc', c[2] || '', SIZES.filter(s => (c[3] || []).includes(s)), (c[4] && typeof c[4] === 'object') ? c[4] : null]);
       const est = SIZES.filter(s => cores.some(c => c[3].includes(s)));
       const preco = Number(p.p) || 0, promo = Number(p.promo) || 0;
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
