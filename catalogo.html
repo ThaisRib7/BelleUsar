@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css?v=202612112115">
+<link rel="stylesheet" href="css/site.css?v=202612132130">
 </head>
 <body>
 
@@ -36,12 +36,12 @@
 
 <footer><div class="wrap"><div class="f-empresa"><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a><a href="trocas.html">Trocas e privacidade</a></div></div></footer>
 
-<script src="js/comum.js?v=202612112115"></script>
-<script src="js/frete.js?v=202612112115"></script>
-<script src="js/produtos.js?v=202612112115"></script>
-<script src="js/firebase-config.js?v=202612112115"></script>
-<script src="js/dados.js?v=202612112115"></script>
-<script src="js/tamanho.js?v=202612112115"></script>
+<script src="js/comum.js?v=202612132130"></script>
+<script src="js/frete.js?v=202612132130"></script>
+<script src="js/produtos.js?v=202612132130"></script>
+<script src="js/firebase-config.js?v=202612132130"></script>
+<script src="js/dados.js?v=202612132130"></script>
+<script src="js/tamanho.js?v=202612132130"></script>
 <script>
 BU.pronto(function(){
 const PHONE='5562992316145';
@@ -65,11 +65,12 @@ function htmlOps(cep,qtd,sel){
 }
 const wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
 const est=x=>(x.cores[(sel[x.id]||{c:0}).c]||[])[3]||x.estoque;
-const sel={};P.forEach(x=>sel[x.id]={s:(x.cores[0][3]||x.estoque)[0]||'M',c:0});
+const sel={};P.forEach(x=>{const c=x.liq?Math.max(0,x.cores.findIndex(k=>(k[3]||[]).length)):0;sel[x.id]={s:(x.cores[c][3]||x.estoque)[0]||'M',c}});
 let cat='Todos',size='Todos',bag=(()=>{try{return JSON.parse(localStorage.getItem('bu_sacola')||'[]')}catch(_){return []}})();
 const qs=new URLSearchParams(location.search);if(qs.get('tamanho')&&SIZES.includes(qs.get('tamanho')))size=qs.get('tamanho');
-const cats=['Todos',...(P.some(x=>x.de)?['Promoções']:[]),...new Set(P.map(x=>x.c))];
-if(location.hash==='#promocoes'&&P.some(x=>x.de))cat='Promoções';
+const cats=['Todos',...(P.some(x=>x.liq)?['Liquida']:[]),...(P.some(x=>x.de&&!x.liq)?['Promoções']:[]),...new Set(P.map(x=>x.c))];
+const ESP={'#liquida':'Liquida','#promocoes':'Promoções'};
+if(ESP[location.hash]&&cats.includes(ESP[location.hash]))cat=ESP[location.hash];
 if(qs.get('cat')&&cats.includes(qs.get('cat')))cat=qs.get('cat');
 const estr=x=>x.nAval?`<a class="pp-nota mini" href="produto.html?p=${encodeURIComponent(x.id)}#avaliacoes"><span class="stars" aria-label="${String(x.media).replace('.',',')} de 5">${[1,2,3,4,5].map(i=>`<i class="${x.media>=i-.25?'on':(x.media>=i-.75?'meia':'')}"></i>`).join('')}</span> <span>(${x.nAval})</span></a>`:'';
 const meuT=()=>window.BU_tamanho?BU_tamanho():'';
@@ -82,17 +83,17 @@ function chips(){
 function line(x){const s=sel[x.id];return `${x.n} – tam. ${s.s}, cor ${x.cores[s.c][0]} (${brl(x.p)})${est(x).includes(s.s)?'':' – por encomenda'}`}
 function card(x){
   const s=sel[x.id];const pronta=est(x).includes(s.s);
-  return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.de?' promo':''}">${x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c)}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
+  return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.liq?' liq':(x.de?' promo':'')}">${x.liq?'Liquida -'+x.off+'%':(x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c))}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
   <div class="body"><div class="top"><h3><a href="produto.html?p=${encodeURIComponent(x.id)}">${x.n}</a></h3>${estr(x)}<span class="price">${x.de?`<s class="de">${brl(x.de)}</s>`:''}${brl(x.p)}</span></div><p class="desc">${x.d}</p>
-  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
+  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>x.liq&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} esgotado">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
   <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
-  <p class="hint">${pronta?'Pronta entrega':'Por encomenda, até 2 semanas'}</p>
-  <div class="acts">${(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}<button type="button" class="add" data-add="${x.id}">+ Sacola</button></div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
+  <p class="hint">${pronta?(x.liq?'Pronta entrega · últimas peças':'Pronta entrega'):(x.liq?'Esgotado nessa cor e tamanho':'Por encomenda, até 2 semanas')}</p>
+  <div class="acts">${x.liq&&!pronta?'<span class="buy esg">Esgotado</span>':(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.liq&&!pronta?'':`<button type="button" class="add" data-add="${x.id}">+ Sacola</button>`}</div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
 }
 function render(){
   const mt=meuT();$('meutam').innerHTML=mt?`Seu tamanho: <b>${mt}</b> · <button type="button" class="lnk" data-size="${mt}">ver só peças no ${mt} a pronta entrega</button> · <a href="#" data-tamanho-quiz="catalogo">refazer</a>`:`<a href="#" data-tamanho-quiz="catalogo">Não sabe seu tamanho? Descubra em 1 minuto</a>`;
-  const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Promoções'&&x.de))&&(size==='Todos'||x.cores.some(c=>(c[3]||x.estoque).includes(size))));
-  $('grid').innerHTML=list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>';
+  const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Liquida'&&x.liq)||(cat==='Promoções'&&x.de&&!x.liq))&&(size==='Todos'||x.cores.some(c=>(c[3]||x.estoque).includes(size))));
+  $('grid').innerHTML=(cat==='Liquida'?'<p class="liq-nota"><b>Liquida Belle Usar</b>Peças do nosso estoque com desconto especial, só a pronta entrega e enquanto durarem.</p>':'')+(list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>');
 }
 function calcBag(){cepBag=limpaCep($('cep').value);if(cepBag.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(cepBag)].nome,local:'sacola'});$('cep').value=fmtCep(cepBag);frete=null;
  if(cepBag.length===8){const o=opcoes(cepBag,bag.length);const x=o.ops.find(p=>p[0]==='PAC')||o.ops[0];frete={n:x[0],v:x[1],p:x[2]};}
@@ -131,7 +132,7 @@ document.addEventListener('click',e=>{
   if(b.dataset.cat){cat=b.dataset.cat;chips();render()}
   else if(b.dataset.size){size=b.dataset.size;chips();render()}
   else if(b.dataset.s){sel[b.dataset.id].s=b.dataset.s;render()}
-  else if(b.dataset.c){sel[b.dataset.id].c=+b.dataset.c;render()}
+  else if(b.dataset.c){const z=sel[b.dataset.id];z.c=+b.dataset.c;const x=P.find(p=>p.id===b.dataset.id);if(x&&x.liq&&!est(x).includes(z.s))z.s=est(x)[0]||z.s;render()}
   else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);{const z=sel[x.id];bag.push({t:line(x),p:x.p,id:x.id,cor:x.cores[z.c][0],tam:z.s,e:est(x).includes(z.s)?0:1})}renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
   else if(b.dataset.rm){bag.splice(+b.dataset.rm,1);renderBag()}
   else if(b.id==='see'){$('panel').classList.toggle('on')}
@@ -179,7 +180,7 @@ if(fino){ // caixinha de zoom ao lado do card, sem clicar
 chips();render();renderBag();
 if(location.hash==='#sacola'&&bag.length)$('panel').classList.add('on');
 document.addEventListener('bu:tamanho',()=>render());
-addEventListener('hashchange',()=>{if(location.hash==='#promocoes'&&P.some(x=>x.de)){cat='Promoções';chips();render();document.getElementById('catalogo').scrollIntoView()}});
+addEventListener('hashchange',()=>{const c=ESP[location.hash];if(c&&cats.includes(c)){cat=c;chips();render();document.getElementById('catalogo').scrollIntoView()}});
 if(location.hash.startsWith('#p-')){const el=document.getElementById(location.hash.slice(1));if(el){setTimeout(()=>el.scrollIntoView({block:'center'}),50);el.style.boxShadow='0 0 0 2px var(--wine)'}}
 });
 </script>

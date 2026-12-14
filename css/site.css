@@ -406,3 +406,12 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .ck-lei{font-size:13px;color:var(--mute);background:var(--card);border:1px dashed var(--rose);border-radius:12px;padding:10px 12px;margin:0 0 12px}
 .ck-tl{list-style:none;text-align:left;max-width:380px;margin:18px auto 6px;padding:0}.ck-tl li{position:relative;padding:0 0 16px 30px;color:var(--mute)}.ck-tl li::before{content:'';position:absolute;left:6px;top:4px;width:12px;height:12px;border-radius:50%;border:2px solid var(--rose);background:var(--bg)}.ck-tl li::after{content:'';position:absolute;left:12px;top:20px;bottom:0;width:2px;background:var(--rose)}.ck-tl li:last-child::after{display:none}.ck-tl li.ok{color:var(--ink)}.ck-tl li.ok::before{background:#1d7a3a;border-color:#1d7a3a}.ck-tl li.atual b{color:#1d7a3a}.ck-tl small{display:block;font-size:13px;color:var(--mute)}
 .ck-res a.add{display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink)}
+/* Liquida: peças de estoque com desconto */
+.tag.liq{background:#2e2a2b;color:#fac7c6;font-weight:600;letter-spacing:.02em}
+.liq-sec .cab h2{color:#2e2a2b}
+.liq-sub{margin:-6px 0 14px;color:var(--mute);font-size:15px}
+.menu a.liq-link{color:#2e2a2b;font-weight:700}
+.liq-nota{grid-column:1/-1;margin:0 0 4px;padding:14px 16px;border-radius:14px;background:#2e2a2b;color:#fbe9ea;font-size:15px;line-height:1.45}
+.liq-nota b{display:block;color:#fac7c6;font-size:17px;margin-bottom:2px}
+.sz.esg{border-style:dashed;color:var(--mute);opacity:.45;text-decoration:line-through;cursor:not-allowed}
+.buy.esg{background:var(--soft);color:var(--mute);cursor:default;pointer-events:none}

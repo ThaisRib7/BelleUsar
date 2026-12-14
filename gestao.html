@@ -42,6 +42,7 @@ main{padding:16px max(4vw,16px) 90px;max-width:1200px}
 .tag{display:inline-block;font-size:11px;padding:1px 8px;border-radius:999px;background:var(--soft);margin-right:4px}
 .tag.off{background:#eee;color:#888}
 .tag.promo{background:#b0172b;color:#fff}
+.tag.liq{background:#2e2a2b;color:#fac7c6}
 .kpis{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));margin-bottom:12px}
 .kpi{background:var(--card);border:1px solid var(--soft);border-radius:14px;padding:12px}
 .kpi b{display:block;font-size:26px;font-family:"Gilda Display",Georgia,serif}
@@ -92,7 +93,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612112115"></script>
+<script src="js/firebase-config.js?v=202612132130"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -106,7 +107,7 @@ const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 const SIZES = ['P', 'M', 'G', 'GG'];
 const CATS = ['Pijamas', 'Babydolls', 'Camisolas', 'Lingerie', 'Outros'];
 const REG = { local: 'Goiânia e região', go: 'Interior de Goiás', co: 'Centro-Oeste e DF', se: 'Sudeste', su: 'Sul', ne: 'Nordeste', no: 'Norte' };
-const LINKS = [['promocoes', 'Promoções'], ['catalogo', 'Catálogo'], ['pagamento', 'Pagamento e entrega'], ['frete', 'Calcular frete'], ['tamanhos', 'Guia de tamanhos'], ['quem-somos', 'Quem somos'], ['cadastro', 'Cadastre-se'], ['whatsapp', 'WhatsApp']];
+const LINKS = [['liquida', 'Liquida'], ['promocoes', 'Promoções'], ['catalogo', 'Catálogo'], ['pagamento', 'Pagamento e entrega'], ['frete', 'Calcular frete'], ['tamanhos', 'Guia de tamanhos'], ['quem-somos', 'Quem somos'], ['cadastro', 'Cadastre-se'], ['whatsapp', 'WhatsApp']];
 
 const CFG = window.BU_FB || {};
 if (!CFG.projectId) { document.body.innerHTML = '<div class="card" style="max-width:520px;margin:10vh auto"><h1>Gestão Belle Usar</h1><p>O Firebase ainda não foi configurado. Preencha <code>js/firebase-config.js</code> com os dados do projeto (passo a passo no README).</p></div>'; throw 0; }
@@ -158,13 +159,13 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['liquida', 'Liquida'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
   if (typeof contaPed === 'function' && PED.length) contaPed();
 }
-function mostra() { ({ indicadores, pecas, estoque, pedidos, promocoes, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ indicadores, pecas, estoque, pedidos, promocoes, liquida, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file) {
@@ -199,7 +200,7 @@ function pecas() {
     const est = SIZES.filter(s => (p.cores || []).some(c => (c[3] || []).includes(s)));
     return `<div class="card peca"><img src="${esc(fotoSrc((p.cores[0] || [])[2]))}" alt=""><div>
     <div class="nm">${esc(p.n)}</div><div class="mute">${esc(p.c)} · ${emPromo(p) ? `<s>${brl(p.p)}</s> ${brl(p.promo)}` : brl(p.p)}</div>
-    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag promo">-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${ESTQ[p.id] && ESTQ[p.id].cores ? 'Estoque: ' + SIZES.map(t => t + ' ' + Object.values(ESTQ[p.id].cores).reduce((n, q) => n + (Number(q[t]) || 0), 0)).join(' · ') : est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
+    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag ${p.liquida ? 'liq' : 'promo'}">${p.liquida ? 'Liquida ' : ''}-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${ESTQ[p.id] && ESTQ[p.id].cores ? 'Estoque: ' + SIZES.map(t => t + ' ' + Object.values(ESTQ[p.id].cores).reduce((n, q) => n + (Number(q[t]) || 0), 0)).join(' · ') : est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
     <div class="row" style="margin-top:6px"><button class="peq fix" data-ed="${i}">Editar</button><button class="peq fix" data-up="${i}" title="Subir">↑</button><button class="peq fix" data-dn="${i}" title="Descer">↓</button><button class="peq fix" data-at="${i}">${p.ativo === false ? 'Mostrar' : 'Ocultar'}</button></div></div></div>`;
   }).join('');
   $('#nova').onclick = () => editaPeca(-1);
@@ -223,7 +224,7 @@ function editaPeca(i) {
   <label>Descrição</label><textarea id="fd">${esc(p.d)}</textarea>
   <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
   <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
-  <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
+  <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)" title="Peça de estoque com desconto. Precisa de preço promocional; só vende os tamanhos em estoque."><input type="checkbox" id="flq" ${p.liquida ? 'checked' : ''}> Colocar na Liquida</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
   <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e a quantidade de cada tamanho)</span></h3><div id="cores"></div>
   <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
   <h3 style="margin-top:14px">Fotos extras <span class="mute">(detalhe da renda, costas, no corpo; aparecem na galeria da página da peça)</span></h3>
@@ -259,6 +260,7 @@ function editaPeca(i) {
     else if (e.target.closest('[data-ok]')) {
       p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
       p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked;
+      if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; delete p.promoAte; } else delete p.liquida;
       p.cores = p.cores.map(c => [(c[0] || '').trim() || 'Única', c[1], c[2], c[3] || []]);
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
       if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
@@ -282,16 +284,38 @@ function promocoes() {
   <div class="card"><h3>Aplicar desconto às peças marcadas</h3><div class="row"><div><label>Desconto (%)</label><input id="pct" type="number" min="1" max="90" value="10"></div><div><label>Válido até (opcional)</label><input id="ate" type="date"></div><button class="pri fix" id="aplica" style="align-self:end">Aplicar</button><button class="fix" id="tira" style="align-self:end">Tirar promoção das marcadas</button></div>
   <p class="mute">Dica: para uma campanha, crie também um slide no Carrossel com o botão levando para "Promoções".</p></div>
   <div class="card" style="overflow-x:auto"><table><tr><th><input type="checkbox" id="todas" aria-label="Marcar todas"></th><th>Peça</th><th style="text-align:right">Preço</th><th style="text-align:right">Promocional</th><th style="text-align:right">Desconto</th><th>Até</th></tr>
-  ${L.map((p, i) => `<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(p.n)}${p.ativo === false ? ' <span class="tag off">Oculta</span>' : ''}</td><td class="n">${brl(p.p)}</td>
+  ${L.map((p, i) => `<tr><td><input type="checkbox" data-i="${i}"></td><td>${esc(p.n)}${p.ativo === false ? ' <span class="tag off">Oculta</span>' : ''}${p.liquida ? ' <span class="tag liq">Liquida</span>' : ''}</td><td class="n">${brl(p.p)}</td>
   <td class="n"><input type="number" step="0.01" min="0" data-pr="${i}" value="${p.promo || ''}" style="width:110px;text-align:right"></td>
   <td class="n" data-pc="${i}">${emPromo(p) ? Math.round((1 - p.promo / p.p) * 100) + '%' : (p.promo ? '<span class="mute">expirada</span>' : '')}</td>
   <td><input type="date" data-at="${i}" value="${esc(p.promoAte || '')}" style="width:150px"></td></tr>`).join('')}</table></div>`;
   $('#todas').onchange = e => M.querySelectorAll('[data-i]').forEach(c => c.checked = e.target.checked);
   const marcadas = () => [...M.querySelectorAll('[data-i]:checked')].map(c => +c.dataset.i);
   $('#aplica').onclick = () => { const pct = parseFloat($('#pct').value || 0); if (!(pct > 0 && pct < 91)) return; const ate = $('#ate').value || ''; marcadas().forEach(i => { const p = L[i]; p.promo = Math.round(p.p * (1 - pct / 100) * 100) / 100; p.promoAte = ate; }); marca(); promocoes(); };
-  $('#tira').onclick = () => { marcadas().forEach(i => { delete L[i].promo; delete L[i].promoAte; }); marca(); promocoes(); };
-  M.querySelectorAll('[data-pr]').forEach(x => x.onchange = () => { const p = L[+x.dataset.pr], v = parseFloat(x.value || 0); if (v > 0 && v < p.p) p.promo = Math.round(v * 100) / 100; else { delete p.promo; delete p.promoAte; } marca(); promocoes(); });
+  $('#tira').onclick = () => { marcadas().forEach(i => { delete L[i].promo; delete L[i].promoAte; delete L[i].liquida; }); marca(); promocoes(); };
+  M.querySelectorAll('[data-pr]').forEach(x => x.onchange = () => { const p = L[+x.dataset.pr], v = parseFloat(x.value || 0); if (v > 0 && v < p.p) p.promo = Math.round(v * 100) / 100; else { delete p.promo; delete p.promoAte; delete p.liquida; } marca(); promocoes(); });
   M.querySelectorAll('[data-at]').forEach(x => x.onchange = () => { const p = L[+x.dataset.at]; if (p.promo) { p.promoAte = x.value || ''; marca(); promocoes(); } });
+}
+
+// ---------- liquida ----------
+// Peças paradas no estoque, vendidas com desconto só nos tamanhos a pronta entrega, até acabar.
+const qtdEstoque = p => { const e = ESTQ[p.id]; if (e && e.cores) return Object.values(e.cores).reduce((n, q) => n + SIZES.reduce((m, t) => m + (Number(q[t]) || 0), 0), 0); return null; };
+const tamsEstoque = p => SIZES.filter(s => (p.cores || []).some(c => (c[3] || []).includes(s)));
+function liquida() {
+  const M = $('#main'); const L = D.produtos;
+  const naLiq = L.filter(p => p.liquida && emPromo(p)).length;
+  M.innerHTML = `<h2>Liquida</h2><p class="mute">Peças que estão há tempo no estoque, com desconto especial. No site elas ganham a aba "Liquida" no catálogo e no menu, uma faixa na página inicial e o selo "Liquida". Só os tamanhos em estoque ficam à venda (sem encomenda), e a peça sai do site sozinha quando o estoque zera. ${naLiq} peça(s) na Liquida agora.</p>
+  <div class="card"><h3>Colocar as peças marcadas na Liquida</h3><div class="row"><div><label>Desconto (%)</label><input id="lpct" type="number" min="1" max="90" value="30"></div><button class="pri fix" id="lpoe" style="align-self:end">Colocar na Liquida</button><button class="fix" id="ltira" style="align-self:end">Tirar da Liquida (volta ao preço normal)</button></div>
+  <p class="mute">Depois de mudar, clique em Publicar para o site atualizar. Dica: crie um slide no Carrossel com o botão levando para "Liquida".</p></div>
+  <div class="card" style="overflow-x:auto"><table><tr><th><input type="checkbox" id="ltodas" aria-label="Marcar todas"></th><th>Peça</th><th>Em estoque</th><th style="text-align:right">Preço</th><th style="text-align:right">Preço na Liquida</th><th style="text-align:right">Desconto</th></tr>
+  ${L.map((p, i) => { const q = qtdEstoque(p), t = tamsEstoque(p), liq = p.liquida && emPromo(p); return `<tr><td><input type="checkbox" data-li="${i}"></td><td>${esc(p.n)}${p.ativo === false ? ' <span class="tag off">Oculta</span>' : ''}${liq ? ' <span class="tag liq">Liquida</span>' : ''}${p.liquida && !t.length ? ' <span class="tag off">Esgotada</span>' : ''}</td>
+  <td>${q != null ? q + ' peça(s)' : ''}${t.length ? ' <span class="mute">' + t.join(' ') + '</span>' : '<span class="mute">sem estoque</span>'}</td><td class="n">${brl(p.p)}</td>
+  <td class="n">${liq ? `<input type="number" step="0.01" min="0" data-lp="${i}" value="${p.promo}" style="width:110px;text-align:right">` : ''}</td>
+  <td class="n">${liq ? Math.round((1 - p.promo / p.p) * 100) + '%' : ''}</td></tr>`; }).join('')}</table></div>`;
+  $('#ltodas').onchange = e => M.querySelectorAll('[data-li]').forEach(c => c.checked = e.target.checked);
+  const marcadas = () => [...M.querySelectorAll('[data-li]:checked')].map(c => +c.dataset.li);
+  $('#lpoe').onclick = () => { const pct = parseFloat($('#lpct').value || 0); if (!(pct > 0 && pct < 91)) return; marcadas().forEach(i => { const p = L[i]; if (!(p.p > 0)) return; p.promo = Math.round(p.p * (1 - pct / 100) * 100) / 100; delete p.promoAte; p.liquida = true; }); marca(); liquida(); };
+  $('#ltira').onclick = () => { marcadas().forEach(i => { const p = L[i]; if (p.liquida) { delete p.liquida; delete p.promo; delete p.promoAte; } }); marca(); liquida(); };
+  M.querySelectorAll('[data-lp]').forEach(x => x.onchange = () => { const p = L[+x.dataset.lp], v = parseFloat(x.value || 0); if (v > 0 && v < p.p) p.promo = Math.round(v * 100) / 100; else { x.value = p.promo; return; } marca(); liquida(); });
 }
 
 // ---------- avaliações ----------

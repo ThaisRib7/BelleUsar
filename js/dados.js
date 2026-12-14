@@ -17,7 +17,7 @@
   const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60);
   const SIZES = ['P', 'M', 'G', 'GG'];
   const K = { Pijamas: 'pij', Babydolls: 'baby', Camisolas: 'cami', Lingerie: 'conj' };
-  const LINKS = { promocoes: 'catalogo.html#promocoes', catalogo: 'catalogo.html', pagamento: 'pagamento.html', frete: 'pagamento.html#frete', tamanhos: 'tamanhos.html', 'quem-somos': 'quem-somos.html', cadastro: 'cadastro.html' };
+  const LINKS = { liquida: 'catalogo.html#liquida', promocoes: 'catalogo.html#promocoes', catalogo: 'catalogo.html', pagamento: 'pagamento.html', frete: 'pagamento.html#frete', tamanhos: 'tamanhos.html', 'quem-somos': 'quem-somos.html', cadastro: 'cadastro.html' };
   const link = l => { l = (l || '').trim(); if (LINKS[l]) return LINKS[l]; if (l === 'whatsapp') return 'https://wa.me/5562992316145?text=' + encodeURIComponent('Olá, Belle Usar! Vim pelo site.'); return /^(https:\/\/[^\s"<>]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?)$/.test(l) ? l : 'catalogo.html'; };
   const POS = { topo: 'center 20%', centro: 'center 50%', baixo: 'center 80%' };
 
@@ -52,11 +52,12 @@
     }
     if (pares(T.valores).length) troca('valores', '<ul>' + pares(T.valores).map(x => `<li><b>${esc(x.titulo)}</b>${esc(x.texto)}</li>`).join('') + '</ul>');
   }
-  function menuPromo() {
-    const m = document.querySelector('.menu'); if (!m || m.querySelector('.promo-link')) return;
-    const a = document.createElement('a'); a.href = 'catalogo.html#promocoes'; a.className = 'promo-link'; a.textContent = 'Promoções';
+  function menuLink(href, cls, txt) {
+    const m = document.querySelector('.menu'); if (!m || m.querySelector('.' + cls)) return;
+    const a = document.createElement('a'); a.href = href; a.className = cls; a.textContent = txt;
     const cat = [...m.querySelectorAll('a')].find(x => /catalogo\.html$/.test(x.getAttribute('href')));
-    cat ? cat.after(a) : m.appendChild(a);
+    const ant = m.querySelector('.liq-link');
+    if (cls === 'promo-link' && ant) ant.after(a); else if (cat) cat.after(a); else m.appendChild(a);
   }
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
@@ -68,8 +69,10 @@
       const emPromo = promo > 0 && promo < preco && (!p.promoAte || hoje <= p.promoAte);
       const x = { id: p.id || slug(p.n).replace(/_/g, '-'), n: p.n, c: p.c || 'Outros', p: emPromo ? promo : preco, d: p.d || '', k: K[p.c] || 'cami', cores, estoque: est, novo: p.novo ? 1 : 0, fotos: (p.fotos || []).filter(Boolean) };
       if (emPromo) { x.de = preco; x.off = Math.round((1 - promo / preco) * 100); if (p.promoAte) x.ate = p.promoAte; }
+      // Liquida: peça de estoque com desconto; vale só para os tamanhos a pronta entrega
+      if (emPromo && p.liquida) x.liq = 1;
       return x;
-    });
+    }).filter(x => !(x.liq && !x.estoque.length)); // peça da Liquida esgotada sai do site
     if (typeof P !== 'undefined') P = prods; else window.P = prods;
     const camps = (D.campanhas || []).filter(c => c.ativo !== false && (c.titulo || '').trim()).map(c => ({ selo: c.selo || '', titulo: c.titulo, texto: c.texto || '', foto: c.foto || '', posicao: POS[c.posicao] || 'center 40%', botao: c.botao || '', link: link(c.link), tom: c.tom === 'claro' ? 'claro' : 'escuro' }));
     if (camps.length) { if (typeof CAMPANHAS !== 'undefined') CAMPANHAS = camps; else window.CAMPANHAS = camps; }
@@ -80,7 +83,8 @@
     const A = (D.avaliacoes || []).filter(a => a && a.produto && a.nota >= 1 && a.nota <= 5);
     window.AVAL = A;
     prods.forEach(x => { const l = A.filter(a => a.produto === x.id); if (l.length) { x.nAval = l.length; x.media = Math.round(l.reduce((s, a) => s + Number(a.nota), 0) / l.length * 10) / 10; } });
-    if (prods.some(x => x.de)) menuPromo();
+    if (prods.some(x => x.liq)) menuLink('catalogo.html#liquida', 'liq-link', 'Liquida');
+    if (prods.some(x => x.de && !x.liq)) menuLink('catalogo.html#promocoes', 'promo-link', 'Promoções');
     return true;
   }
 
