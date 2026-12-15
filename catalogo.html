@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css?v=202612132145">
+<link rel="stylesheet" href="css/site.css?v=202612151200">
 </head>
 <body>
 
@@ -36,12 +36,12 @@
 
 <footer><div class="wrap"><div class="f-empresa"><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a><a href="trocas.html">Trocas e privacidade</a></div></div></footer>
 
-<script src="js/comum.js?v=202612132145"></script>
-<script src="js/frete.js?v=202612132145"></script>
-<script src="js/produtos.js?v=202612132145"></script>
-<script src="js/firebase-config.js?v=202612132145"></script>
-<script src="js/dados.js?v=202612132145"></script>
-<script src="js/tamanho.js?v=202612132145"></script>
+<script src="js/comum.js?v=202612151200"></script>
+<script src="js/frete.js?v=202612151200"></script>
+<script src="js/produtos.js?v=202612151200"></script>
+<script src="js/firebase-config.js?v=202612151200"></script>
+<script src="js/dados.js?v=202612151200"></script>
+<script src="js/tamanho.js?v=202612151200"></script>
 <script>
 BU.pronto(function(){
 const PHONE='5562992316145';
@@ -64,8 +64,8 @@ function htmlOps(cep,qtd,sel){
  return `<span class="reg">${o.nome} · CEP ${fmtCep(c)}</span>`+o.ops.map((x,i)=>`<label class="fop">${sel?`<span><input type="radio" name="fr" value="${i}" ${frete&&frete.n===x[0]?'checked':''}>`:'<span>'}${x[0]}<small>${x[2]}</small></span><b>${x[1]?brl(x[1]):'Grátis'}</b></label>`).join('');
 }
 const wa=t=>'https://wa.me/'+PHONE+'?text='+encodeURIComponent(t);
-const est=x=>(x.cores[(sel[x.id]||{c:0}).c]||[])[3]||x.estoque;
-const sel={};P.forEach(x=>{const c=x.liq?Math.max(0,x.cores.findIndex(k=>(k[3]||[]).length)):0;sel[x.id]={s:(x.cores[c][3]||x.estoque)[0]||'M',c}});
+const est=x=>(x.cores[(sel[x.id]||{c:0}).c]||[])[3]||[]; // cada estampa só com os próprios tamanhos
+const sel={};P.forEach(x=>{const c=x.so?Math.max(0,x.cores.findIndex(k=>(k[3]||[]).length)):0;sel[x.id]={s:(x.cores[c][3]||[])[0]||x.estoque[0]||'M',c}});
 let cat='Todos',size='Todos',bag=(()=>{try{return JSON.parse(localStorage.getItem('bu_sacola')||'[]')}catch(_){return []}})();
 const qs=new URLSearchParams(location.search);if(qs.get('tamanho')&&SIZES.includes(qs.get('tamanho')))size=qs.get('tamanho');
 const cats=['Todos',...(P.some(x=>x.liq)?['Liquida']:[]),...(P.some(x=>x.de&&!x.liq)?['Promoções']:[]),...new Set(P.map(x=>x.c))];
@@ -86,14 +86,14 @@ function card(x){
   const s=sel[x.id];const pronta=est(x).includes(s.s);
   return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.liq?' liq':(x.de?' promo':'')}">${x.liq?'Liquida -'+x.off+'%':(x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c))}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
   <div class="body"><div class="top"><h3><a href="produto.html?p=${encodeURIComponent(x.id)}">${x.n}</a></h3>${estr(x)}<span class="price">${x.de?`<s class="de">${brl(x.de)}</s>`:''}${brl(x.p)}</span></div><p class="desc">${x.d}</p>
-  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>x.liq&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} esgotado">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
-  <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
-  <p class="hint${x.liq&&pronta?' urg':''}">${pronta?(x.liq?resta(x,s.c,s.s):'Pronta entrega'):(x.liq?'Esgotado nessa cor e tamanho':'Por encomenda, até 2 semanas')}</p>
-  <div class="acts">${x.liq&&!pronta?'<span class="buy esg">Esgotado</span>':(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.liq&&!pronta?'':`<button type="button" class="add" data-add="${x.id}">+ Sacola</button>`}</div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
+  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>x.so&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
+  <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw${x.so&&!(c[3]||[]).includes(s.s)?' sem':''}" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' (sem o tamanho '+s.s+')':''}" title="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' · não tem no '+s.s:''}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
+  <p class="hint${x.liq&&pronta?' urg':''}">${pronta?(x.liq?resta(x,s.c,s.s):'Pronta entrega'):(x.so?'Indisponível nessa cor e tamanho':'Por encomenda, até 2 semanas')}</p>
+  <div class="acts">${x.so&&!pronta?'<span class="buy esg">Indisponível</span>':(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.so&&!pronta?'':`<button type="button" class="add" data-add="${x.id}">+ Sacola</button>`}</div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
 }
 function render(){
   const mt=meuT();$('meutam').innerHTML=mt?`Seu tamanho: <b>${mt}</b> · <button type="button" class="lnk" data-size="${mt}">ver só peças no ${mt} a pronta entrega</button> · <a href="#" data-tamanho-quiz="catalogo">refazer</a>`:`<a href="#" data-tamanho-quiz="catalogo">Não sabe seu tamanho? Descubra em 1 minuto</a>`;
-  const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Liquida'&&x.liq)||(cat==='Promoções'&&x.de&&!x.liq))&&(size==='Todos'||x.cores.some(c=>(c[3]||x.estoque).includes(size))));
+  const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Liquida'&&x.liq)||(cat==='Promoções'&&x.de&&!x.liq))&&(size==='Todos'||x.cores.some(c=>(c[3]||[]).includes(size))));
   $('grid').innerHTML=(cat==='Liquida'?'<p class="liq-nota"><b>Liquida Belle Usar</b>Peças únicas do nosso estoque, com desconto especial. Quando acabar, não repomos.</p>':'')+(list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>');
 }
 function calcBag(){cepBag=limpaCep($('cep').value);if(cepBag.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(cepBag)].nome,local:'sacola'});$('cep').value=fmtCep(cepBag);frete=null;
@@ -120,7 +120,7 @@ const ev=(n,tags)=>{try{if(!window.clarity)return;for(const k in tags||{})clarit
 try{const q=new URLSearchParams(location.search);const o=q.get('origem')||q.get('utm_source');if(o)ev('origem_'+o.replace(/\W/g,'').slice(0,20),{origem:o})}catch(_){}
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');
-  if(a&&a.dataset.agora){e.preventDefault();const x=P.find(p=>p.id===a.dataset.agora),z=sel[x.id],c=x.cores[z.c][0];if(!bag.some(i=>i.id===x.id&&i.cor===c&&i.tam===z.s))bag.push({t:line(x),p:x.p,id:x.id,cor:c,tam:z.s,e:0});renderBag();ev('clique_comprar_agora',{produto:x.n,local:'catalogo'});location.href='checkout.html';return}
+  if(a&&a.dataset.agora){e.preventDefault();const x=P.find(p=>p.id===a.dataset.agora),z=sel[x.id],c=x.cores[z.c][0];if(x.so&&!est(x).includes(z.s))return;if(!bag.some(i=>i.id===x.id&&i.cor===c&&i.tam===z.s))bag.push({t:line(x),p:x.p,id:x.id,cor:c,tam:z.s,e:0});renderBag();ev('clique_comprar_agora',{produto:x.n,local:'catalogo'});location.href='checkout.html';return}
   if(a){if(a.classList.contains('buy'))ev('clique_comprar_whatsapp',{produto:(a.closest('.card')?.querySelector('h3')?.textContent)||''});
    else if(a.id==='send')ev('clique_enviar_pedido',{pecas_sacola:bag.length,frete:frete?frete.n:'sem'});
    else if(a.classList.contains('wa'))ev('clique_whatsapp_duvida');return}
@@ -131,10 +131,10 @@ document.addEventListener('click',e=>{
   else if(b.dataset.c){const x=P.find(p=>p.id===b.dataset.id);ev('escolheu_cor',{produto:b.dataset.id,cor:x?x.cores[+b.dataset.c][0]:''})}
   else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);ev('adicionou_sacola',{produto:x?x.n:b.dataset.add,tamanho:sel[b.dataset.add].s})}
   if(b.dataset.cat){cat=b.dataset.cat;chips();render()}
-  else if(b.dataset.size){size=b.dataset.size;chips();render()}
+  else if(b.dataset.size){size=b.dataset.size;if(SIZES.includes(size))P.forEach(x=>{const z=sel[x.id];if((x.cores[z.c][3]||[]).includes(size)){z.s=size;return}const k=x.cores.findIndex(c=>(c[3]||[]).includes(size));if(k>=0){z.c=k;z.s=size}});chips();render()}
   else if(b.dataset.s){sel[b.dataset.id].s=b.dataset.s;render()}
-  else if(b.dataset.c){const z=sel[b.dataset.id];z.c=+b.dataset.c;const x=P.find(p=>p.id===b.dataset.id);if(x&&x.liq&&!est(x).includes(z.s))z.s=est(x)[0]||z.s;render()}
-  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);{const z=sel[x.id];bag.push({t:line(x),p:x.p,id:x.id,cor:x.cores[z.c][0],tam:z.s,e:est(x).includes(z.s)?0:1})}renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
+  else if(b.dataset.c){const z=sel[b.dataset.id];z.c=+b.dataset.c;const x=P.find(p=>p.id===b.dataset.id);if(x&&x.so&&!est(x).includes(z.s))z.s=est(x)[0]||z.s;render()}
+  else if(b.dataset.add){const x=P.find(p=>p.id===b.dataset.add);{const z=sel[x.id];if(x.so&&!est(x).includes(z.s))return;bag.push({t:line(x),p:x.p,id:x.id,cor:x.cores[z.c][0],tam:z.s,e:est(x).includes(z.s)?0:1})}renderBag();b.textContent='Adicionado';setTimeout(()=>{b.textContent='+ Sacola'},1200)}
   else if(b.dataset.rm){bag.splice(+b.dataset.rm,1);renderBag()}
   else if(b.id==='see'){$('panel').classList.toggle('on')}
 });

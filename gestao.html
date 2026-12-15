@@ -93,7 +93,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 </div>
 <div id="barraPub" role="status"><span id="pubMsg">Há alterações não publicadas.</span><button id="descartar" class="peq">Descartar</button><button id="publicar">Publicar no site</button></div>
 
-<script src="js/firebase-config.js?v=202612132145"></script>
+<script src="js/firebase-config.js?v=202612151200"></script>
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
@@ -200,7 +200,7 @@ function pecas() {
     const est = SIZES.filter(s => (p.cores || []).some(c => (c[3] || []).includes(s)));
     return `<div class="card peca"><img src="${esc(fotoSrc((p.cores[0] || [])[2]))}" alt=""><div>
     <div class="nm">${esc(p.n)}</div><div class="mute">${esc(p.c)} · ${emPromo(p) ? `<s>${brl(p.p)}</s> ${brl(p.promo)}` : brl(p.p)}</div>
-    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag ${p.liquida ? 'liq' : 'promo'}">${p.liquida ? 'Liquida ' : ''}-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}<span class="tag">${ESTQ[p.id] && ESTQ[p.id].cores ? 'Estoque: ' + SIZES.map(t => t + ' ' + Object.values(ESTQ[p.id].cores).reduce((n, q) => n + (Number(q[t]) || 0), 0)).join(' · ') : est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
+    <div>${p.ativo === false ? '<span class="tag off">Oculta</span>' : ''}${emPromo(p) ? `<span class="tag ${p.liquida ? 'liq' : 'promo'}">${p.liquida ? 'Liquida ' : ''}-${Math.round((1 - p.promo / p.p) * 100)}%</span>` : ''}${p.novo ? '<span class="tag">Novidade</span>' : ''}${p.soEstoque ? '<span class="tag" title="Só vende as combinações cor × tamanho que têm estoque">Só estoque</span>' : ''}<span class="tag">${ESTQ[p.id] && ESTQ[p.id].cores ? 'Estoque: ' + SIZES.map(t => t + ' ' + Object.values(ESTQ[p.id].cores).reduce((n, q) => n + (Number(q[t]) || 0), 0)).join(' · ') : est.length ? 'Pronta: ' + est.join(' ') : 'Só encomenda'}</span></div>
     <div class="row" style="margin-top:6px"><button class="peq fix" data-ed="${i}">Editar</button><button class="peq fix" data-up="${i}" title="Subir">↑</button><button class="peq fix" data-dn="${i}" title="Descer">↓</button><button class="peq fix" data-at="${i}">${p.ativo === false ? 'Mostrar' : 'Ocultar'}</button></div></div></div>`;
   }).join('');
   $('#nova').onclick = () => editaPeca(-1);
@@ -215,7 +215,7 @@ function pecas() {
 }
 function editaPeca(i) {
   const novo = i < 0;
-  const p = novo ? { id: '', n: '', c: 'Pijamas', p: 0, d: '', cores: [['', '#f2b8c6', '', []]], novo: true, ativo: true } : JSON.parse(JSON.stringify(D.produtos[i]));
+  const p = novo ? { id: '', n: '', c: 'Pijamas', p: 0, d: '', cores: [['', '#f2b8c6', '', []]], novo: true, ativo: true, soEstoque: true } : JSON.parse(JSON.stringify(D.produtos[i]));
   const m = document.createElement('div'); m.className = 'modal';
   m.innerHTML = `<div class="card"><div class="row"><h2>${novo ? 'Nova peça' : 'Editar peça'}</h2><button class="fix" data-x>Fechar</button></div>
   <label>Nome</label><input id="fn" value="${esc(p.n)}">
@@ -225,6 +225,7 @@ function editaPeca(i) {
   <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
   <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
   <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)" title="Peça de estoque com desconto. Precisa de preço promocional; só vende os tamanhos em estoque."><input type="checkbox" id="flq" ${p.liquida ? 'checked' : ''}> Colocar na Liquida</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
+  <label class="fix" style="color:var(--ink);margin-top:6px;display:block"><input type="checkbox" id="fse" ${p.soEstoque ? 'checked' : ''}> Vender só o que tenho em estoque <span class="mute">(cada cor aparece só nos tamanhos com quantidade; o resto fica riscado e cor sem nenhum tamanho some. Desmarcado: tamanho sem estoque vira "por encomenda")</span></label>
   <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e a quantidade de cada tamanho)</span></h3><div id="cores"></div>
   <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
   <h3 style="margin-top:14px">Fotos extras <span class="mute">(detalhe da renda, costas, no corpo; aparecem na galeria da página da peça)</span></h3>
@@ -238,7 +239,7 @@ function editaPeca(i) {
     p.cores.forEach((c, k) => {
       const d = document.createElement('div'); d.className = 'cor';
       d.innerHTML = `<div class="row"><div><label>Nome da cor</label><input data-cn value="${esc(c[0])}"></div><div class="fix"><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
-      <label>Quantidade em estoque <span class="mute">(0 ou vazio = por encomenda)</span></label><div class="tams qtd">${SIZES.map(t => `<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
+      <label>Quantidade em estoque <span class="mute">(0 ou vazio = não tem nessa cor)</span></label><div class="tams qtd">${SIZES.map(t => `<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
       d.appendChild(campoFoto(c[2], n => { c[2] = n; }));
       d.querySelector('[data-cn]').oninput = e => c[0] = e.target.value;
       d.querySelector('[data-ch]').oninput = e => c[1] = e.target.value;
@@ -259,7 +260,7 @@ function editaPeca(i) {
     else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { if (ESTQ[p.id]) { deleteDoc(doc(db, 'estoque', p.id)).catch(() => { }); delete ESTQ[p.id]; } D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
     else if (e.target.closest('[data-ok]')) {
       p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
-      p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked;
+      p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked; if (m.querySelector('#fse').checked) p.soEstoque = true; else delete p.soEstoque;
       if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; delete p.promoAte; } else delete p.liquida;
       p.cores = p.cores.map(c => [(c[0] || '').trim() || 'Única', c[1], c[2], c[3] || []]);
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
@@ -447,10 +448,10 @@ function aplicaEstoque() {
   });
 }
 async function estoque() {
-  const M = $('#main'); M.innerHTML = '<h2>Estoque</h2><p class="mute">Quantidade a pronta entrega por cor e tamanho. Cada pagamento aprovado no site baixa a quantidade sozinho; quando chega a zero, o tamanho passa a aparecer como "por encomenda". Peças sem quantidade preenchida seguem como antes (só tem / não tem).</p><div id="est">Carregando…</div>';
+  const M = $('#main'); M.innerHTML = '<h2>Estoque</h2><p class="mute">Quantidade a pronta entrega por cor e tamanho. Cada pagamento aprovado no site baixa a quantidade sozinho. Nas peças marcadas como <b>Só estoque</b>, cada cor aparece só nos tamanhos com quantidade (0 = some do site); nas demais, o tamanho zerado vira "por encomenda". Peças sem quantidade preenchida seguem como antes (só tem / não tem).</p><div id="est">Carregando…</div>';
   await lerEstoque();
   const L = (D.produtos || []).filter(p => (p.n || '').trim());
-  $('#est').innerHTML = `<div class="card" style="overflow-x:auto"><table class="estq"><tr><th>Peça</th><th>Cor</th>${SIZES.map(t => `<th>${t}</th>`).join('')}<th></th></tr>${L.map(p => (p.cores && p.cores.length ? p.cores : [['Única', '', '', []]]).map((c, k) => { const q = ((ESTQ[p.id] || {}).cores || {})[corNome(c)]; return `<tr data-p="${esc(p.id)}" data-c="${esc(corNome(c))}">${k ? '<td></td>' : `<td rowspan="1"><b>${esc(p.n)}</b>${p.ativo === false ? ' <span class="mute">(oculta)</span>' : ''}</td>`}<td>${esc(corNome(c))}</td>${SIZES.map(t => `<td><input type="number" min="0" max="999" step="1" data-t="${t}" value="${q && q[t] != null ? Number(q[t]) : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '–'}" aria-label="${esc(p.n)} ${esc(corNome(c))} ${t}"></td>`).join('')}<td class="mute">${q ? '' : 'sem quantidade'}</td></tr>`; }).join('')).join('')}</table></div>
+  $('#est').innerHTML = `<div class="card" style="overflow-x:auto"><table class="estq"><tr><th>Peça</th><th>Cor</th>${SIZES.map(t => `<th>${t}</th>`).join('')}<th></th></tr>${L.map(p => (p.cores && p.cores.length ? p.cores : [['Única', '', '', []]]).map((c, k) => { const q = ((ESTQ[p.id] || {}).cores || {})[corNome(c)]; return `<tr data-p="${esc(p.id)}" data-c="${esc(corNome(c))}">${k ? '<td></td>' : `<td rowspan="1"><b>${esc(p.n)}</b>${p.ativo === false ? ' <span class="mute">(oculta)</span>' : ''}<br><label class="mute" style="font-size:13px;white-space:nowrap"><input type="checkbox" data-so="${esc(p.id)}" ${p.soEstoque ? 'checked' : ''}> Só estoque</label></td>`}<td>${esc(corNome(c))}</td>${SIZES.map(t => `<td><input type="number" min="0" max="999" step="1" data-t="${t}" value="${q && q[t] != null ? Number(q[t]) : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '–'}" aria-label="${esc(p.n)} ${esc(corNome(c))} ${t}"></td>`).join('')}<td class="mute">${q ? '' : 'sem quantidade'}</td></tr>`; }).join('')).join('')}</table></div>
   <div class="row"><button class="pri" id="salvaEst">Salvar estoque</button><span id="mEst" class="mute"></span></div>`;
   $('#salvaEst').onclick = async () => {
     const porPeca = {};
@@ -460,7 +461,10 @@ async function estoque() {
       if (!algum) return; SIZES.forEach(t => { if (vals[t] == null) vals[t] = 0; });
       (porPeca[tr.dataset.p] || (porPeca[tr.dataset.p] = {}))[tr.dataset.c] = vals;
     });
-    const ids = Object.keys(porPeca); if (!ids.length) { $('#mEst').textContent = 'Preencha ao menos uma quantidade.'; return; }
+    let mudouSo = false;
+    $('#est').querySelectorAll('[data-so]').forEach(cb => { const p = (D.produtos || []).find(k => k.id === cb.dataset.so); if (!p || !!p.soEstoque === cb.checked) return; if (cb.checked) p.soEstoque = true; else delete p.soEstoque; mudouSo = true; });
+    if (mudouSo) marca();
+    const ids = Object.keys(porPeca); if (!ids.length) { $('#mEst').textContent = mudouSo ? 'Opção "Só estoque" salva. Clique em Publicar no site.' : 'Preencha ao menos uma quantidade.'; return; }
     $('#salvaEst').disabled = true;
     for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() }, { merge: true });
     await lerEstoque(); aplicaEstoque(); marca();

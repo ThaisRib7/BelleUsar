@@ -127,6 +127,8 @@ body.menu-on .menu-fundo{opacity:1;pointer-events:auto}
 .sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;background:transparent;padding:4px}
 .sw i{display:block;width:100%;height:100%;border-radius:50%;border:1px solid #0002}
 .sw[aria-pressed=true]{border-color:var(--ink)}
+/* estampa que não tem o tamanho escolhido (peças "só estoque"): continua clicável e troca o tamanho */
+.sw.sem{opacity:.38;position:relative}.sw.sem::after{content:"";position:absolute;left:8px;right:8px;top:50%;height:1.5px;background:var(--mute);transform:rotate(-45deg)}
 .hint{font-size:13px;color:var(--mute);margin:0;min-height:1.3em}
 .acts{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:auto}
 .buy{min-height:46px;text-align:center;white-space:nowrap;border-radius:999px;border:0;background:var(--wa);color:#fff;font-weight:500;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;font-size:15px;padding:0 12px}

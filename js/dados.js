@@ -62,17 +62,21 @@
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
     const prods = D.produtos.filter(p => p.ativo !== false && (p.n || '').trim()).map(p => {
-      const cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', c[1] || '#cccccc', c[2] || '', SIZES.filter(s => (c[3] || []).includes(s)), (c[4] && typeof c[4] === 'object') ? c[4] : null]);
-      const est = SIZES.filter(s => cores.some(c => c[3].includes(s)));
+      let cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', c[1] || '#cccccc', c[2] || '', SIZES.filter(s => (c[3] || []).includes(s)), (c[4] && typeof c[4] === 'object') ? c[4] : null]);
       const preco = Number(p.p) || 0, promo = Number(p.promo) || 0;
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
       const emPromo = promo > 0 && promo < preco && (!p.promoAte || hoje <= p.promoAte);
+      // "Só estoque" (ou Liquida): vende apenas as combinações estampa × tamanho que existem; estampa sem nenhum tamanho some
+      const so = !!(p.soEstoque || (emPromo && p.liquida));
+      if (so) cores = cores.filter(c => c[3].length);
+      const est = SIZES.filter(s => cores.some(c => c[3].includes(s)));
       const x = { id: p.id || slug(p.n).replace(/_/g, '-'), n: p.n, c: p.c || 'Outros', p: emPromo ? promo : preco, d: p.d || '', k: K[p.c] || 'cami', cores, estoque: est, novo: p.novo ? 1 : 0, fotos: (p.fotos || []).filter(Boolean) };
       if (emPromo) { x.de = preco; x.off = Math.round((1 - promo / preco) * 100); if (p.promoAte) x.ate = p.promoAte; }
+      if (so) x.so = 1;
       // Liquida: peça de estoque com desconto; vale só para os tamanhos a pronta entrega
       if (emPromo && p.liquida) x.liq = 1;
       return x;
-    }).filter(x => !(x.liq && !x.estoque.length)); // peça da Liquida esgotada sai do site
+    }).filter(x => !(x.so && !x.cores.length)); // peça "só estoque" (ou da Liquida) esgotada sai do site
     if (typeof P !== 'undefined') P = prods; else window.P = prods;
     const camps = (D.campanhas || []).filter(c => c.ativo !== false && (c.titulo || '').trim()).map(c => ({ selo: c.selo || '', titulo: c.titulo, texto: c.texto || '', foto: c.foto || '', posicao: POS[c.posicao] || 'center 40%', botao: c.botao || '', link: link(c.link), tom: c.tom === 'claro' ? 'claro' : 'escuro' }));
     if (camps.length) { if (typeof CAMPANHAS !== 'undefined') CAMPANHAS = camps; else window.CAMPANHAS = camps; }
