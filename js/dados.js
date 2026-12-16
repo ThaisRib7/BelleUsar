@@ -19,6 +19,15 @@
   const K = { Pijamas: 'pij', Babydolls: 'baby', Camisolas: 'cami', Lingerie: 'conj' };
   const LINKS = { liquida: 'catalogo.html#liquida', promocoes: 'catalogo.html#promocoes', catalogo: 'catalogo.html', pagamento: 'pagamento.html', frete: 'pagamento.html#frete', tamanhos: 'tamanhos.html', 'quem-somos': 'quem-somos.html', cadastro: 'cadastro.html' };
   const link = l => { l = (l || '').trim(); if (LINKS[l]) return LINKS[l]; if (l === 'whatsapp') return 'https://wa.me/5562992316145?text=' + encodeURIComponent('Olá, Belle Usar! Vim pelo site.'); return /^(https:\/\/[^\s"<>]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?)$/.test(l) ? l : 'catalogo.html'; };
+  // bolinha da cor: cor (#hex) ou recorte da foto da estampa (est:x:y:zoom, gravado pela Gestão)
+  const amostra = c => {
+    const v = String(c[1] || ''), m = /^est:(\d{1,3}):(\d{1,3}):(\d{2,4})$/.exec(v), f = String(c[2] || '');
+    if (m && f) {
+      const u = f.replace(/[^A-Za-z0-9\-._~:/?#@!$&*+,;=%]/g, ch => ch.charCodeAt(0) < 128 ? '%' + ch.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0') : encodeURIComponent(ch)); // nada que feche o url() ou o atributo
+      return `url(${u}) ${Math.min(100, +m[1])}% ${Math.min(100, +m[2])}% / ${Math.max(100, Math.min(1200, +m[3]))}% no-repeat #eee`;
+    }
+    return /^#[0-9a-f]{3,8}$/i.test(v) ? v : '#cccccc';
+  };
   const POS = { topo: 'center 20%', centro: 'center 50%', baixo: 'center 80%' };
 
   // ---------- aplica os dados publicados ----------
@@ -62,7 +71,7 @@
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
     const prods = D.produtos.filter(p => p.ativo !== false && (p.n || '').trim()).map(p => {
-      let cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', c[1] || '#cccccc', c[2] || '', SIZES.filter(s => (c[3] || []).includes(s)), (c[4] && typeof c[4] === 'object') ? c[4] : null]);
+      let cores = (p.cores && p.cores.length ? p.cores : [['Única', '#f2b8c6', '', []]]).map(c => [c[0] || 'Única', amostra(c), c[2] || '', SIZES.filter(s => (c[3] || []).includes(s)), (c[4] && typeof c[4] === 'object') ? c[4] : null]);
       const preco = Number(p.p) || 0, promo = Number(p.promo) || 0;
       const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
       const emPromo = promo > 0 && promo < preco && (!p.promoAte || hoje <= p.promoAte);
