@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css?v=202612160000">
+<link rel="stylesheet" href="css/site.css?v=202612160005">
 </head>
 <body class="topo-novo">
 
@@ -36,7 +36,7 @@
 
 <footer><div class="wrap"><div class="f-empresa"><b>Belle Usar</b><br>Goiânia – GO</div><div>WhatsApp (62) 99231-6145<br>Pedidos, dúvidas e encomendas</div><div class="flinks"><a href="index.html">Início</a><a href="catalogo.html">Catálogo</a><a href="tamanhos.html">Guia de tamanhos</a><a href="pagamento.html">Pagamento e entrega</a><a href="quem-somos.html">Quem somos</a><a href="cadastro.html">Cadastre-se</a><a href="trocas.html">Trocas e privacidade</a></div></div></footer>
 
-<script src="js/comum.js?v=202612160000"></script>
+<script src="js/comum.js?v=202612160005"></script>
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/produtos.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
@@ -82,12 +82,14 @@ function chips(){
 }
 function resta(x,c,t){const n=Number((x.cores[c][4]||{})[t])||0;return n===1?`Última peça no ${t}!`:(n>1&&n<=3?`Restam só ${n} no ${t}`:'Pronta entrega · estoque limitado')}
 function line(x){const s=sel[x.id];return `${x.n} – tam. ${s.s}, cor ${x.cores[s.c][0]} (${brl(x.p)})${est(x).includes(s.s)?'':' – por encomenda'}`}
+// no card, no máximo uma linha de bolinhas: com muitas cores mostra 4 (sempre com a escolhida) e um "+N" que leva à página da peça
+const VIS=5;const vis=(x,c)=>{const n=x.cores.length;if(n<=VIS)return x.cores.map((_,i)=>i);const L=[0,1,2,3];if(c>3)L[3]=c;return L};
 function card(x){
   const s=sel[x.id];const pronta=est(x).includes(s.s);
   return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.liq?' liq':(x.de?' promo':'')}">${x.liq?'Liquida -'+x.off+'%':(x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c))}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
   <div class="body"><div class="top"><h3><a href="produto.html?p=${encodeURIComponent(x.id)}">${x.n}</a></h3>${estr(x)}<span class="price">${x.de?`<s class="de">${brl(x.de)}</s>`:''}${brl(x.p)}</span></div><p class="desc">${x.d}</p>
   <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>x.so&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
-  <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${x.cores.map((c,i)=>`<button type="button" class="sw${x.so&&!(c[3]||[]).includes(s.s)?' sem':''}" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' (sem o tamanho '+s.s+')':''}" title="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' · não tem no '+s.s:''}"><i style="background:${c[1]}"></i></button>`).join('')}</div>
+  <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${vis(x,s.c).map(i=>[x.cores[i],i]).map(([c,i])=>`<button type="button" class="sw${x.so&&!(c[3]||[]).includes(s.s)?' sem':''}" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' (sem o tamanho '+s.s+')':''}" title="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' · não tem no '+s.s:''}"><i style="background:${c[1]}"></i></button>`).join('')}${x.cores.length>VIS?`<a class="sw-mais" href="produto.html?p=${encodeURIComponent(x.id)}" aria-label="Ver todas as ${x.cores.length} cores">+${x.cores.length-VIS+1}</a>`:''}</div>
   <p class="hint${x.liq&&pronta?' urg':''}">${pronta?(x.liq?resta(x,s.c,s.s):'Pronta entrega'):(x.so?'Indisponível nessa cor e tamanho':'Por encomenda, até 2 semanas')}</p>
   <div class="acts">${x.so&&!pronta?'<span class="buy esg">Indisponível</span>':(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.so&&!pronta?'':`<button type="button" class="add" data-add="${x.id}">+ Sacola</button>`}</div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;
 }
