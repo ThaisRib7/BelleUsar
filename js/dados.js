@@ -117,7 +117,7 @@
     } catch (_) { return null; } finally { clearTimeout(t); }
   }
   if (!ON) libera();
-  else if (cache && !fresco && Date.now() - cache.t < TTL) { try { aplica(JSON.parse(cache.s)); } catch (_) { } libera(); busca(); }
+  // sempre busca a versão publicada (a cópia do navegador só entra se o Firebase não responder), para o que a Gestão publica aparecer na hora
   else busca().then(D => { if (D) aplica(D); else if (cache) { try { aplica(JSON.parse(cache.s)); } catch (_) { } } libera(); });
 
   // ---------- indicadores ----------
