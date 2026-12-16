@@ -420,7 +420,7 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .hint.urg{color:#b0172b;font-weight:600}
 .mc .mt small.urg{display:block;color:#b0172b;font-weight:600;font-size:13px}
 
-/* ---------- topo novo (em teste) ---------- */
+/* ---------- topo novo  ---------- */
 .topo-novo{padding-top:58px}
 .tb{position:fixed;top:0;left:0;right:0;z-index:12;background:var(--pink);color:var(--pinkink);transition:box-shadow .2s}
 .tb-rolou .tb{box-shadow:0 2px 14px #2e2a2b1f}

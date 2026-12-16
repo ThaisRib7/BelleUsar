@@ -24,12 +24,9 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=scrollY;if(document.body.classList.contains('menu-on')||y<80||y<y0-4)b.classList.remove('some');else if(y>y0+4)b.classList.add('some');y0=y})},{passive:true});
  b.addEventListener('focus',()=>b.classList.remove('some'))})();
 
-// ---------- topo novo (em teste: belleusar.com.br/?topo=novo) ----------
+// ---------- topo do site ----------
 // faixa fina fixa: menu (celular), marca, links principais (computador), WhatsApp e sacola com contador
 (function(){
- try{const q=new URLSearchParams(location.search).get('topo');if(q==='novo')sessionStorage.setItem('bu_topo','novo');else if(q==='antigo')sessionStorage.removeItem('bu_topo')}catch(_){}
- let novo=false;try{novo=sessionStorage.getItem('bu_topo')==='novo'}catch(_){}
- if(!novo&&!document.documentElement.hasAttribute('data-topo-novo'))return;
  document.body.classList.add('topo-novo');
  const pag=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
  const cab=(document.querySelector('.menu .cabide')||{}).outerHTML||'';
