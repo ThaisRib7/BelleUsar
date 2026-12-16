@@ -87,7 +87,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 16/12 · 2</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 16/12 · 3</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -268,11 +268,14 @@ function editaPeca(i) {
       nomesUnicos(p); // cada estampa com nome próprio, para o estoque de uma não sobrescrever o da outra
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
       if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
-      if (novo) D.produtos.unshift(p); else D.produtos[i] = p;
-      // grava as quantidades (se alguma cor tiver quantidade); o site é atualizado ao Publicar
+      // grava as quantidades (se alguma cor tiver quantidade) antes de fechar; o site é atualizado ao Publicar
       const cores = {}; p.cores.forEach((c, k) => { if (q[k]) cores[c[0]] = Object.fromEntries(SIZES.map(t => [t, Number(q[k][t]) || 0])); });
-      if (Object.keys(cores).length) { ESTQ[p.id] = { cores }; setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() }).catch(err => alert('Não foi possível salvar o estoque: ' + (err.code || err.message))); }
-      m.remove(); marca(); pecas();
+      const okb = m.querySelector('[data-ok]'), fim = () => { if (novo) D.produtos.unshift(p); else D.produtos[i] = p; m.remove(); marca(); pecas(); const pm = $('#pubMsg'); if (pm) pm.textContent = 'Peça salva' + (Object.keys(cores).length ? ' com o estoque' : '') + '. Clique em Publicar para o site mostrar.'; };
+      if (!Object.keys(cores).length) { fim(); return; }
+      okb.disabled = true; okb.textContent = 'Salvando…'; m.querySelector('#ferr').textContent = '';
+      setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() })
+        .then(() => { ESTQ[p.id] = { cores }; fim(); })
+        .catch(err => { okb.disabled = false; okb.textContent = 'Salvar peça'; m.querySelector('#ferr').textContent = 'Não salvou o estoque (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; m.querySelector('#ferr').scrollIntoView({ block: 'center' }); });
     }
   };
 }
@@ -490,10 +493,13 @@ async function estoque() {
     $('#est').querySelectorAll('[data-so]').forEach(cb => { const p = (D.produtos || []).find(k => k.id === cb.dataset.so); if (!p || !!p.soEstoque === cb.checked) return; if (cb.checked) p.soEstoque = true; else delete p.soEstoque; mudouSo = true; });
     if (mudouSo) marca();
     const ids = Object.keys(porPeca); if (!ids.length) { $('#mEst').textContent = mudouSo ? 'Opção "Só estoque" salva. Clique em Publicar no site.' : 'Preencha ao menos uma quantidade.'; return; }
-    $('#salvaEst').disabled = true;
-    for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() });
-    await lerEstoque(); aplicaEstoque(); marca();
-    $('#mEst').textContent = 'Estoque salvo. Clique em Publicar no site para atualizar os tamanhos a pronta entrega.'; $('#salvaEst').disabled = false;
+    $('#salvaEst').disabled = true; $('#mEst').textContent = 'Salvando…';
+    try {
+      for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() });
+      await lerEstoque(); aplicaEstoque(); marca();
+      $('#mEst').textContent = 'Estoque salvo ✓ Clique em Publicar no site para atualizar os tamanhos a pronta entrega.';
+    } catch (err) { $('#mEst').textContent = 'Não salvou (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; }
+    $('#salvaEst').disabled = false;
   };
 }
 
