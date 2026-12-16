@@ -87,7 +87,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 16/12</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -263,6 +263,7 @@ function editaPeca(i) {
       p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked; if (m.querySelector('#fse').checked) p.soEstoque = true; else delete p.soEstoque;
       if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; delete p.promoAte; } else delete p.liquida;
       p.cores = p.cores.map(c => [(c[0] || '').trim() || 'Única', c[1], c[2], c[3] || []]);
+      { const nomes = p.cores.map(c => c[0].toLowerCase()); const rep = p.cores.find((c, k) => nomes.indexOf(c[0].toLowerCase()) !== k); if (rep) { p.cores.forEach(c => { if (c[0] === 'Única' && p.cores.length > 1) c[0] = ''; }); m.querySelector('#ferr').textContent = p.cores.length > 1 && rep[0] === 'Única' ? 'Dê um nome diferente para cada cor/estampa (tem cor sem nome). Sem isso o estoque de uma se mistura com o da outra.' : `Duas cores com o mesmo nome ("${rep[0]}"). Dê um nome diferente para cada uma, senão o estoque se mistura.`; desenhaCores(); return; } }
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
       if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
       if (novo) D.produtos.unshift(p); else D.produtos[i] = p;
@@ -457,16 +458,18 @@ async function estoque() {
     const porPeca = {};
     $('#est').querySelectorAll('tr[data-p]').forEach(tr => {
       const vals = {}; let algum = false;
-      tr.querySelectorAll('[data-t]').forEach(i => { if (i.value !== '') { algum = true; vals[i.dataset.t] = Math.max(0, Math.min(999, parseInt(i.value) || 0)); } });
-      if (!algum) return; SIZES.forEach(t => { if (vals[t] == null) vals[t] = 0; });
-      (porPeca[tr.dataset.p] || (porPeca[tr.dataset.p] = {}))[tr.dataset.c] = vals;
+      tr.querySelectorAll('[data-t]').forEach(i => { if (i.value !== '') algum = true; vals[i.dataset.t] = i.value === '' ? 0 : Math.max(0, Math.min(999, parseInt(i.value) || 0)); });
+      const id = tr.dataset.p; if (!algum && !(ESTQ[id] && ESTQ[id].cores)) return; // peça sem quantidade nenhuma segue no modo antigo
+      (porPeca[id] || (porPeca[id] = {}))[tr.dataset.c] = vals;
     });
+    // peça com quantidade: todas as cores dela entram (vazio = 0), para nada antigo ficar para trás
+    $('#est').querySelectorAll('tr[data-p]').forEach(tr => { const id = tr.dataset.p; if (porPeca[id] && !porPeca[id][tr.dataset.c]) porPeca[id][tr.dataset.c] = Object.fromEntries(SIZES.map(t => [t, 0])); });
     let mudouSo = false;
     $('#est').querySelectorAll('[data-so]').forEach(cb => { const p = (D.produtos || []).find(k => k.id === cb.dataset.so); if (!p || !!p.soEstoque === cb.checked) return; if (cb.checked) p.soEstoque = true; else delete p.soEstoque; mudouSo = true; });
     if (mudouSo) marca();
     const ids = Object.keys(porPeca); if (!ids.length) { $('#mEst').textContent = mudouSo ? 'Opção "Só estoque" salva. Clique em Publicar no site.' : 'Preencha ao menos uma quantidade.'; return; }
     $('#salvaEst').disabled = true;
-    for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() }, { merge: true });
+    for (const id of ids) await setDoc(doc(db, 'estoque', id), { cores: porPeca[id], atualizadoEm: serverTimestamp() });
     await lerEstoque(); aplicaEstoque(); marca();
     $('#mEst').textContent = 'Estoque salvo. Clique em Publicar no site para atualizar os tamanhos a pronta entrega.'; $('#salvaEst').disabled = false;
   };
