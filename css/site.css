@@ -453,7 +453,7 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .topo-novo .hero .facts li{flex-direction:row;align-items:center;gap:7px;border:0;padding:0;font-size:14px;color:var(--pinkink)}
 .topo-novo .hero .facts li::before{content:"✦";font-size:10px;color:var(--wine)}
 .topo-novo .hero .facts b{display:none}
-@media(max-width:600px){.topo-novo .hero .facts{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;padding:0 4px}.topo-novo .hero .facts li{white-space:nowrap;font-size:13px}}
+@media(max-width:600px){.topo-novo .hero .facts{display:grid;justify-items:center;min-height:20px}.topo-novo .hero .facts li{grid-area:1/1;font-size:13px;text-align:center;opacity:0;transition:opacity .5s}.topo-novo .hero .facts li.on,.topo-novo .hero .facts:not(.gira) li:first-child{opacity:1}}
 /* páginas internas: sem o logo repetido, só o título */
 .topo-novo .pghead{padding:10px 0 34px}
 .topo-novo .pghead a.marca{display:none}

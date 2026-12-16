@@ -56,4 +56,6 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});
  sac.addEventListener('click',e=>{ev('clique_sacola_topo');const v=document.getElementById('see');if(v){e.preventDefault();v.click()}});
  if(pag==='catalogo'&&location.hash==='#sacola')addEventListener('load',()=>setTimeout(()=>{const v=document.getElementById('see');if(v)v.click()},600));
  addEventListener('scroll',()=>document.body.classList.toggle('tb-rolou',scrollY>8),{passive:true});
+ // celular: benefícios um de cada vez, girando
+ let i=0;setInterval(()=>{const f=document.querySelector('.hero .facts');if(!f||innerWidth>600)return;const L=f.querySelectorAll('li');if(!L.length)return;f.classList.add('gira');L.forEach((l,k)=>l.classList.toggle('on',k===i%L.length));i++},3200);
 })();
