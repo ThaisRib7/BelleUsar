@@ -23,3 +23,37 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')abre(false)});
 (function(){const b=document.querySelector('.menu-btn');if(!b)return;let y0=scrollY,t=0;
  addEventListener('scroll',()=>{if(t)return;t=requestAnimationFrame(()=>{t=0;const y=scrollY;if(document.body.classList.contains('menu-on')||y<80||y<y0-4)b.classList.remove('some');else if(y>y0+4)b.classList.add('some');y0=y})},{passive:true});
  b.addEventListener('focus',()=>b.classList.remove('some'))})();
+
+// ---------- topo novo (em teste: belleusar.com.br/?topo=novo) ----------
+// faixa fina fixa: menu (celular), marca, links principais (computador), WhatsApp e sacola com contador
+(function(){
+ try{const q=new URLSearchParams(location.search).get('topo');if(q==='novo')sessionStorage.setItem('bu_topo','novo');else if(q==='antigo')sessionStorage.removeItem('bu_topo')}catch(_){}
+ let novo=false;try{novo=sessionStorage.getItem('bu_topo')==='novo'}catch(_){}
+ if(!novo&&!document.documentElement.hasAttribute('data-topo-novo'))return;
+ document.body.classList.add('topo-novo');
+ const pag=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+ const cab=(document.querySelector('.menu .cabide')||{}).outerHTML||'';
+ const links=[['catalogo.html','Catálogo','catalogo'],['tamanhos.html','Guia de tamanhos','tamanhos'],['pagamento.html','Pagamento e entrega','pagamento'],['quem-somos.html','Quem somos','quem-somos']];
+ const sacSvg='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>';
+ const waSvg='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2c-1.6 0-3.1-.4-4.4-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.7.3-.2.2-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.8 4.4 3.9 1.6.7 2.2.7 3 .6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3z"/></svg>';
+ document.body.insertAdjacentHTML('afterbegin',`<div class="tb" role="banner"><div class="tb-in">
+  <span class="tb-menu"></span>
+  <a class="tb-marca" href="index.html" aria-label="Belle Usar, início">${cab}<span>BelleUsar</span></a>
+  <nav class="tb-links" aria-label="Principal">${links.map(([h,t,k])=>`<a href="${h}"${k===pag?' aria-current="page"':''}>${t}</a>`).join('')}</nav>
+  <div class="tb-acoes"><a class="tb-wa" href="${wa('Olá, Belle Usar! Vim pelo site.')}" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">${waSvg}</a>
+  <a class="tb-sac" href="catalogo.html#sacola" aria-label="Sacola">${sacSvg}<b class="tb-n" hidden>0</b></a></div>
+ </div></div>`);
+ const mb=document.querySelector('.menu-btn');if(mb)document.querySelector('.tb-menu').appendChild(mb);
+ document.querySelector('.tb-wa').addEventListener('click',()=>ev('clique_whatsapp_topo'));
+ // Liquida e Promoções entram nos links quando existem (o menu lateral já recebe do catálogo publicado)
+ const tl=document.querySelector('.tb-links'),cat=tl.querySelector('a');
+ const copia=()=>{['promo-link','liq-link'].forEach(c=>{const m=document.querySelector('.menu .'+c);if(m&&!tl.querySelector('.'+c)){const a=document.createElement('a');a.href=m.getAttribute('href');a.className=c;a.textContent=m.textContent;cat.after(a)}})};
+ copia();const mn=document.querySelector('.menu');if(mn)new MutationObserver(copia).observe(mn,{childList:true});
+ // contador da sacola
+ const n=document.querySelector('.tb-n'),sac=document.querySelector('.tb-sac');let ult=-1;
+ const conta=()=>{let k=0;try{k=(JSON.parse(localStorage.getItem('bu_sacola')||'[]')||[]).length}catch(_){}if(k===ult)return;ult=k;n.hidden=!k;n.textContent=k>9?'9+':k;sac.setAttribute('aria-label',k?`Sacola, ${k} peça${k>1?'s':''}`:'Sacola vazia')};
+ conta();setInterval(conta,800);addEventListener('storage',conta);
+ sac.addEventListener('click',e=>{ev('clique_sacola_topo');const v=document.getElementById('see');if(v){e.preventDefault();v.click()}});
+ if(pag==='catalogo'&&location.hash==='#sacola')addEventListener('load',()=>setTimeout(()=>{const v=document.getElementById('see');if(v)v.click()},600));
+ addEventListener('scroll',()=>document.body.classList.toggle('tb-rolou',scrollY>8),{passive:true});
+})();
