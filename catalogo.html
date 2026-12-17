@@ -10,7 +10,7 @@
 /* Microsoft Clarity — projeto BelleUsar (zpka8mhp7g) */
 (function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zpka8mhp7g");
 </script>
-<link rel="stylesheet" href="css/site.css?v=202612160010">
+<link rel="stylesheet" href="css/site.css?v=202612162230">
 </head>
 <body class="topo-novo">
 
@@ -40,7 +40,7 @@
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/produtos.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
-<script src="js/dados.js?v=202612152345"></script>
+<script src="js/dados.js?v=202612162230"></script>
 <script src="js/tamanho.js?v=202612151200"></script>
 <script>
 BU.pronto(function(){
@@ -96,6 +96,7 @@ function card(x){
 function render(){
   const mt=meuT();$('meutam').innerHTML=mt?`Seu tamanho: <b>${mt}</b> · <button type="button" class="lnk" data-size="${mt}">ver só peças no ${mt} a pronta entrega</button> · <a href="#" data-tamanho-quiz="catalogo">refazer</a>`:`<a href="#" data-tamanho-quiz="catalogo">Não sabe seu tamanho? Descubra em 1 minuto</a>`;
   const list=P.filter(x=>(cat==='Todos'||x.c===cat||(cat==='Liquida'&&x.liq)||(cat==='Promoções'&&x.de&&!x.liq))&&(size==='Todos'||x.cores.some(c=>(c[3]||[]).includes(size))));
+  if(cat==='Liquida'){const tot=x=>x.cores.reduce((a,c)=>a+Object.values(c[4]||{}).reduce((b,n)=>b+(Number(n)||0),0),0);list.sort((a,b)=>tot(a)-tot(b))} // Liquida: as que estão acabando primeiro
   $('grid').innerHTML=(cat==='Liquida'?'<p class="liq-nota"><b>Liquida Belle Usar</b>Peças únicas do nosso estoque, com desconto especial. Quando acabar, não repomos.</p>':'')+(list.length?list.map(card).join(''):'<p class="empty">Nenhum modelo a pronta entrega nesse filtro. Fale com a gente: fazemos por encomenda.</p>');
 }
 function calcBag(){cepBag=limpaCep($('cep').value);if(cepBag.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(cepBag)].nome,local:'sacola'});$('cep').value=fmtCep(cepBag);frete=null;

@@ -68,6 +68,21 @@
     const ant = m.querySelector('.liq-link');
     if (cls === 'promo-link' && ant) ant.after(a); else if (cat) cat.after(a); else m.appendChild(a);
   }
+  // faixa da Liquida no topo de todas as páginas (some quando não há peça na Liquida; a cliente pode fechar)
+  function faixaLiq(L) {
+    const tb = document.querySelector('.tb'); if (!tb || !L.length) return;
+    try { if (sessionStorage.getItem('bu_liq_fechada')) return; } catch (_) { }
+    const max = Math.max(...L.map(x => Number(x.off) || 0));
+    let f = tb.querySelector('.liq-faixa');
+    if (!f) {
+      f = document.createElement('div'); f.className = 'liq-faixa';
+      f.innerHTML = '<a href="catalogo.html#liquida"><b>Liquida Belle Usar</b><span class="lf-off"></span><span class="lf-txt">Quando acabar, não repomos</span><span class="lf-ver">Ver peças →</span></a><button type="button" aria-label="Fechar aviso da Liquida">✕</button>';
+      tb.appendChild(f); document.body.classList.add('com-liq');
+      f.querySelector('a').addEventListener('click', () => { if (typeof ev === 'function') ev('clique_faixa_liquida'); });
+      f.querySelector('button').addEventListener('click', () => { f.remove(); document.body.classList.remove('com-liq'); try { sessionStorage.setItem('bu_liq_fechada', '1'); } catch (_) { } });
+    }
+    f.querySelector('.lf-off').textContent = max > 0 ? 'até ' + max + '% off' : '';
+  }
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
     const prods = D.produtos.filter(p => p.ativo !== false && (p.n || '').trim()).map(p => {
@@ -96,7 +111,7 @@
     const A = (D.avaliacoes || []).filter(a => a && a.produto && a.nota >= 1 && a.nota <= 5);
     window.AVAL = A;
     prods.forEach(x => { const l = A.filter(a => a.produto === x.id); if (l.length) { x.nAval = l.length; x.media = Math.round(l.reduce((s, a) => s + Number(a.nota), 0) / l.length * 10) / 10; } });
-    if (prods.some(x => x.liq)) menuLink('catalogo.html#liquida', 'liq-link', 'Liquida');
+    if (prods.some(x => x.liq)) { menuLink('catalogo.html#liquida', 'liq-link', 'Liquida'); faixaLiq(prods.filter(x => x.liq)); }
     if (prods.some(x => x.de && !x.liq)) menuLink('catalogo.html#promocoes', 'promo-link', 'Promoções');
     return true;
   }
