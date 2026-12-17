@@ -481,3 +481,35 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 @media(max-width:600px){.liq-faixa .lf-txt{display:none}}
 @media(min-width:900px){.topo-novo.com-liq{padding-top:103px}}
 .menu a.liq-link::after,.tb-links .liq-link::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#C2185B;vertical-align:2px}
+
+/* mural da Liquida: primeiro slide do carrossel */
+.slide.mural{background:repeating-linear-gradient(135deg,#FDE3E8 0 8px,#F8CCD6 8px 10px);border:2px solid #E6007E;box-sizing:border-box}
+.slide.mural::after{display:none}
+.mu-grade{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1.15fr) repeat(3,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:6px;padding:6px}
+.mu-cx{grid-column:1;grid-row:1/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#FFF7FA;border-radius:10px;padding:16px}
+.mu-n1 .mu-grade{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.mu-n2 .mu-grade{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr));grid-template-rows:1fr}.mu-n2 .mu-cx,.mu-n1 .mu-cx{grid-row:1}
+.mu-n3 .mu-grade{grid-template-rows:1fr}.mu-n3 .mu-cx{grid-row:1}.mu-n4 .mu-grade{grid-template-columns:minmax(0,1.15fr) repeat(2,minmax(0,1fr))}
+.mu-t{position:relative;display:block;overflow:hidden;border-radius:10px;background:var(--soft);transition:opacity .45s ease}
+.mu-t.troca{opacity:0}
+.mu-t img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mu-off{position:absolute;top:8px;left:8px;background:#C2185B;color:#fff;font:600 12px/1 Jost,sans-serif;padding:5px 9px;border-radius:999px}
+.mu-pr{position:absolute;left:8px;bottom:8px;display:flex;gap:6px;align-items:baseline;background:#ffffffe6;color:#2e2a2b;font-size:13px;padding:3px 9px;border-radius:999px}
+.mu-pr s{color:#7d5560;font-size:12px}
+.mu-tag{background:#C2185B;color:#fff;font-weight:600;font-size:clamp(15px,1.7vw,20px);line-height:1.2;padding:7px 16px;border-radius:999px}
+.mu-cx p{margin:0;color:#2e2a2b;font-size:14px;opacity:1}
+.mu-cx .cta{align-self:center;margin-top:4px;background:#2e2a2b;color:#fff;min-height:44px;padding:0 20px}
+@media(max-width:700px){
+ .slide.mural .mu-grade{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:minmax(0,1fr) minmax(0,1fr) auto}
+ .slide.mural.mu-n1 .mu-grade,.slide.mural.mu-n2 .mu-grade,.slide.mural.mu-n3 .mu-grade{grid-template-rows:minmax(0,1fr) auto}.slide.mural.mu-n1 .mu-grade{grid-template-columns:1fr}.slide.mural.mu-n3 .mu-grade{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .slide.mural .mu-cx{grid-column:1/-1;grid-row:-2/-1;flex-direction:row;flex-wrap:wrap;gap:6px 10px;padding:10px}
+ .mu-cx p{display:none}.mu-tag{font-size:14px;padding:6px 12px}.mu-cx .cta{margin:0;min-height:40px;padding:0 14px;font-size:14px}
+ .mu-pr{display:none}.mu-off{top:auto;bottom:6px;left:6px;font-size:11px}
+}
+@media(prefers-reduced-motion:reduce){.mu-t{transition:none}}
+
+.mu-tit{font-family:"Great Vibes",cursive;font-size:clamp(52px,6vw,84px);line-height:.9;color:#C2185B;margin-bottom:2px}
+@media(max-width:700px){
+ .slide.mural .mu-tit{font-size:40px;line-height:1;margin:0}
+ .slide.mural .mu-pr{display:flex;left:auto;right:6px;bottom:6px;padding:2px 7px;font-size:12px}.slide.mural .mu-pr s{display:none}
+ .slide.mural .mu-off{top:6px;bottom:auto}
+}
