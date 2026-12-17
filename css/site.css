@@ -513,3 +513,10 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
  .slide.mural .mu-pr{display:flex;left:auto;right:6px;bottom:6px;padding:2px 7px;font-size:12px}.slide.mural .mu-pr s{display:none}
  .slide.mural .mu-off{top:6px;bottom:auto}
 }
+
+/* banner com foto em pé: foto à direita no tamanho dela, fundo da marca, texto à esquerda */
+.slide.retrato{background:#2e2a2b}
+.slide.retrato.claro{background:#fac7c6}
+.slide.retrato img{left:auto;right:0;width:58%}
+.slide.retrato::after{background:linear-gradient(90deg,#2e2a2b 0%,#2e2a2b 42%,#2e2a2b00 66%)}
+.slide.retrato.claro::after{background:linear-gradient(90deg,#fac7c6 0%,#fac7c6 42%,#fac7c600 66%)}

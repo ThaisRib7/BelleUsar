@@ -35,6 +35,12 @@ const carr=document.querySelector('.carr');carr.addEventListener('mouseenter',()
 carr.addEventListener('touchstart',()=>clearTimeout(timer),{passive:true});carr.addEventListener('touchend',()=>setTimeout(reinicia,4000),{passive:true});
 tr.addEventListener('click',e=>{const a=e.target.closest('a[data-camp]');if(a)ev('clique_campanha',{campanha:a.dataset.camp})});
 marca();reinicia();
+// foto em pé num banner largo: em vez de esticar (fica borrada e corta a cabeça), a foto vai para a direita no tamanho dela
+const ajustaFoto=()=>tr.querySelectorAll('.slide:not(.mural)').forEach(sl=>{const im=sl.querySelector('img');if(!im||!im.naturalWidth)return;
+ const largo=sl.clientWidth>sl.clientHeight*1.25,emPe=im.naturalWidth/im.naturalHeight<1.1,pouca=im.naturalWidth<sl.clientWidth*Math.min(2,devicePixelRatio||1)*.9;
+ sl.classList.toggle('retrato',largo&&(emPe||pouca)&&innerWidth>700)});
+tr.querySelectorAll('.slide img').forEach(im=>{if(im.complete)ajustaFoto();else im.addEventListener('load',ajustaFoto)});
+addEventListener('resize',()=>{clearTimeout(ajustaFoto._t);ajustaFoto._t=setTimeout(ajustaFoto,200)});
 // mural: a cada 4 s troca uma foto por outra peça da Liquida que não está na tela
 if(M1&&!quieto&&ML.length>mostra.length){const g=tr.querySelector('.mu-grade');let ult=-1;
  setInterval(()=>{if(document.hidden)return;const ts=[...g.querySelectorAll('.mu-t')],na=new Set(ts.map(t=>t.dataset.id));const fora=ML.filter(p=>!na.has(p.id));if(!fora.length)return;
