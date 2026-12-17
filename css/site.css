@@ -466,15 +466,18 @@ footer .flinks a{color:inherit;text-decoration:underline;text-decoration-color:c
 .card .row .sw-mais{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:600 13px Jost,sans-serif;color:var(--ink);background:var(--soft);text-decoration:none}
 .card .row .sw-mais:hover{background:var(--rose)}
 
-/* Liquida em destaque: faixa no topo, ponto no menu */
-.liq-faixa{position:relative;background:#2e2a2b;color:#fbe9ea;font-size:13px}
-.liq-faixa a{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 14px;min-height:34px;padding:6px 44px;color:inherit;text-decoration:none;text-align:center}
-.liq-faixa b{color:#fac7c6;letter-spacing:.03em}
-.liq-faixa .lf-off{font-weight:600}
-.liq-faixa .lf-ver{text-decoration:underline;text-underline-offset:3px}
-.liq-faixa button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#fbe9ea;font-size:14px;cursor:pointer;border-radius:50%}
-.liq-faixa button:hover{background:#ffffff1f}
-.topo-novo.com-liq{padding-top:92px}
-@media(max-width:600px){.liq-faixa .lf-txt{display:none}.topo-novo.com-liq{padding-top:92px}}
-@media(min-width:900px){.topo-novo.com-liq{padding-top:100px}}
-.menu a.liq-link::after,.tb-links .liq-link::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#e0457b;vertical-align:2px}
+/* Liquida em destaque: faixa hachurada no rosa claro, etiqueta rosa forte, ponto no menu */
+.tag.liq{background:#C2185B;color:#fff;font-weight:600;letter-spacing:.02em}
+.liq-sec .cab h2{color:#2e2a2b}
+.liq-nota{background:repeating-linear-gradient(135deg,#FDE3E8 0 8px,#F8CCD6 8px 10px);color:#2e2a2b;border:2px solid #E6007E}
+.liq-nota b{color:#C2185B}
+.liq-faixa{position:relative;background:repeating-linear-gradient(135deg,#FDE3E8 0 8px,#F8CCD6 8px 10px);color:#2e2a2b;font-size:13px;border-top:2px solid #E6007E;border-bottom:2px solid #E6007E}
+.liq-faixa a{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 14px;min-height:34px;padding:5px 44px;color:inherit;text-decoration:none;text-align:center}
+.liq-faixa .lf-off{background:#C2185B;color:#fff;font-weight:600;padding:2px 11px;border-radius:999px;letter-spacing:.02em}
+.liq-faixa .lf-ver{color:#C2185B;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.liq-faixa button{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:36px;height:36px;border:0;background:transparent;color:#2e2a2b;font-size:14px;cursor:pointer;border-radius:50%}
+.liq-faixa button:hover{background:#ffffff80}
+.topo-novo.com-liq{padding-top:95px}
+@media(max-width:600px){.liq-faixa .lf-txt{display:none}}
+@media(min-width:900px){.topo-novo.com-liq{padding-top:103px}}
+.menu a.liq-link::after,.tb-links .liq-link::after{content:"";display:inline-block;width:7px;height:7px;margin-left:6px;border-radius:50%;background:#C2185B;vertical-align:2px}

@@ -76,12 +76,12 @@
     let f = tb.querySelector('.liq-faixa');
     if (!f) {
       f = document.createElement('div'); f.className = 'liq-faixa';
-      f.innerHTML = '<a href="catalogo.html#liquida"><b>Liquida Belle Usar</b><span class="lf-off"></span><span class="lf-txt">Quando acabar, não repomos</span><span class="lf-ver">Ver peças →</span></a><button type="button" aria-label="Fechar aviso da Liquida">✕</button>';
+      f.innerHTML = '<a href="catalogo.html#liquida"><span class="lf-off"></span><span class="lf-txt">Quando acabar, não repomos</span><span class="lf-ver">Ver peças →</span></a><button type="button" aria-label="Fechar aviso da Liquida">✕</button>';
       tb.appendChild(f); document.body.classList.add('com-liq');
       f.querySelector('a').addEventListener('click', () => { if (typeof ev === 'function') ev('clique_faixa_liquida'); });
       f.querySelector('button').addEventListener('click', () => { f.remove(); document.body.classList.remove('com-liq'); try { sessionStorage.setItem('bu_liq_fechada', '1'); } catch (_) { } });
     }
-    f.querySelector('.lf-off').textContent = max > 0 ? 'até ' + max + '% off' : '';
+    f.querySelector('.lf-off').textContent = max > 0 ? 'Liquida até ' + max + '% off' : 'Liquida Belle Usar';
   }
   function aplica(D) {
     if (!D || !Array.isArray(D.produtos)) return false;
