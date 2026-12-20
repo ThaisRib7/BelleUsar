@@ -56,3 +56,13 @@ Dica: nos links do Instagram use `belleusar.com.br/?origem=instagram` para medir
 `checkout.html` envia a sacola para a função `checkout` (pasta `functions/`, Cloud Run functions no projeto do Firebase). A função recalcula preço, promoção e frete pelo catálogo publicado, grava o pedido em `pedidos` e cria o pagamento (Checkout Pro, até 3x, Pix e cartão). A função `mpWebhook` recebe o aviso do Mercado Pago, confere o pagamento direto na API e atualiza o pedido. Os pedidos aparecem em Gestão > Pedidos.
 
 O token do Mercado Pago fica só no Secret Manager do Google Cloud (segredo `mp-access-token`), nunca no repositório nem no site. Peças por encomenda continuam só pelo WhatsApp. O botão "Pagar no site" só aparece quando `checkoutUrl` está em `js/firebase-config.js`.
+
+## Atendimento automático no WhatsApp
+
+`functions/whatsapp.js` (função `whatsapp`, Cloud Run functions no mesmo projeto). A cliente conversa com o número da loja (62 9231-6145) e o bot mostra só o que está a pronta entrega agora, lendo o mesmo catálogo publicado e a mesma coleção `estoque` da Gestão: categoria → peça (foto, preço, promoção) → cor → tamanho (avisa "últimas N") → quantidade → sacola. Ao finalizar, manda o link `checkout.html?sacola=...`: o site monta a sacola, a cliente escolhe a entrega e paga no Mercado Pago (o fluxo de pagamento de sempre, que confere preço e estoque de novo).
+
+- Número em **coexistência**: o app WhatsApp Business continua funcionando no celular. Quando alguém da loja responde pelo app, o bot sai daquela conversa por 12 horas. A cliente também pode pedir "falar com a loja" a qualquer momento (encomendas, pedidos, trocas).
+- Áudio, foto e figurinha não são respondidos pelo bot: ficam para a loja.
+- Privacidade: o bot não pede CPF, endereço nem nome. A sessão (coleção `bot_sessoes`, chave = hash do número) guarda só a sacola e a etapa e recomeça depois de 24 horas. Essa coleção só é lida pela função; as regras do Firestore não devem liberar acesso a ela pelo site.
+- Segurança: toda chamada da Meta é conferida pela assinatura `X-Hub-Signature-256`. Tokens só no Secret Manager (`wa-token`, `wa-app-secret`, `wa-verify-token`).
+- Instalação: `bash tools/deploy-whatsapp.sh <PHONE_NUMBER_ID>` no Cloud Shell, depois colar a URL e o token de verificação no webhook do app da Meta e assinar os campos `messages` e `smb_message_echoes`.

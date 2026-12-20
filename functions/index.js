@@ -227,3 +227,6 @@ ff.http('status', async (req, res) => {
     res.json({ numero: ped.numero, status: pub, retirada: !ped.endereco, modalidade: (ped.frete || {}).nome || '', prazo: (ped.frete || {}).prazo || '', rastreio: ped.rastreio || '', datas: { pedido: iso(ped.criadoEm), pago: iso(ped.pagoEm), enviado: iso(ped.enviadoEm), entregue: iso(ped.entregueEm) } });
   } catch (err) { console.error('status', err && err.message); res.status(500).json({ erro: 'tente_de_novo' }); }
 });
+
+// atendimento automático no WhatsApp (functions/whatsapp.js)
+require('./whatsapp').registra(ff, db);

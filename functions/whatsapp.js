@@ -1,0 +1,228 @@
+/* Belle Usar — atendimento automático no WhatsApp (Cloud API, número em coexistência com o app WhatsApp Business).
+   Guia a cliente pelo estoque publicado no site (mesmo catálogo e mesma coleção "estoque" que a Gestão atualiza)
+   e entrega o link do site com a sacola pronta. Lá ela preenche a entrega e paga no Mercado Pago.
+
+   Segurança:
+   - Toda chamada da Meta é conferida pela assinatura X-Hub-Signature-256 (segredo do app). Sem assinatura válida, nada acontece.
+   - Tokens só no Secret Manager (WA_TOKEN, WA_APP_SECRET, WA_VERIFY_TOKEN). Nada sensível no código nem no site.
+   - O bot não pede nem guarda CPF, endereço ou nome. A sessão guarda só a sacola e a etapa, com chave = hash do número, e expira.
+   - Quando alguém da loja responde pelo app, o bot sai daquela conversa por 12 horas. */
+const crypto = require('crypto');
+
+const SITE = 'https://belleusar.com.br';
+const SIZES = ['P', 'M', 'G', 'GG'];
+const CATS = ['Babydolls', 'Pijamas', 'Camisolas', 'Lingerie'];
+const SESSAO_H = 24, HUMANO_H = 12, MAX_ITENS = 10;
+
+const corta = (s, n) => { s = String(s == null ? '' : s).trim(); return s.length > n ? s.slice(0, n - 1).trim() + '…' : s; };
+const brl = v => 'R$ ' + Number(v).toFixed(2).replace('.', ',');
+const hojeSP = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo' }).format(new Date());
+const hashTel = t => crypto.createHash('sha256').update('bu:' + t).digest('hex').slice(0, 40);
+const foto = f => !f ? '' : /^https:\/\//.test(f) ? f : SITE + '/' + String(f).replace(/^\/+/, '');
+
+// ---------- catálogo + estoque (mesma regra do site: js/dados.js) ----------
+function montaCatalogo(D, ESTQ) {
+  const hoje = hojeSP();
+  return (D.produtos || []).filter(p => p.ativo !== false && (p.n || '').trim() && p.id).map(p => {
+    const preco = Number(p.p) || 0, promo = Number(p.promo) || 0;
+    const emPromo = promo > 0 && promo < preco && (!p.promoAte || hoje <= p.promoAte);
+    const e = ESTQ[p.id] && ESTQ[p.id].cores;
+    const cores = (p.cores && p.cores.length ? p.cores : [['Única', '', '', []]]).map(c => {
+      const nome = c[0] || 'Única', pronta = SIZES.filter(s => (c[3] || []).includes(s));
+      // com estoque cadastrado, vale a quantidade; sem estoque cadastrado, vale a marcação "pronta entrega" da Gestão
+      const tams = pronta.map(s => ({ t: s, q: e && e[nome] ? (Number(e[nome][s]) || 0) : null })).filter(x => x.q === null || x.q > 0);
+      return { nome, foto: foto(c[2]), tams };
+    }).filter(c => c.tams.length);
+    return { id: p.id, n: p.n, c: p.c || 'Outros', d: p.d || '', preco: emPromo ? promo : preco, de: emPromo ? preco : 0, liq: !!(emPromo && p.liquida), novo: !!p.novo, cores, foto: foto((p.cores || []).map(c => c[2]).find(Boolean) || (p.fotos || [])[0]) };
+  }).filter(x => x.cores.length); // só peças com algo a pronta entrega
+}
+
+// ---------- mensagens da Cloud API ----------
+const texto = body => ({ type: 'text', text: { body: corta(body, 4096), preview_url: true } });
+const botoes = (body, bts, cab) => ({ type: 'interactive', interactive: { type: 'button', ...(cab ? { header: cab } : {}), body: { text: corta(body, 1024) }, action: { buttons: bts.slice(0, 3).map(([id, t]) => ({ type: 'reply', reply: { id, title: corta(t, 20) } })) } } });
+const lista = (body, botao, secoes) => ({ type: 'interactive', interactive: { type: 'list', body: { text: corta(body, 1024) }, action: { button: corta(botao, 20), sections: secoes.filter(s => s.rows.length).map(s => ({ title: corta(s.title, 24), rows: s.rows.slice(0, 10).map(([id, t, d]) => ({ id, title: corta(t, 24), ...(d ? { description: corta(d, 72) } : {}) })) })) } } });
+const linkBtn = (body, txt, url) => ({ type: 'interactive', interactive: { type: 'cta_url', body: { text: corta(body, 1024) }, action: { name: 'cta_url', parameters: { display_text: corta(txt, 20), url } } } });
+const imagem = (url, legenda) => ({ type: 'image', image: { link: url, caption: corta(legenda, 1024) } });
+
+const precoTxt = x => (x.de ? `~${brl(x.de)}~ ` : '') + brl(x.preco) + (x.liq ? ' · Liquida' : x.de ? ` · ${Math.round((1 - x.preco / x.de) * 100)}% off` : '');
+
+function sacolaLink(sac) {
+  const s = sac.map(i => [i.id, i.cor, i.tam, i.q].join('~')).join('|');
+  return `${SITE}/checkout.html?sacola=${Buffer.from(s, 'utf8').toString('base64url')}`;
+}
+const resumo = (sac, C) => sac.map(i => { const x = C.find(p => p.id === i.id); return `• ${i.q}x ${x ? x.n : i.id} – ${i.cor}, ${i.tam}${x ? ' – ' + brl(x.preco * i.q) : ''}`; }).join('\n');
+const totalSac = (sac, C) => sac.reduce((a, i) => { const x = C.find(p => p.id === i.id); return a + (x ? x.preco * i.q : 0); }, 0);
+
+// ---------- conversa ----------
+function menu(C, sac) {
+  const rows = CATS.map(c => [c, C.filter(x => x.c === c)]).filter(([, l]) => l.length).map(([c, l]) => ['cat:' + c, c, `${l.length} peça${l.length > 1 ? 's' : ''} a pronta entrega`]);
+  const extra = [];
+  if (C.some(x => x.liq)) extra.push(['liq', 'Liquida', 'Peças com desconto. Quando acabar, não repomos']);
+  if (C.some(x => x.de && !x.liq)) extra.push(['promo', 'Promoções', 'Peças com preço especial']);
+  if (C.some(x => x.novo)) extra.push(['novo', 'Novidades', 'O que acabou de chegar']);
+  const fim = [['humano', 'Falar com a loja', 'Encomendas, dúvidas e pedidos']];
+  if (sac.length) fim.unshift(['sac', 'Ver minha sacola', `${sac.reduce((a, i) => a + i.q, 0)} peça(s)`]);
+  return lista('Oi! Bem-vinda à Belle Usar 💗\nVou te mostrar o que temos a pronta entrega agora. É só escolher:', 'Ver opções',
+    [{ title: 'Catálogo', rows }, { title: 'Destaques', rows: extra }, { title: 'Atendimento', rows: fim }]);
+}
+function listaPecas(titulo, L, pag) {
+  const ini = pag * 9, fatia = L.slice(ini, ini + 9);
+  const rows = fatia.map(x => ['p:' + x.id, x.n, precoTxt(x).replace(/~/g, '') + ' · ' + x.cores.map(c => c.nome).join(', ')]);
+  if (L.length > ini + 9) rows.push([`mais:${titulo}:${pag + 1}`, 'Ver mais peças', `Mais ${L.length - ini - 9}`]);
+  return lista(`${titulo}: escolha uma peça para ver fotos, cores e tamanhos.`, 'Ver peças', [{ title: titulo, rows }]);
+}
+function filtro(chave, C) {
+  if (chave === 'liq') return ['Liquida', C.filter(x => x.liq)];
+  if (chave === 'promo') return ['Promoções', C.filter(x => x.de && !x.liq)];
+  if (chave === 'novo') return ['Novidades', C.filter(x => x.novo)];
+  return [chave, C.filter(x => x.c === chave)];
+}
+function verPeca(x) {
+  const out = [];
+  if (x.foto) out.push(imagem(x.foto, `*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 600)}`));
+  else out.push(texto(`*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 600)}`));
+  const disp = x.cores.map(c => `${c.nome}: ${c.tams.map(t => t.t).join(', ')}`).join('\n');
+  if (x.cores.length <= 3) out.push(botoes(`Disponível agora:\n${disp}\n\nQual cor?`, x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome])));
+  else out.push(lista(`Disponível agora:\n${disp}\n\nQual cor?`, 'Escolher cor', [{ title: 'Cores', rows: x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome, c.tams.map(t => t.t).join(' · ')]) }]));
+  return out;
+}
+function escolheTam(x, k) {
+  const c = x.cores[k]; const out = [];
+  if (c.foto && c.foto !== x.foto) out.push(imagem(c.foto, `${x.n} – ${c.nome}`));
+  const pouco = c.tams.filter(t => t.q !== null && t.q <= 2).map(t => `${t.t}: últimas ${t.q}`);
+  const body = `${x.n} – ${c.nome}\nQual tamanho?${pouco.length ? '\n\n⏳ ' + pouco.join(' · ') : ''}\n\nDúvida no tamanho? ${SITE}/tamanhos.html`;
+  if (c.tams.length <= 3) out.push(botoes(body, c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t])));
+  else out.push(lista(body, 'Escolher tamanho', [{ title: 'Tamanhos', rows: c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t, t.q !== null && t.q <= 2 ? `últimas ${t.q}` : '']) }]));
+  return out;
+}
+
+function criaBot({ db, enviar, log = console }) {
+  let cache = null, cacheEm = 0;
+  async function catalogo() {
+    if (cache && Date.now() - cacheEm < 60000) return cache;
+    const s = await db.doc('publicado/site').get();
+    if (!s.exists) throw new Error('catalogo_indisponivel');
+    const D = JSON.parse(s.get('json'));
+    const ESTQ = {}; (await db.collection('estoque').get()).docs.forEach(d => { ESTQ[d.id] = d.data(); });
+    cache = montaCatalogo(D, ESTQ); cacheEm = Date.now(); return cache;
+  }
+
+  // mensagem recebida da cliente
+  async function recebe(tel, msg) {
+    const ref = db.doc('bot_sessoes/' + hashTel(tel));
+    const s0 = await ref.get(); const agora = Date.now();
+    let S = s0.exists ? s0.data() : {};
+    if (S.humanoAte && S.humanoAte > agora) return; // a loja está atendendo essa conversa
+    if (!S.em || agora - S.em > SESSAO_H * 3600e3) S = { sac: [] };
+    S.sac = S.sac || [];
+    const C = await catalogo();
+    const id = msg.type === 'interactive' ? ((msg.interactive.list_reply || msg.interactive.button_reply || {}).id || '') : msg.type === 'button' ? (msg.button.payload || '') : '';
+    const txt = msg.type === 'text' ? (msg.text.body || '').trim().toLowerCase() : '';
+    let out = [], humano = false;
+    const peca = pid => C.find(x => x.id === pid);
+
+    if (!id) {
+      // texto livre: se pedir atendente, passa; qualquer outra coisa abre o menu
+      if (/atend|pessoa|humano|encomend|falar com|pedido|entrega|troca|rastre/.test(txt)) { out = [texto('Já chamei a equipe da Belle Usar 💗 Em instantes alguém te responde por aqui.')]; humano = true; }
+      else if (/sacola|carrinho|finalizar|pagar/.test(txt) && S.sac.length) out = [verSacola()];
+      else out = [menu(C, S.sac)];
+    } else if (id === 'menu') out = [menu(C, S.sac)];
+    else if (id === 'humano') { out = [texto('Já chamei a equipe da Belle Usar 💗 Em instantes alguém te responde por aqui.')]; humano = true; }
+    else if (id === 'sac') out = [verSacola()];
+    else if (id === 'limpar') { S.sac = []; out = [texto('Sacola esvaziada.'), menu(C, S.sac)]; }
+    else if (id === 'fim') out = fecha();
+    else if (/^(cat:|liq$|promo$|novo$)/.test(id)) { const [t, L] = filtro(id.replace(/^cat:/, ''), C); out = L.length ? [listaPecas(t, L, 0)] : [texto('Essa seção esgotou agora.'), menu(C, S.sac)]; }
+    else if (id.startsWith('mais:')) { const [, t, p] = id.split(':'); const ch = { Liquida: 'liq', 'Promoções': 'promo', Novidades: 'novo' }[t] || t; const [tt, L] = filtro(ch, C); out = [listaPecas(tt, L, +p || 0)]; }
+    else if (id.startsWith('p:')) { const x = peca(id.slice(2)); out = x ? verPeca(x) : [texto('Essa peça acabou de esgotar 😕'), menu(C, S.sac)]; }
+    else if (id.startsWith('c:')) { const [, pid, k] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? escolheTam(x, +k) : [texto('Essa cor acabou de esgotar 😕'), menu(C, S.sac)]; }
+    else if (id.startsWith('t:')) {
+      const [, pid, k, tam] = id.split(':'); const x = peca(pid); const c = x && x.cores[+k]; const t = c && c.tams.find(z => z.t === tam);
+      if (!t) out = [texto('Esse tamanho acabou de esgotar 😕'), ...(x ? verPeca(x) : [menu(C, S.sac)])];
+      else {
+        const max = Math.min(3, t.q === null ? 3 : t.q);
+        out = max <= 1 ? adiciona(x, c, tam, 1) : [botoes(`${x.n} – ${c.nome}, ${tam}\nQuantas peças?`, Array.from({ length: max }, (_, i) => [`q:${pid}:${k}:${tam}:${i + 1}`, String(i + 1)]))];
+      }
+    } else if (id.startsWith('q:')) {
+      const [, pid, k, tam, n] = id.split(':'); const x = peca(pid); const c = x && x.cores[+k]; const t = c && c.tams.find(z => z.t === tam);
+      out = t ? adiciona(x, c, tam, Math.max(1, Math.min(3, +n || 1))) : [texto('Esse tamanho acabou de esgotar 😕'), menu(C, S.sac)];
+    } else out = [menu(C, S.sac)];
+
+    function adiciona(x, c, tam, q) {
+      const ja = S.sac.find(i => i.id === x.id && i.cor === c.nome && i.tam === tam);
+      const t = c.tams.find(z => z.t === tam); const lim = Math.min(5, t.q === null ? 5 : t.q);
+      if (ja) ja.q = Math.min(lim, ja.q + q); else if (S.sac.length < MAX_ITENS) S.sac.push({ id: x.id, cor: c.nome, tam, q: Math.min(lim, q) });
+      return [botoes(`Adicionado ✓\n${x.n} – ${c.nome}, ${tam}\n\nSua sacola:\n${resumo(S.sac, C)}\nTotal das peças: ${brl(totalSac(S.sac, C))}`, [['fim', 'Finalizar compra'], ['menu', 'Continuar olhando'], ['limpar', 'Esvaziar sacola']])];
+    }
+    function verSacola() {
+      if (!S.sac.length) return menu(C, S.sac);
+      return botoes(`Sua sacola:\n${resumo(S.sac, C)}\nTotal das peças: ${brl(totalSac(S.sac, C))}`, [['fim', 'Finalizar compra'], ['menu', 'Continuar olhando'], ['limpar', 'Esvaziar sacola']]);
+    }
+    function fecha() {
+      // confere de novo com o estoque atual antes de gerar o link
+      const ok = S.sac.filter(i => { const x = peca(i.id); const c = x && x.cores.find(z => z.nome === i.cor); const t = c && c.tams.find(z => z.t === i.tam); if (t && t.q !== null) i.q = Math.min(i.q, t.q); return !!t; });
+      const saiu = S.sac.length - ok.length; S.sac = ok;
+      if (!ok.length) return [texto('As peças da sua sacola esgotaram enquanto conversávamos 😕'), menu(C, S.sac)];
+      return [linkBtn(`${saiu ? 'Uma peça esgotou e saiu da sacola.\n\n' : ''}Prontinho! 💗\n${resumo(ok, C)}\nTotal das peças: ${brl(totalSac(ok, C))}\n\nNo link você escolhe a entrega (motoboy em Goiânia, retirada grátis ou envio) e paga com Pix ou cartão em até 3x pelo Mercado Pago. O frete aparece lá.`, 'Pagar no site', sacolaLink(ok)),
+        botoes('Se preferir finalizar com a gente, é só chamar.', [['humano', 'Falar com a loja'], ['menu', 'Ver mais peças']])];
+    }
+
+    S.em = agora;
+    if (humano) S.humanoAte = agora + HUMANO_H * 3600e3;
+    await ref.set(S);
+    for (const m of out) await enviar(tel, m);
+  }
+
+  // alguém da loja respondeu pelo app (eco da coexistência): o bot sai dessa conversa
+  async function lojaRespondeu(tel) {
+    await db.doc('bot_sessoes/' + hashTel(tel)).set({ humanoAte: Date.now() + HUMANO_H * 3600e3, em: Date.now() }, { merge: true });
+  }
+
+  return { recebe, lojaRespondeu, _montaCatalogo: montaCatalogo, _sacolaLink: sacolaLink };
+}
+
+// assinatura da Meta (X-Hub-Signature-256) sobre o corpo bruto
+function assinaturaOk(raw, header, segredo) {
+  if (!raw || !header || !segredo) return false;
+  const esp = 'sha256=' + crypto.createHmac('sha256', segredo).update(raw).digest('hex');
+  const a = Buffer.from(esp), b = Buffer.from(String(header));
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+// envio pela Cloud API
+function criaEnvio({ token, phoneId, versao = 'v23.0', log = console }) {
+  return async (tel, msg) => {
+    const r = await fetch(`https://graph.facebook.com/${versao}/${phoneId}/messages`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: tel, ...msg }) });
+    if (!r.ok) { const j = await r.json().catch(() => ({})); log.error('wa_envio', r.status, j && j.error && j.error.message); }
+  };
+}
+
+// registra a função HTTP (Cloud Run functions). Chamado pelo index.js.
+function registra(ff, db) {
+  let bot = null;
+  const getBot = () => bot || (bot = criaBot({ db, enviar: criaEnvio({ token: process.env.WA_TOKEN, phoneId: process.env.WA_PHONE_ID }) }));
+  ff.http('whatsapp', async (req, res) => {
+    // verificação do webhook (feita uma vez pela Meta ao configurar)
+    if (req.method === 'GET') {
+      const ok = req.query['hub.mode'] === 'subscribe' && process.env.WA_VERIFY_TOKEN && req.query['hub.verify_token'] === process.env.WA_VERIFY_TOKEN;
+      return ok ? res.status(200).send(String(req.query['hub.challenge'] || '')) : res.status(403).send('');
+    }
+    if (req.method !== 'POST') return res.status(405).send('');
+    if (!assinaturaOk(req.rawBody, req.get('x-hub-signature-256'), process.env.WA_APP_SECRET)) return res.status(401).send('');
+    try {
+      const phoneId = process.env.WA_PHONE_ID;
+      for (const e of (req.body && req.body.entry) || []) for (const ch of e.changes || []) {
+        const v = ch.value || {};
+        if (v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId) continue; // só o número da loja
+        if (ch.field === 'smb_message_echoes') { for (const m of v.message_echoes || []) if (m.to) await getBot().lojaRespondeu(m.to); continue; }
+        if (ch.field !== 'messages') continue;
+        for (const m of v.messages || []) {
+          if (!m.from || !['text', 'interactive', 'button'].includes(m.type)) continue; // áudio, foto etc.: fica para a loja responder
+          await getBot().recebe(m.from, m);
+        }
+      }
+    } catch (err) { console.error('whatsapp', err && err.message); }
+    res.status(200).send('ok'); // sempre 200 para a Meta não reenviar em loop
+  });
+}
+
+module.exports = { registra, criaBot, assinaturaOk, montaCatalogo };
