@@ -77,22 +77,21 @@ function filtro(chave, C) {
   if (chave === 'novo') return ['Novidades', C.filter(x => x.novo)];
   return [chave, C.filter(x => x.c === chave)];
 }
+// cada mensagem enviada pela API é cobrada pela Meta (desde 01/10/2026): foto e botões vão juntos sempre que possível
 function verPeca(x) {
-  const out = [];
-  if (x.foto) out.push(imagem(x.foto, `*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 600)}`));
-  else out.push(texto(`*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 600)}`));
   const disp = x.cores.map(c => `${c.nome}: ${c.tams.map(t => t.t).join(', ')}`).join('\n');
-  if (x.cores.length <= 3) out.push(botoes(`Disponível agora:\n${disp}\n\nQual cor?`, x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome])));
-  else out.push(lista(`Disponível agora:\n${disp}\n\nQual cor?`, 'Escolher cor', [{ title: 'Cores', rows: x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome, c.tams.map(t => t.t).join(' · ')]) }]));
+  const corpo = `*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 450)}\n\nDisponível agora:\n${disp}\n\nQual cor?`;
+  if (x.cores.length <= 3) return [botoes(corpo, x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome]), x.foto ? { type: 'image', image: { link: x.foto } } : null)];
+  const out = x.foto ? [imagem(x.foto, `*${x.n}*`)] : [];
+  out.push(lista(corpo, 'Escolher cor', [{ title: 'Cores', rows: x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome, c.tams.map(t => t.t).join(' · ')]) }]));
   return out;
 }
 function escolheTam(x, k) {
-  const c = x.cores[k]; const out = [];
-  if (c.foto && c.foto !== x.foto) out.push(imagem(c.foto, `${x.n} – ${c.nome}`));
+  const c = x.cores[k]; const out = []; const fotoCor = c.foto && c.foto !== x.foto ? { type: 'image', image: { link: c.foto } } : null;
   const pouco = c.tams.filter(t => t.q !== null && t.q <= 2).map(t => `${t.t}: últimas ${t.q}`);
   const body = `${x.n} – ${c.nome}\nQual tamanho?${pouco.length ? '\n\n⏳ ' + pouco.join(' · ') : ''}\n\nDúvida no tamanho? ${SITE}/tamanhos.html`;
-  if (c.tams.length <= 3) out.push(botoes(body, c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t])));
-  else out.push(lista(body, 'Escolher tamanho', [{ title: 'Tamanhos', rows: c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t, t.q !== null && t.q <= 2 ? `últimas ${t.q}` : '']) }]));
+  if (c.tams.length <= 3) out.push(botoes(body, c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t]), fotoCor));
+  else { if (fotoCor) out.push(imagem(c.foto, `${x.n} – ${c.nome}`)); out.push(lista(body, 'Escolher tamanho', [{ title: 'Tamanhos', rows: c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t, t.q !== null && t.q <= 2 ? `últimas ${t.q}` : '']) }])); }
   return out;
 }
 
@@ -162,8 +161,7 @@ function criaBot({ db, enviar, log = console }) {
       const ok = S.sac.filter(i => { const x = peca(i.id); const c = x && x.cores.find(z => z.nome === i.cor); const t = c && c.tams.find(z => z.t === i.tam); if (t && t.q !== null) i.q = Math.min(i.q, t.q); return !!t; });
       const saiu = S.sac.length - ok.length; S.sac = ok;
       if (!ok.length) return [texto('As peças da sua sacola esgotaram enquanto conversávamos 😕'), menu(C, S.sac)];
-      return [linkBtn(`${saiu ? 'Uma peça esgotou e saiu da sacola.\n\n' : ''}Prontinho! 💗\n${resumo(ok, C)}\nTotal das peças: ${brl(totalSac(ok, C))}\n\nNo link você escolhe a entrega (motoboy em Goiânia, retirada grátis ou envio) e paga com Pix ou cartão em até 3x pelo Mercado Pago. O frete aparece lá.`, 'Pagar no site', sacolaLink(ok)),
-        botoes('Se preferir finalizar com a gente, é só chamar.', [['humano', 'Falar com a loja'], ['menu', 'Ver mais peças']])];
+      return [linkBtn(`${saiu ? 'Uma peça esgotou e saiu da sacola.\n\n' : ''}Prontinho! 💗\n${resumo(ok, C)}\nTotal das peças: ${brl(totalSac(ok, C))}\n\nNo link você escolhe a entrega (motoboy em Goiânia, retirada grátis ou envio) e paga com Pix ou cartão em até 3x pelo Mercado Pago. O frete aparece lá.\n\nPrefere finalizar com a gente? É só escrever "atendente".`, 'Pagar no site', sacolaLink(ok))];
     }
 
     S.em = agora;
