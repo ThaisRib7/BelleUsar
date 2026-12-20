@@ -37,6 +37,22 @@ function montaCatalogo(D, ESTQ) {
   }).filter(x => x.cores.length); // só peças com algo a pronta entrega
 }
 
+// ---------- reconhece a peça citada (anúncio clicado ou mensagem da cliente) ----------
+const norm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const GENERICAS = new Set(['baby', 'doll', 'babydoll', 'camisola', 'conjunto', 'pijama', 'lingerie', 'de', 'da', 'do', 'e', 'com', 'a', 'o']);
+function achaPeca(texto, C) {
+  const t = ' ' + norm(texto) + ' ';
+  let melhor = null, tam = 0;
+  for (const x of C) {
+    const chaves = norm(x.n).split(' ').filter(w => w && !GENERICAS.has(w));
+    if (!chaves.length || !chaves.every(w => t.includes(' ' + w + ' '))) continue;
+    const n = chaves.join(' ').length; if (n > tam) { melhor = x; tam = n; } // a mais específica vence (ex.: "Pijama Americano Especial de Natal")
+  }
+  if (!melhor) return null;
+  const k = melhor.cores.findIndex(c => t.includes(' ' + norm(c.nome) + ' ')); // cor citada no cartão do carrossel, se houver
+  return { x: melhor, k };
+}
+
 // ---------- mensagens da Cloud API ----------
 const texto = body => ({ type: 'text', text: { body: corta(body, 4096), preview_url: true } });
 const botoes = (body, bts, cab) => ({ type: 'interactive', interactive: { type: 'button', ...(cab ? { header: cab } : {}), body: { text: corta(body, 1024) }, action: { buttons: bts.slice(0, 3).map(([id, t]) => ({ type: 'reply', reply: { id, title: corta(t, 20) } })) } } });
@@ -78,18 +94,18 @@ function filtro(chave, C) {
   return [chave, C.filter(x => x.c === chave)];
 }
 // cada mensagem enviada pela API é cobrada pela Meta (desde 01/10/2026): foto e botões vão juntos sempre que possível
-function verPeca(x) {
+function verPeca(x, abre = '') {
   const disp = x.cores.map(c => `${c.nome}: ${c.tams.map(t => t.t).join(', ')}`).join('\n');
-  const corpo = `*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 450)}\n\nDisponível agora:\n${disp}\n\nQual cor?`;
+  const corpo = `${abre}*${x.n}*\n${precoTxt(x)}\n\n${corta(x.d, 450)}\n\nDisponível agora:\n${disp}\n\nQual cor?`;
   if (x.cores.length <= 3) return [botoes(corpo, x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome]), x.foto ? { type: 'image', image: { link: x.foto } } : null)];
   const out = x.foto ? [imagem(x.foto, `*${x.n}*`)] : [];
   out.push(lista(corpo, 'Escolher cor', [{ title: 'Cores', rows: x.cores.map((c, k) => [`c:${x.id}:${k}`, c.nome, c.tams.map(t => t.t).join(' · ')]) }]));
   return out;
 }
-function escolheTam(x, k) {
+function escolheTam(x, k, abre = '') {
   const c = x.cores[k]; const out = []; const fotoCor = c.foto && c.foto !== x.foto ? { type: 'image', image: { link: c.foto } } : null;
   const pouco = c.tams.filter(t => t.q !== null && t.q <= 2).map(t => `${t.t}: últimas ${t.q}`);
-  const body = `${x.n} – ${c.nome}\nQual tamanho?${pouco.length ? '\n\n⏳ ' + pouco.join(' · ') : ''}\n\nDúvida no tamanho? ${SITE}/tamanhos.html`;
+  const body = `${abre}${x.n} – ${c.nome}\nQual tamanho?${pouco.length ? '\n\n⏳ ' + pouco.join(' · ') : ''}\n\nDúvida no tamanho? ${SITE}/tamanhos.html`;
   if (c.tams.length <= 3) out.push(botoes(body, c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t]), fotoCor));
   else { if (fotoCor) out.push(imagem(c.foto, `${x.n} – ${c.nome}`)); out.push(lista(body, 'Escolher tamanho', [{ title: 'Tamanhos', rows: c.tams.map(t => [`t:${x.id}:${k}:${t.t}`, t.t, t.q !== null && t.q <= 2 ? `últimas ${t.q}` : '']) }])); }
   return out;
@@ -120,7 +136,20 @@ function criaBot({ db, enviar, log = console }) {
     let out = [], humano = false;
     const peca = pid => C.find(x => x.id === pid);
 
-    if (!id) {
+    // veio de anúncio (Clique para o WhatsApp): a Meta manda o anúncio junto da 1ª mensagem
+    const anuncio = msg.referral && msg.referral.source_type === 'ad' ? [msg.referral.headline, msg.referral.body].join(' ') : '';
+    const citada = !id && !/atend|pessoa|humano|encomend|falar com|pedido|entrega|troca|rastre/.test(txt) ? achaPeca(anuncio + ' ' + txt, C) : null;
+    if (anuncio) S.origem = 'anuncio';
+
+    if (citada) {
+      // a cliente já sabe o que quer: vai direto para a peça (e para a cor, se o cartão do carrossel disser qual)
+      const { x, k } = citada; const oi = 'Oi! Que bom que você gostou 💗\n\n';
+      out = k >= 0 ? escolheTam(x, k, oi + `*${x.n}* · ${precoTxt(x)}\n\n`) : verPeca(x, oi);
+    } else if (anuncio && !id && !/atend|pessoa|humano|encomend|falar com|pedido|entrega|troca|rastre/.test(txt)) {
+      // anúncio de peça que esgotou (ou não reconhecida): mostra o que tem da mesma linha
+      const viz = C.filter(x => norm(anuncio).includes(norm(x.c).replace(/s$/, '')));
+      out = viz.length ? [listaPecas('Oi! 💗 A peça do anúncio esgotou, mas olha o que temos parecido', viz, 0)] : [menu(C, S.sac)];
+    } else if (!id) {
       // texto livre: se pedir atendente, passa; qualquer outra coisa abre o menu
       if (/atend|pessoa|humano|encomend|falar com|pedido|entrega|troca|rastre/.test(txt)) { out = [texto('Já chamei a equipe da Belle Usar 💗 Em instantes alguém te responde por aqui.')]; humano = true; }
       else if (/sacola|carrinho|finalizar|pagar/.test(txt) && S.sac.length) out = [verSacola()];
