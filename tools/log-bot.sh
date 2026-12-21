@@ -7,3 +7,6 @@ gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.serv
 echo ">> Avisos e erros do código:"
 gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="whatsapp" AND severity>=WARNING AND (textPayload:* OR jsonPayload.message:*)' \
   --limit=10 --freshness=2h --format='value(timestamp.date("%H:%M:%S",tz="America/Sao_Paulo"),severity,textPayload,jsonPayload.message)'
+echo ">> Eventos (sem conteúdo das mensagens):"
+gcloud logging read 'resource.type="cloud_run_revision" AND resource.labels.service_name="whatsapp" AND textPayload:"wa_"' \
+  --limit=12 --freshness=2h --format='value(timestamp.date("%H:%M:%S",tz="America/Sao_Paulo"),textPayload)'

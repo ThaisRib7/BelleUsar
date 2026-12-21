@@ -258,7 +258,7 @@ function assinaturaOk(raw, header, segredo) {
 function criaEnvio({ token, phoneId, versao = 'v23.0', log = console }) {
   return async (tel, msg) => {
     const r = await fetch(`https://graph.facebook.com/${versao}/${phoneId}/messages`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: tel, ...msg }) });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); log.error('wa_envio', r.status, j && j.error && j.error.message); }
+    if (!r.ok) { const j = await r.json().catch(() => ({})); log.error('wa_envio', r.status, j && j.error && j.error.message); } else log.log('wa_enviado', msg.type);
   };
 }
 
@@ -278,6 +278,7 @@ function registra(ff, db) {
       const phoneId = process.env.WA_PHONE_ID;
       for (const e of (req.body && req.body.entry) || []) for (const ch of e.changes || []) {
         const v = ch.value || {};
+        console.log('wa_evento', ch.field, 'msgs', (v.messages || []).length, 'tipos', (v.messages || []).map(m => m.type).join(','), 'status', (v.statuses || []).map(x => x.status).join(','), 'numero_ok', !(v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId));
         if (v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId) continue; // só o número da loja
         if (ch.field === 'smb_message_echoes') { for (const m of v.message_echoes || []) if (m.to) await getBot().lojaRespondeu(m.to); continue; }
         if (ch.field !== 'messages') continue;
