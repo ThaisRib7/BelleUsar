@@ -22,9 +22,9 @@ fi
 if [ "${PULAR_CHAVES:-}" != 1 ]; then
   echo
   echo ">> Cole a CHAVE SECRETA DO APP da Meta e aperte Enter (não aparece na tela):"
-  read -rs V; echo; [ -n "$V" ] && guarda wa-app-secret "$V"; unset V
+  read -rs V; echo; V=$(printf %s "$V" | tr -d "[:space:]"); [ -n "$V" ] && guarda wa-app-secret "$V"; unset V
   echo ">> Cole o TOKEN DE ACESSO do WhatsApp e aperte Enter (não aparece na tela):"
-  read -rs V; echo; [ -n "$V" ] && guarda wa-token "$V"; unset V
+  read -rs V; echo; V=$(printf %s "$V" | tr -d "[:space:]"); [ -n "$V" ] && guarda wa-token "$V"; unset V
 fi
 
 bash "$(dirname "$0")/deploy-whatsapp.sh" "${1:?informe o PHONE_NUMBER_ID}"
