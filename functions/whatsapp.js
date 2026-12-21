@@ -179,7 +179,7 @@ function criaBot({ db, enviar, log = console }) {
     else if (id.startsWith('c:')) { const [, pid, k] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? escolheTam(x, +k) : [texto('Essa cor acabou de esgotar 😕'), menu(C, S.sac)]; }
     else if (id.startsWith('aj:')) { const [, pid, k] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? ajudaTam(x, +k) : [menu(C, S.sac)]; }
     else if (id.startsWith('am:')) { const [, pid, k, tam] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? indicaTam(x, +k, tam) : [menu(C, S.sac)]; }
-    else if (id.startsWith('ap:')) { const [, pid, k] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? [botoes('Dica de presente 💗 Veja o tamanho de uma blusa ou do sutiã dela, ou pergunte a alguém próximo. E fica tranquila: a troca de tamanho é grátis em até 7 dias (peça sem uso e com etiqueta).', [[`aj:${pid}:${k}`, 'Escolher pela tabela'], [`c:${pid}:${k}`, 'Ver tamanhos'], ['humano', 'Falar com a loja']])] : [menu(C, S.sac)]; }
+    else if (id.startsWith('ap:')) { const [, pid, k] = id.split(':'); const x = peca(pid); out = x && x.cores[+k] ? [botoes('Dica de presente 💗 Veja o tamanho de uma blusa ou do sutiã dela, ou pergunte a alguém próximo. E fica tranquila: a troca de tamanho é grátis em até 7 dias (peça sem uso e com etiqueta; o frete da troca a gente combina com você).', [[`aj:${pid}:${k}`, 'Escolher pela tabela'], [`c:${pid}:${k}`, 'Ver tamanhos'], ['humano', 'Falar com a loja']])] : [menu(C, S.sac)]; }
     else if (id.startsWith('t:')) {
       const [, pid, k, tam] = id.split(':'); const x = peca(pid); const c = x && x.cores[+k]; const t = c && c.tams.find(z => z.t === tam);
       if (!t) out = [texto('Esse tamanho acabou de esgotar 😕'), ...(x ? verPeca(x) : [menu(C, S.sac)])];
@@ -300,7 +300,7 @@ function registra(ff, db) {
 function registraLembrete(ff, db) {
   ff.http('whatsappLembrete', async (req, res) => {
     // função publicada SEM acesso público (--no-allow-unauthenticated): só a conta do Cloud Scheduler consegue chamar
-    try { const bot = criaBot({ db, enviar: criaEnvio({ token: process.env.WA_TOKEN, phoneId: process.env.WA_PHONE_ID }) }); const n = await bot.lembretes(); res.status(200).json({ enviados: n }); }
+    try { const enviar = process.env.YC_API_KEY ? require('./ycloud').criaEnvioYC({ chave: process.env.YC_API_KEY, de: process.env.YC_NUMERO }) : criaEnvio({ token: process.env.WA_TOKEN, phoneId: process.env.WA_PHONE_ID }); const bot = criaBot({ db, enviar }); const n = await bot.lembretes(); res.status(200).json({ enviados: n }); }
     catch (err) { console.error('lembrete', err && err.message); res.status(500).send('erro'); }
   });
 }

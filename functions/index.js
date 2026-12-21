@@ -231,3 +231,5 @@ ff.http('status', async (req, res) => {
 // atendimento automático no WhatsApp (functions/whatsapp.js)
 require('./whatsapp').registra(ff, db);
 require('./whatsapp').registraLembrete(ff, db);
+// mesma conversa, pela parceira YCloud (functions/ycloud.js)
+require('./ycloud').registra(ff, db);

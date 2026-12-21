@@ -99,7 +99,7 @@ function render(){
     <div class="ck-2"><label>Cidade<input name="cidade" maxlength="60" required value="${esc(end.cidade)}"></label><label class="n">UF<input name="uf" maxlength="2" required value="${esc(end.uf)}"></label></div></div>`:''}
    ${retirada?'<p class="hint">Combinamos dia, horário e local da retirada pelo WhatsApp.</p>':''}
   </fieldset>
-  <p class="ck-lei"><b>Antes de pagar:</b> você pode desistir em até 7 dias após o recebimento, com devolução de todo o valor, incluindo o frete. Trocas de tamanho em até 7 dias (peça sem uso e com etiqueta). Defeito: até 90 dias. <a href="trocas.html" target="_blank" rel="noopener">Ver trocas e privacidade</a>.</p>
+  <p class="ck-lei"><b>Antes de pagar:</b> você pode desistir em até 7 dias após o recebimento, com devolução de todo o valor, incluindo o frete. Troca de tamanho grátis em até 7 dias (peça sem uso e com etiqueta), com frete combinado. Defeito: até 90 dias. <a href="trocas.html" target="_blank" rel="noopener">Ver trocas e privacidade</a>.</p>
   <label class="chk"><input type="checkbox" name="ok" required> Autorizo a Belle Usar a usar meus dados só para este pedido, a nota fiscal e a entrega, conforme a <a href="trocas.html#privacidade" target="_blank" rel="noopener">política de privacidade</a>.</label>
   <button type="submit" class="buy ck-pagar" ${L.length&&!enc.length?'':'disabled'}>Pagar ${fv!=null?brl(sub+fv):''} com Mercado Pago</button>
   <p class="ck-msg" role="alert"></p>

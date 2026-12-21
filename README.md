@@ -69,3 +69,7 @@ O token do Mercado Pago fica só no Secret Manager do Google Cloud (segredo `mp-
 - Privacidade: o bot não pede CPF, endereço nem nome. A sessão (coleção `bot_sessoes`, chave = hash do número) guarda a sacola e a etapa (e o número só enquanto o lembrete pode sair) e é apagada depois de 24 horas. Essa coleção só é lida pela função; as regras do Firestore não devem liberar acesso a ela pelo site.
 - Segurança: toda chamada da Meta é conferida pela assinatura `X-Hub-Signature-256`. Tokens só no Secret Manager (`wa-token`, `wa-app-secret`, `wa-verify-token`).
 - Instalação: `bash tools/deploy-whatsapp.sh <PHONE_NUMBER_ID>` no Cloud Shell, depois colar a URL e o token de verificação no webhook do app da Meta e assinar os campos `messages` e `smb_message_echoes`.
+
+### Ligação pela YCloud (número da loja com o app)
+
+A coexistência só pode ser ativada por parceira oficial da Meta. `functions/ycloud.js` (função `whatsappYcloud`) usa o mesmo bot, recebendo e enviando pela YCloud. Instalação: `bash tools/instala-ycloud.sh <números de teste>` no Cloud Shell. O bot só responde aos números informados; `todos` libera para as clientes, e sem número informado ele não responde a ninguém. Chaves só no Secret Manager (`yc-api-key`, `yc-webhook-secret`).
