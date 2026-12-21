@@ -283,7 +283,7 @@ function registra(ff, db) {
       const phoneId = process.env.WA_PHONE_ID;
       for (const e of (req.body && req.body.entry) || []) for (const ch of e.changes || []) {
         const v = ch.value || {};
-        console.log('wa_evento', ch.field, 'msgs', (v.messages || []).length, 'tipos', (v.messages || []).map(m => m.type).join(','), 'status', (v.statuses || []).map(x => x.status).join(','), 'numero_ok', !(v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId));
+        console.log('wa_evento', ch.field, 'msgs', (v.messages || []).length, 'tipos', (v.messages || []).map(m => m.type).join(','), 'status', (v.statuses || []).map(x => x.status + (x.errors ? '[' + x.errors.map(e => e.code + ' ' + (e.title || '') + ' ' + ((e.error_data && e.error_data.details) || '')).join(';') + ']' : '')).join(','), 'numero_ok', !(v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId));
         if (v.metadata && v.metadata.phone_number_id && v.metadata.phone_number_id !== phoneId) continue; // só o número da loja
         if (ch.field === 'smb_message_echoes') { for (const m of v.message_echoes || []) if (m.to) await getBot().lojaRespondeu(m.to); continue; }
         if (ch.field !== 'messages') continue;
