@@ -230,3 +230,4 @@ ff.http('status', async (req, res) => {
 
 // atendimento automático no WhatsApp (functions/whatsapp.js)
 require('./whatsapp').registra(ff, db);
+require('./whatsapp').registraLembrete(ff, db);
