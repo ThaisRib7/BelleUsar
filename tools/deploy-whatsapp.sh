@@ -28,6 +28,6 @@ LU=$(gcloud functions describe whatsappLembrete --gen2 --region=$R --format='val
 gcloud scheduler jobs describe bot-lembrete --location=$R >/dev/null 2>&1 && gcloud scheduler jobs delete bot-lembrete --location=$R --quiet
 gcloud scheduler jobs create http bot-lembrete --location=$R --schedule="*/15 * * * *" --time-zone="America/Sao_Paulo" --uri="$LU" --http-method=POST --oidc-service-account-email=$SAS --oidc-token-audience="$LU"
 # sessões do bot (sacola e, no máximo, o número enquanto o lembrete pode sair) somem sozinhas 24h depois
-gcloud firestore fields ttls update expira --collection-group=bot_sessoes --database=belleusar --enable-ttl --quiet || echo "Aviso: ative o TTL do campo expira em bot_sessoes pelo console do Firestore"
+gcloud firestore fields ttls update expira --collection-group=bot_sessoes --database=belleusar --enable-ttl --async --quiet || echo "Aviso: ative o TTL do campo expira em bot_sessoes pelo console do Firestore"
 echo "URL do webhook (colar na Meta): $(gcloud functions describe whatsapp --gen2 --region=$R --format='value(serviceConfig.uri)')"
 echo FIM_OK
