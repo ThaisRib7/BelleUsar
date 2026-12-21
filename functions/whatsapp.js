@@ -255,10 +255,15 @@ function assinaturaOk(raw, header, segredo) {
 }
 
 // envio pela Cloud API
+// celular brasileiro que chega sem o nono dígito (55 + DDD + 8 dígitos): forma com o 9, usada se a Meta recusar a primeira
+const comNove = t => /^55\d{2}[6-9]\d{7}$/.test(t) ? t.slice(0, 4) + '9' + t.slice(4) : null;
 function criaEnvio({ token, phoneId, versao = 'v23.0', log = console }) {
+  const manda = (to, msg) => fetch(`https://graph.facebook.com/${versao}/${phoneId}/messages`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to, ...msg }) });
   return async (tel, msg) => {
-    const r = await fetch(`https://graph.facebook.com/${versao}/${phoneId}/messages`, { method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: tel, ...msg }) });
-    if (!r.ok) { const j = await r.json().catch(() => ({})); log.error('wa_envio', r.status, j && j.error && j.error.message); } else log.log('wa_enviado', msg.type);
+    let r = await manda(tel, msg);
+    let j = r.ok ? null : await r.json().catch(() => ({}));
+    if (!r.ok && j && j.error && j.error.code === 131030 && comNove(tel)) { r = await manda(comNove(tel), msg); j = r.ok ? null : await r.json().catch(() => ({})); }
+    if (!r.ok) log.error('wa_envio', r.status, j && j.error && j.error.message); else log.log('wa_enviado', msg.type);
   };
 }
 
