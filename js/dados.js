@@ -15,7 +15,7 @@
 
   const esc = t => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 60);
-  const SIZES = ['P', 'M', 'G', 'GG'];
+  const SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
   const K = { Pijamas: 'pij', Babydolls: 'baby', Camisolas: 'cami', Lingerie: 'conj' };
   const LINKS = { liquida: 'catalogo.html#liquida', promocoes: 'catalogo.html#promocoes', catalogo: 'catalogo.html', pagamento: 'pagamento.html', frete: 'pagamento.html#frete', tamanhos: 'tamanhos.html', 'quem-somos': 'quem-somos.html', cadastro: 'cadastro.html' };
   const link = l => { l = (l || '').trim(); if (LINKS[l]) return LINKS[l]; if (l === 'whatsapp') return 'https://wa.me/5562992316145?text=' + encodeURIComponent('Olá, Belle Usar! Vim pelo site.'); return /^(https:\/\/[^\s"<>]+|[a-z0-9-]+\.html(#[a-z0-9-]+)?)$/.test(l) ? l : 'catalogo.html'; };

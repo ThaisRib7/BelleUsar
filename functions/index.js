@@ -8,7 +8,7 @@ const { Firestore, FieldValue } = require('@google-cloud/firestore');
 const db = new Firestore({ databaseId: 'belleusar' });
 const SITE = 'https://belleusar.com.br';
 const ORIGENS = [SITE, 'https://www.belleusar.com.br'];
-const SIZES = ['P', 'M', 'G', 'GG'];
+const SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
 const MAX_PARCELAS = 3;
 const MP = 'https://api.mercadopago.com';
 

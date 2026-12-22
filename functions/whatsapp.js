@@ -10,7 +10,7 @@
 const crypto = require('crypto');
 
 const SITE = 'https://belleusar.com.br';
-const SIZES = ['P', 'M', 'G', 'GG'];
+const SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
 const CATS = ['Babydolls', 'Pijamas', 'Camisolas', 'Lingerie'];
 const SESSAO_H = 24, HUMANO_H = 12, MAX_ITENS = 10, LEMBRETE_H = 2;
 

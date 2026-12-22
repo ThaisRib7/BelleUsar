@@ -35,7 +35,7 @@
 <script src="js/comum.js?v=202612160010"></script>
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
-<script src="js/dados.js?v=202612162240"></script>
+<script src="js/dados.js?v=202612212345"></script>
 <script>
 {const $=id=>document.getElementById(id);const calc=()=>{const c=limpaCep($('cep2').value);$('cep2').value=fmtCep(c);$('fops2').innerHTML=htmlOpsSimples(c,1);if(c.length===8)ev('calculou_frete',{regiao_frete:FRETE[regiao(c)].nome,local:'pagamento'})};$('cepok2').onclick=calc;$('cep2').onkeydown=e=>{if(e.key==='Enter')calc()};}
 </script>

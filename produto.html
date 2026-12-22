@@ -25,11 +25,11 @@
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/produtos.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
-<script src="js/dados.js?v=202612162240"></script>
+<script src="js/dados.js?v=202612212345"></script>
 <script src="js/tamanho.js?v=202612151200"></script>
 <script>
 BU.pronto(function(){
-const PHONE='5562992316145',SIZES=['P','M','G','GG'];
+const PHONE='5562992316145',SIZES=['P','M','G','GG','G1','G2','G3'],PLUS=['G1','G2','G3'],tamsDe=x=>SIZES.filter(z=>!PLUS.includes(z)||x.estoque.includes(z)); // plus size só aparece na peça que tem
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const brl=v=>Number(v).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
@@ -45,7 +45,7 @@ let meu=window.BU_tamanho?BU_tamanho():'';
 const est0=c=>x.cores[c][3]||[]; // cada estampa só com os próprios tamanhos
 let cor=Math.max(0,x.cores.findIndex(c=>c[2]));if(cor<0)cor=0;
 if(x.so&&!est0(cor).length)cor=Math.max(0,x.cores.findIndex(c=>(c[3]||[]).length));
-let tam=(meu&&SIZES.includes(meu))?meu:(est0(cor)[0]||'M');
+let tam=(meu&&tamsDe(x).includes(meu))?meu:(est0(cor)[0]||'M');
 if(x.so&&!est0(cor).includes(tam))tam=est0(cor)[0]||tam;
 const aval=(window.AVAL||[]).filter(a=>a.produto===x.id).sort((a,b)=>String(b.data||'').localeCompare(String(a.data||'')));
 const fotosDaCor=c=>{const f=[];if(x.cores[c][2])f.push(x.cores[c][2]);x.cores.forEach((k,i)=>{if(i!==c&&k[2])f.push(k[2])});(x.fotos||[]).forEach(u=>f.push(u));return [...new Set(f)]};
@@ -71,7 +71,7 @@ function render(){
    <p class="pp-preco">${x.de?`<s class="de">${brl(x.de)}</s>`:''}<span class="price">${brl(x.p)}</span>${x.de&&ate?`<small class="pp-ate">promoção até ${ate}</small>`:''}</p>
    <p class="pp-desc">${esc(x.d)}</p>
    <div class="pp-op"><span class="lbl">Cor: <b>${esc(x.cores[cor][0])}</b></span><div>${x.cores.map((c,i)=>`<button type="button" class="sw${x.so&&!(c[3]||[]).includes(tam)?' sem':''}" data-c="${i}" aria-pressed="${i===cor}" aria-label="${esc(c[0])}${x.so&&!(c[3]||[]).includes(tam)?' (sem o tamanho '+tam+')':''}" title="${esc(c[0])}${x.so&&!(c[3]||[]).includes(tam)?' · não tem no '+tam:''}"><i style="background:${esc(c[1])}"></i></button>`).join('')}</div></div>
-   <div class="pp-op"><span class="lbl">Tamanho: <b>${tam}</b>${meu?` <em class="pp-meu">seu tamanho: ${esc(meu)}</em>`:''}</span><div>${SIZES.map(z=>x.so&&!est0(cor).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est0(cor).includes(z)?'':' enc'}" data-s="${z}" aria-pressed="${z===tam}" aria-label="Tamanho ${z}${est0(cor).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
+   <div class="pp-op"><span class="lbl">Tamanho: <b>${tam}</b>${meu?` <em class="pp-meu">seu tamanho: ${esc(meu)}</em>`:''}</span><div>${tamsDe(x).map(z=>x.so&&!est0(cor).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est0(cor).includes(z)?'':' enc'}" data-s="${z}" aria-pressed="${z===tam}" aria-label="Tamanho ${z}${est0(cor).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
     <a href="#" class="pp-quiz" data-tamanho-quiz="produto">${meu?'Refazer o guia de tamanho':'Não sabe seu tamanho? Descubra em 1 minuto'}</a></div>
    <p class="hint pp-est${x.liq&&pronta()?' urg':''}">${x.so?(!pronta()?'<b>Indisponível</b> nessa cor e tamanho':x.liq?'<b>Liquida</b> · '+resta():'<b>Pronta entrega</b>'):pronta()?'<b>Pronta entrega</b>':'<b>Por encomenda</b> · chega em até 2 semanas'}</p>
    <div class="acts pp-acts" id="ppacts">${x.so&&!pronta()?'<span class="buy esg">Indisponível</span>':ON&&pronta()?'<a class="buy" id="ppwa" href="checkout.html">Comprar agora</a>':`<a class="buy wa" id="ppwa" href="${wa('Olá, Belle Usar! Quero '+(pronta()?'comprar':'encomendar')+': '+linha())}" target="_blank" rel="noopener">${pronta()?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.so&&!pronta()?'':'<button type="button" class="add" id="ppadd">+ Sacola</button>'}</div>
@@ -126,7 +126,7 @@ function liga(){
 }
 $('ppbar-add').onclick=e=>adiciona(e.currentTarget);
 $('ppbar-wa').onclick=e=>{if(ON&&pronta()){e.preventDefault();compraAgora('barra_fixa')}else ev('clique_comprar_whatsapp',{produto:x.id,local:'barra_fixa'})};
-document.addEventListener('bu:tamanho',e=>{meu=e.detail||'';if(SIZES.includes(meu)){if(x.so&&!est0(cor).includes(meu)){const k=x.cores.findIndex(c=>(c[3]||[]).includes(meu));if(k>=0){cor=k;tam=meu}}else tam=meu}render()});
+document.addEventListener('bu:tamanho',e=>{meu=e.detail||'';if(tamsDe(x).includes(meu)){if(x.so&&!est0(cor).includes(meu)){const k=x.cores.findIndex(c=>(c[3]||[]).includes(meu));if(k>=0){cor=k;tam=meu}}else tam=meu}render()});
 render();mostraSac();
 ev('viu_peca',{produto:x.id});
 const abreAval=()=>{if(location.hash==='#avaliar'){const d=$('avaliar');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),80)}}};abreAval();addEventListener('hashchange',abreAval);

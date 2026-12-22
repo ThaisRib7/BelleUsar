@@ -40,12 +40,12 @@
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/produtos.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
-<script src="js/dados.js?v=202612162240"></script>
+<script src="js/dados.js?v=202612212345"></script>
 <script src="js/tamanho.js?v=202612151200"></script>
 <script>
 BU.pronto(function(){
 const PHONE='5562992316145';
-const SIZES=['P','M','G','GG'];
+const SIZES=['P','M','G','GG','G1','G2','G3'],PLUS=['G1','G2','G3'],tamsDe=x=>SIZES.filter(z=>!PLUS.includes(z)||x.estoque.includes(z)); // plus size só aparece na peça que tem
 const ART={
 pij:'<path d="M30 14 L48 8 Q60 18 72 8 L90 14 L106 34 L94 42 L88 36 L88 62 L32 62 L32 36 L26 42 L14 34Z"/><path d="M48 8 Q60 18 72 8 L66 26 L60 18 L54 26Z" opacity=".6"/><circle cx="60" cy="36" r="2" fill="var(--card)"/><circle cx="60" cy="48" r="2" fill="var(--card)"/><path d="M30 68 L90 68 L96 104 L66 104 L60 84 L54 104 L24 104Z" opacity=".85"/>',
 pijl:'<path d="M34 8 L50 4 Q60 14 70 4 L86 8 L104 52 L94 56 L84 30 L84 52 L36 52 L36 30 L26 56 L16 52Z"/><path d="M50 4 Q60 14 70 4 L64 20 L60 14 L56 20Z" opacity=".6"/><path d="M38 58 L82 58 L86 116 L66 116 L60 76 L54 116 L34 116Z" opacity=".85"/>',
@@ -78,7 +78,7 @@ const $=id=>document.getElementById(id);
 
 function chips(){
   $('cats').innerHTML=cats.map(c=>`<button class="chip" type="button" data-cat="${c}" aria-pressed="${c===cat}">${c}</button>`).join('');
-  $('sizes').innerHTML=['Todos',...SIZES].map(s=>`<button class="chip" type="button" data-size="${s}" aria-pressed="${s===size}">${s}</button>`).join('');
+  $('sizes').innerHTML=['Todos',...SIZES.filter(z=>!PLUS.includes(z)||P.some(x=>x.estoque.includes(z)))].map(s=>`<button class="chip" type="button" data-size="${s}" aria-pressed="${s===size}">${s}</button>`).join('');
 }
 function resta(x,c,t){const n=Number((x.cores[c][4]||{})[t])||0;return n===1?`Última peça no ${t}!`:(n>1&&n<=3?`Restam só ${n} no ${t}`:'Pronta entrega · estoque limitado')}
 function line(x){const s=sel[x.id];return `${x.n} – tam. ${s.s}, cor ${x.cores[s.c][0]} (${brl(x.p)})${est(x).includes(s.s)?'':' – por encomenda'}`}
@@ -88,7 +88,7 @@ function card(x){
   const s=sel[x.id];const pronta=est(x).includes(s.s);
   return `<article class="card" id="p-${x.id}"><div class="art" data-zoom="${x.id}"><span class="tag${x.liq?' liq':(x.de?' promo':'')}">${x.liq?'Liquida -'+x.off+'%':(x.de?'-'+x.off+'%':(x.novo?'Novidade':x.c))}</span>${(x.cores[s.c][2]||x.foto)?`<img src="${x.cores[s.c][2]||x.foto}" alt="${x.n} – ${x.cores[s.c][0]}" loading="lazy"><span class="lens"></span><span class="lupa" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="#2e2a2b" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4M11 8v6M8 11h6"/></svg></span>`:`<svg viewBox="0 0 120 120" style="color:${x.cores[s.c][1]}" fill="currentColor" aria-hidden="true">${ART[x.k]}</svg>`}</div>
   <div class="body"><div class="top"><h3><a href="produto.html?p=${encodeURIComponent(x.id)}">${x.n}</a></h3>${estr(x)}<span class="price">${x.de?`<s class="de">${brl(x.de)}</s>`:''}${brl(x.p)}</span></div>
-  <div class="row"><span class="lbl">Tamanho</span>${SIZES.map(z=>x.so&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
+  <div class="row"><span class="lbl">Tamanho</span>${tamsDe(x).map(z=>x.so&&!est(x).includes(z)?`<button type="button" class="sz esg" disabled aria-label="Tamanho ${z} indisponível nesta cor">${z}</button>`:`<button type="button" class="sz${est(x).includes(z)?'':' enc'}" data-id="${x.id}" data-s="${z}" aria-pressed="${z===s.s}" aria-label="Tamanho ${z}${est(x).includes(z)?'':' por encomenda'}">${z}</button>`).join('')}</div>
   <div class="row"><span class="lbl">Cor: ${x.cores[s.c][0]}</span>${vis(x,s.c).map(i=>[x.cores[i],i]).map(([c,i])=>`<button type="button" class="sw${x.so&&!(c[3]||[]).includes(s.s)?' sem':''}" data-id="${x.id}" data-c="${i}" aria-pressed="${i===s.c}" aria-label="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' (sem o tamanho '+s.s+')':''}" title="${c[0]}${x.so&&!(c[3]||[]).includes(s.s)?' · não tem no '+s.s:''}"><i style="background:${c[1]}"></i></button>`).join('')}${x.cores.length>VIS?`<a class="sw-mais" href="produto.html?p=${encodeURIComponent(x.id)}" aria-label="Ver todas as ${x.cores.length} cores">+${x.cores.length-VIS+1}</a>`:''}</div>
   <p class="hint${x.liq&&pronta?' urg':''}">${pronta?(x.liq?resta(x,s.c,s.s):'Pronta entrega'):(x.so?'Indisponível nessa cor e tamanho':'Por encomenda, até 2 semanas')}</p>
   <div class="acts">${x.so&&!pronta?'<span class="buy esg">Indisponível</span>':(window.BU_FB||{}).checkoutUrl&&pronta?`<a class="buy" href="checkout.html" data-agora="${x.id}">Comprar agora</a>`:`<a class="buy" href="${wa('Olá, Belle Usar! Quero '+(pronta?'comprar':'encomendar')+': '+line(x))}" target="_blank" rel="noopener">${pronta?'Comprar no WhatsApp':'Encomendar no WhatsApp'}</a>`}${x.so&&!pronta?'':`<button type="button" class="add" data-add="${x.id}">+ Sacola</button>`}</div><a class="ver" href="produto.html?p=${encodeURIComponent(x.id)}">Ver detalhes, fotos e avaliações</a></div></article>`;

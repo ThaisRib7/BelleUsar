@@ -1,7 +1,7 @@
 /* Belle Usar — Vendas e Financeiro da Gestão.
    Tudo aqui é privado: coleções vendas, despesas e financeiro só são lidas pelas sócias (regras do banco).
    Custos e lucro NUNCA vão para publicado/site, que é o arquivo que o site mostra para todo mundo. */
-export const SIZES = ['P', 'M', 'G', 'GG'];
+export const SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
 export const c2 = v => Math.round((Number(v) || 0) * 100) / 100;
 export const PAGOS = ['pago', 'conferir_valor', 'enviado', 'entregue'];
 export const CATDESP = ['Anúncios', 'Embalagens', 'Compra de mercadoria', 'Transporte', 'Site e sistemas', 'Custos fixos', 'Impostos', 'Retirada das sócias', 'Outros'];
@@ -136,10 +136,12 @@ export function planilha({ linhas, despesas, r, estoque, periodo, precos = [] })
   const Vs = [['Data', 'Número', 'Canal', 'Pagamento', 'Situação', 'Itens', 'Peças', 'Produtos', 'Frete cobrado', 'Total', 'Custo', 'Taxa', 'Frete pago', 'Embalagem', 'Lucro'].map(t),
     ...V.map((l, i) => [br(l.data), l.numero, l.canal, l.metodo, l.entregue ? 'Entregue' : 'A entregar', l.itens.map(x => `${x.q}x ${x.nome} (${x.cor}, ${x.tam})`).join('; '), l.pecas, rs(l.produtos), rs(l.frete), { v: l.total, s: 'rs', f: `H${i + 2}+I${i + 2}` }, rs(l.custo), rs(l.taxa), rs(l.fretePago), rs(l.embalagem), { v: l.lucro, s: 'rs', f: `J${i + 2}-K${i + 2}-L${i + 2}-M${i + 2}-N${i + 2}` }])];
   const Ds = [['Data', 'Categoria', 'Descrição', 'Valor'].map(t), ...despesas.map(d => [br(d.data), d.categoria, d.descricao, rs(d.valor)])];
-  const Es = [['Peça', 'Cor', 'P', 'M', 'G', 'GG', 'Total', 'Custo unit.', 'Preço atual', 'Total a custo', 'Total a preço de venda', 'Fornecedor', 'Localização'].map(t),
-    ...estoque.map((e, i) => [e.nome, e.cor, ...SIZES.map(s => e.q[s] || 0), { v: e.total, f: `SUM(C${i + 2}:F${i + 2})` }, e.custo == null ? '' : rs(e.custo), rs(e.preco), { v: c2(e.total * (e.custo || 0)), s: 'rs', f: `G${i + 2}*N(H${i + 2})` }, { v: c2(e.total * e.preco), s: 'rs', f: `G${i + 2}*I${i + 2}` }, e.fornecedor, e.local])];
+  // colunas depois dos tamanhos mudam de letra conforme a quantidade de tamanhos
+  const cT = col(1 + SIZES.length), cTot = col(2 + SIZES.length), cCusto = col(3 + SIZES.length), cPreco = col(4 + SIZES.length);
+  const Es = [['Peça', 'Cor', ...SIZES, 'Total', 'Custo unit.', 'Preço atual', 'Total a custo', 'Total a preço de venda', 'Fornecedor', 'Localização'].map(t),
+    ...estoque.map((e, i) => [e.nome, e.cor, ...SIZES.map(s => e.q[s] || 0), { v: e.total, f: `SUM(C${i + 2}:${cT}${i + 2})` }, e.custo == null ? '' : rs(e.custo), rs(e.preco), { v: c2(e.total * (e.custo || 0)), s: 'rs', f: `${cTot}${i + 2}*N(${cCusto}${i + 2})` }, { v: c2(e.total * e.preco), s: 'rs', f: `${cTot}${i + 2}*${cPreco}${i + 2}` }, e.fornecedor, e.local])];
   const Ps = [['Peça', 'Custo', 'Preço atual', 'Preço mínimo', 'Preço sugerido', 'Sobra por peça', 'Margem', 'Markup'].map(t), ...precos.map((e, i) => { const x = e.x; return x ? [e.nome, rs(e.custo), rs(e.preco), rs(x.minimo), x.sugerido == null ? '' : rs(x.sugerido), rs(x.sobra), { v: x.margem, s: 'pc', f: `IF(C${i + 2}=0,0,F${i + 2}/C${i + 2})` }, x.markup == null ? '' : { v: c2(x.markup), f: `ROUND(C${i + 2}/B${i + 2},2)` }] : [e.nome, 'sem custo', rs(e.preco)]; })];
-  const F = [['Resumo', folha(Rs, [44, 22])], ['Vendas', folha(Vs, [12, 11, 13, 12, 12, 55, 8, 13, 13, 13, 13, 11, 12, 12, 13], 1)], ['Despesas', folha(Ds, [12, 24, 44, 14], 1)], ['Estoque', folha(Es, [36, 22, 6, 6, 6, 6, 8, 13, 13, 15, 22, 24, 26], 1)], ['Preços', folha(Ps, [36, 13, 13, 14, 15, 15, 10, 10], 1)]];
+  const F = [['Resumo', folha(Rs, [44, 22])], ['Vendas', folha(Vs, [12, 11, 13, 12, 12, 55, 8, 13, 13, 13, 13, 11, 12, 12, 13], 1)], ['Despesas', folha(Ds, [12, 24, 44, 14], 1)], ['Estoque', folha(Es, [36, 22, ...SIZES.map(() => 6), 8, 13, 13, 15, 22, 24, 26], 1)], ['Preços', folha(Ps, [36, 13, 13, 14, 15, 15, 10, 10], 1)]];
   const N = 'http://schemas.openxmlformats.org', H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>', o = 'application/vnd.openxmlformats-officedocument.spreadsheetml';
   const xf = (n, f, b) => `<xf numFmtId="${n}" fontId="${f}" fillId="${b || 0}" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1"/>`;
   return zip([['[Content_Types].xml', `${H}<Types xmlns="${N}/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="${o}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="${o}.styles+xml"/>${F.map((_, i) => `<Override PartName="/xl/worksheets/sheet${i + 1}.xml" ContentType="${o}.worksheet+xml"/>`).join('')}</Types>`],

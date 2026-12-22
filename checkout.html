@@ -22,7 +22,7 @@
 <script src="js/frete.js?v=202612151200"></script>
 <script src="js/produtos.js?v=202612151200"></script>
 <script src="js/firebase-config.js?v=202612151200"></script>
-<script src="js/dados.js?v=202612162240"></script>
+<script src="js/dados.js?v=202612212345"></script>
 <script>
 BU.pronto(function(){
 const PHONE='5562992316145';
@@ -68,7 +68,7 @@ let bag=lerSac();
 (function(){const s=q.get('sacola');if(!s)return;let L=[];
  try{const b=atob(s.replace(/-/g,'+').replace(/_/g,'/'));L=new TextDecoder().decode(Uint8Array.from(b,ch=>ch.charCodeAt(0))).split('|').map(x=>x.split('~'))}catch(_){L=[]}
  const PP=(typeof P!=='undefined'?P:window.P)||[];const nova=[];
- L.slice(0,20).forEach(([id,cor,tam,qq])=>{const x=PP.find(p=>p.id===id);if(!x||!['P','M','G','GG'].includes(tam))return;const c=x.cores.find(k=>k[0]===cor);if(!c||!(c[3]||[]).includes(tam))return;
+ L.slice(0,20).forEach(([id,cor,tam,qq])=>{const x=PP.find(p=>p.id===id);if(!x||!['P','M','G','GG','G1','G2','G3'].includes(tam))return;const c=x.cores.find(k=>k[0]===cor);if(!c||!(c[3]||[]).includes(tam))return;
   const n=Math.max(1,Math.min(5,parseInt(qq)||1));for(let i=0;i<n;i++)nova.push({t:`${x.n} – tam. ${tam}, cor ${c[0]} (${brl(x.p)})`,p:x.p,id:x.id,cor:c[0],tam,e:0})});
  if(nova.length){bag=nova;gravaSac(bag);if(typeof ev==='function')ev('sacola_whatsapp',{pecas:nova.length})}
  try{history.replaceState(null,'',location.pathname+'?origem=whatsapp')}catch(_){}})();

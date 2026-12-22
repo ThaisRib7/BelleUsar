@@ -77,7 +77,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 .knf{margin:8px 0;border-top:1px dashed var(--rose);padding-top:6px}.knf summary{cursor:pointer;font-weight:600}.knf h4{margin:10px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}.knf dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:0;font-size:13.5px}.knf dt{color:var(--mute)}.knf dd{margin:0}.knf-t{width:100%;font-size:13px;border-collapse:collapse}.knf-t td,.knf-t th{padding:3px 4px;border-bottom:1px solid var(--soft);text-align:left}.knf-t td:nth-child(n+2),.knf-t th:nth-child(n+2){text-align:right;white-space:nowrap}
 .estq{border-collapse:collapse;width:100%}.estq th,.estq td{padding:4px 6px;border-bottom:1px solid var(--soft);text-align:left}.estq input{width:64px;padding:4px 6px}
 .recorte{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}.rec-bola{width:110px;height:110px;border-radius:50%;border:1px solid #0003;cursor:grab;touch-action:none;flex:none}.rec-mini{display:inline-block;flex:0 0 36px!important;width:36px!important;height:36px;border-radius:50%;border:1px solid #0002}
-.tams.qtd{display:flex;flex-wrap:wrap;gap:8px 14px}.tams.qtd label{display:flex;align-items:center;gap:6px;color:var(--ink)}.tams.qtd input{width:70px}
+.tams.qtd{display:flex;flex-wrap:wrap;gap:8px 14px}.tams.qtd label{display:flex;align-items:center;gap:6px;color:var(--ink)}.tams.qtd input{width:70px}.tams.qtd .plus{flex:1 0 100%;font-size:14px;color:var(--mute,#7a5a62)}
 .passos{display:flex;gap:6px;margin:14px 0 6px;padding:0;list-style:none}.passos li{flex:1}.passos button{width:100%;border:0;border-top:4px solid var(--rose);border-radius:0;background:none;padding:6px 2px;font-size:13px;color:var(--mute);text-align:left}.passos button[aria-current]{border-color:var(--deep);color:var(--ink);font-weight:600}.passos .feito{border-color:var(--ok)}
 .passo h3{margin:10px 0 2px;font-size:20px}
 .conta{width:100%;margin:4px 0 10px}.conta td{padding:7px 8px}.conta .sug td{background:var(--pink);font-weight:600;font-size:17px}
@@ -95,7 +95,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 4</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 5</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -108,13 +108,13 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-import { criaVendas, baixadoDoPedido } from './js/gestao-vendas.js?v=202612212330';
+import { criaVendas, baixadoDoPedido } from './js/gestao-vendas.js?v=202612212345';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const brl = v => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 const slug = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const SIZES = ['P', 'M', 'G', 'GG'];
+const SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3'];
 const CATS = ['Pijamas', 'Babydolls', 'Camisolas', 'Lingerie', 'Outros'];
 const REG = { local: 'Goiânia e região', go: 'Interior de Goiás', co: 'Centro-Oeste e DF', se: 'Sudeste', su: 'Sul', ne: 'Nordeste', no: 'Norte' };
 const LINKS = [['liquida', 'Liquida'], ['promocoes', 'Promoções'], ['catalogo', 'Catálogo'], ['pagamento', 'Pagamento e entrega'], ['frete', 'Calcular frete'], ['tamanhos', 'Guia de tamanhos'], ['quem-somos', 'Quem somos'], ['cadastro', 'Cadastre-se'], ['whatsapp', 'WhatsApp']];
@@ -318,7 +318,7 @@ function editaPeca(i) {
     p.cores.forEach((c, k) => {
       const d = document.createElement('div'); d.className = 'cor';
       d.innerHTML = `<div class="row"><div style="flex:1 1 200px"><label>Nome da cor ou estampa</label><input data-cn value="${esc(c[0])}" placeholder="ex.: Rosa, Floral azul"></div><div class="fix"><label>Bolinha no site</label><select data-md style="width:auto"><option value="cor">Cor</option><option value="est" ${/^est:/.test(c[1] || '') ? 'selected' : ''}>Estampa (recorte da foto)</option></select></div><div class="fix" data-tomw><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
-      <label>Quantidade em estoque <span class="mute">(0 ou vazio = não tem nessa cor)</span></label><div class="tams qtd">${SIZES.map(t => `<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
+      <label>Quantidade em estoque <span class="mute">(0 ou vazio = não tem nessa cor)</span></label><div class="tams qtd">${SIZES.map(t => `${t === 'G1' ? '<span class="plus">Plus size</span>' : ''}<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
       // bolinha com recorte da estampa: guarda só a posição e o zoom (est:x:y:zoom); o site monta a imagem a partir da foto da cor
       const rec = document.createElement('div'); rec.className = 'recorte';
       rec.innerHTML = `<div class="rec-bola" title="Arraste para escolher o pedaço da estampa"></div><div><div class="mute">Arraste dentro da bolinha para escolher o pedaço da estampa. Zoom:</div><input type="range" min="120" max="1000" step="10" data-zm><div class="row" style="justify-content:flex-start;gap:10px;margin-top:4px"><span class="mute">Assim fica no site:</span><span class="rec-mini"></span></div><div class="mute rec-msg"></div></div>`;
