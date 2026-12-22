@@ -88,7 +88,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 1</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 2</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -101,7 +101,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-import { criaVendas } from './js/gestao-vendas.js?v=202612212230';
+import { criaVendas } from './js/gestao-vendas.js?v=202612212240';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

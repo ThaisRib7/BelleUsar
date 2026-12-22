@@ -76,4 +76,6 @@ A coexistência só pode ser ativada por parceira oficial da Meta. `functions/yc
 
 ## Vendas e financeiro
 
+O Financeiro também guarda custos fixos e calcula preço mínimo, sugerido, margem e markup por peça (`precifica`).
+
 Abas **Vendas** e **Financeiro** da Gestão (`js/gestao-vendas.js`). Venda paga no site baixa o estoque no pagamento; venda feita fora do site é anotada na aba Vendas e baixa o estoque ao salvar. Nos dois casos o número anunciado acompanha, e "Entregue" nunca desconta duas vezes (`estoqueBaixado`). Coleções `vendas`, `despesas` e `financeiro/config` (custos, fornecedores e taxas): só as sócias leem. Custos nunca vão para `publicado/site`.
