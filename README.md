@@ -73,3 +73,7 @@ O token do Mercado Pago fica só no Secret Manager do Google Cloud (segredo `mp-
 ### Ligação pela YCloud (número da loja com o app)
 
 A coexistência só pode ser ativada por parceira oficial da Meta. `functions/ycloud.js` (função `whatsappYcloud`) usa o mesmo bot, recebendo e enviando pela YCloud. Instalação: `bash tools/instala-ycloud.sh <números de teste>` no Cloud Shell. O bot só responde aos números informados; `todos` libera para as clientes, e sem número informado ele não responde a ninguém. Chaves só no Secret Manager (`yc-api-key`, `yc-webhook-secret`).
+
+## Vendas e financeiro
+
+Abas **Vendas** e **Financeiro** da Gestão (`js/gestao-vendas.js`). Venda paga no site baixa o estoque no pagamento; venda feita fora do site é anotada na aba Vendas e baixa o estoque ao salvar. Nos dois casos o número anunciado acompanha, e "Entregue" nunca desconta duas vezes (`estoqueBaixado`). Coleções `vendas`, `despesas` e `financeiro/config` (custos, fornecedores e taxas): só as sócias leem. Custos nunca vão para `publicado/site`.

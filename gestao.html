@@ -88,7 +88,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 16/12 · 4</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 1</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -98,8 +98,10 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
+
+import { criaVendas } from './js/gestao-vendas.js?v=202612212230';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -131,7 +133,7 @@ onAuthStateChanged(auth, async u => {
     $('#loginMsg').textContent = e.code === 'permission-denied' ? `A conta ${u.email} não tem acesso. Peça para uma sócia liberar em Configurações.` : 'Erro ao carregar: ' + (e.code || e.message);
     return;
   }
-  $('#login').hidden = true; $('#app').hidden = false; $('#quem').textContent = u.email; desenhaAbas(); mostra(); vigiaPedidos();
+  $('#login').hidden = true; $('#app').hidden = false; $('#quem').textContent = u.email; desenhaAbas(); mostra(); vigiaPedidos(); VD.sincroniza().catch(e => console.warn('sincroniza', e.code));
 });
 
 async function carregar() {
@@ -162,13 +164,13 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['liquida', 'Liquida'], ['pedidos', 'Pedidos'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['liquida', 'Liquida'], ['pedidos', 'Pedidos'], ['vendas', 'Vendas'], ['financeiro', 'Financeiro'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
   if (typeof contaPed === 'function' && PED.length) contaPed();
 }
-function mostra() { ({ indicadores, pecas, estoque, pedidos, promocoes, liquida, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ vendas: () => VD.vendas(), financeiro: () => VD.financeiro(), indicadores, pecas, estoque, pedidos, promocoes, liquida, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file, max = 2000) {
@@ -217,7 +219,7 @@ function pecas() {
   $('#nova').onclick = () => editaPeca(-1);
   $('#lista').onclick = e => {
     const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-    if (d.ed) editaPeca(+d.ed);
+    if (d.ed) lerEstoque().catch(() => { }).finally(() => editaPeca(+d.ed)); // quantidade fresca: uma venda recente não é desfeita ao salvar a peça
     else if (d.up && +d.up > 0) { const i = +d.up;[L[i - 1], L[i]] = [L[i], L[i - 1]]; }
     else if (d.dn && +d.dn < L.length - 1) { const i = +d.dn;[L[i + 1], L[i]] = [L[i], L[i + 1]]; }
     else if (d.at) L[+d.at].ativo = L[+d.at].ativo === false;
@@ -232,6 +234,8 @@ function editaPeca(i) {
   <label>Nome</label><input id="fn" value="${esc(p.n)}">
   <div class="row"><div><label>Categoria</label><select id="fc">${CATS.concat(CATS.includes(p.c) ? [] : [p.c]).map(c => `<option ${c === p.c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
   <div><label>Preço (R$)</label><input id="fp" type="number" step="0.01" min="0" value="${p.p}"></div></div>
+  <div class="card" style="background:var(--bg);margin:12px 0 4px"><b>Só para a administração</b> <span class="mute">não aparece no site</span>
+   <div class="row"><div style="flex:1 1 110px"><label for="fcusto">Custo por peça (R$)</label><input id="fcusto" type="number" step="0.01" min="0" disabled></div><div style="flex:2 1 170px"><label for="fforn">Fornecedor</label><input id="fforn" maxlength="80" list="fornL" autocomplete="off" disabled><datalist id="fornL"></datalist></div><div style="flex:2 1 170px"><label for="floc">Localização do fornecedor</label><input id="floc" maxlength="120" placeholder="cidade, endereço ou loja" disabled></div></div><div class="mute" id="fpriv" role="status">Carregando…</div></div>
   <label>Descrição</label><textarea id="fd">${esc(p.d)}</textarea>
   <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
   <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
@@ -243,6 +247,11 @@ function editaPeca(i) {
   <div class="row" id="extras" style="justify-content:flex-start"></div><input type="file" accept="image/*" multiple id="maisfotos"><div class="mute" id="mfmsg"></div>
   <div class="row" style="margin-top:16px">${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="pri fix" data-ok>Salvar peça</button></div><p class="erro" id="ferr"></p></div>`;
   document.body.appendChild(m);
+  // custo e fornecedor: lidos e gravados à parte, nunca entram em D (que vira o catálogo público)
+  let priv = null; const pv = s => m.querySelector(s), ganho = () => { const c = pv('#fcusto').value, v = parseFloat(pv('#fpr').value) || parseFloat(pv('#fp').value) || 0; pv('#fpriv').textContent = c === '' ? '' : `Ganho por peça no preço atual: ${brl(v - parseFloat(c))}`; };
+  VD.privado(p.id).then(x => { priv = x; pv('#fcusto').value = x.custo ?? ''; pv('#fforn').value = x.nome || ''; pv('#floc').value = x.local || ''; pv('#fornL').innerHTML = Object.keys(x.nomes).map(n => `<option value="${esc(n)}">`).join(''); ['#fcusto', '#fforn', '#floc'].forEach(s => pv(s).disabled = false); ganho(); }).catch(() => { pv('#fpriv').textContent = 'Não foi possível carregar o custo agora. Feche e abra a peça de novo para editar.'; });
+  ['#fcusto', '#fp', '#fpr'].forEach(s => pv(s).addEventListener('input', () => { if (priv) ganho(); }));
+  pv('#fforn').onchange = e => { const l = priv && priv.nomes[e.target.value]; if (l && !pv('#floc').value) pv('#floc').value = l; };
   // quantidades por cor (índice da cor → { P, M, G, GG }), vindas da coleção estoque
   const q = p.cores.map(c => { const e = ((ESTQ[p.id] || {}).cores || {})[c[0] || 'Única']; return e ? { ...e } : null; });
   const desenhaCores = () => {
@@ -286,7 +295,7 @@ function editaPeca(i) {
     else if (e.target.closest('[data-ok]')) {
       p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
       p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked; if (m.querySelector('#fse').checked) p.soEstoque = true; else delete p.soEstoque;
-      if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; delete p.promoAte; } else delete p.liquida;
+      if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; } else delete p.liquida; // a data de validade preenchida continua valendo
       p.cores = p.cores.map(c => [(c[0] || '').trim() || 'Única', c[1], c[2], c[3] || []]);
       nomesUnicos(p); // cada estampa com nome próprio, para o estoque de uma não sobrescrever o da outra
       if (!p.n) { m.querySelector('#ferr').textContent = 'Dê um nome à peça.'; return; }
@@ -294,11 +303,11 @@ function editaPeca(i) {
       // grava as quantidades (se alguma cor tiver quantidade) antes de fechar; o site é atualizado ao Publicar
       const cores = {}; p.cores.forEach((c, k) => { if (q[k]) cores[c[0]] = Object.fromEntries(SIZES.map(t => [t, Number(q[k][t]) || 0])); });
       const okb = m.querySelector('[data-ok]'), fim = () => { if (novo) D.produtos.unshift(p); else D.produtos[i] = p; m.remove(); marca(); pecas(); const pm = $('#pubMsg'); if (pm) pm.textContent = 'Peça salva' + (Object.keys(cores).length ? ' com o estoque' : '') + '. Clique em Publicar para o site mostrar.'; };
-      if (!Object.keys(cores).length) { fim(); return; }
       okb.disabled = true; okb.textContent = 'Salvando…'; m.querySelector('#ferr').textContent = '';
-      setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() })
-        .then(() => { ESTQ[p.id] = { cores }; fim(); })
-        .catch(err => { okb.disabled = false; okb.textContent = 'Salvar peça'; m.querySelector('#ferr').textContent = 'Não salvou o estoque (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; m.querySelector('#ferr').scrollIntoView({ block: 'center' }); });
+      Promise.resolve(priv ? VD.gravaPrivado(p.id, { custo: pv('#fcusto').value, nome: pv('#fforn').value, local: pv('#floc').value }) : null)
+        .then(() => Object.keys(cores).length ? setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() }).then(() => { ESTQ[p.id] = { cores }; }) : null)
+        .then(fim)
+        .catch(err => { okb.disabled = false; okb.textContent = 'Salvar peça'; m.querySelector('#ferr').textContent = 'Não salvou (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; m.querySelector('#ferr').scrollIntoView({ block: 'center' }); });
     }
   };
 }
@@ -526,6 +535,11 @@ async function estoque() {
   };
 }
 
+// ---------- vendas e financeiro (js/gestao-vendas.js) ----------
+const VD = criaVendas({ db, fs: { doc, collection, getDoc, getDocs, query, where, runTransaction, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp }, $, esc, brl, emPromo: p => emPromo(p), lerEstoque, D: () => D, usuario: () => usuario.email,
+  // o banco já foi atualizado: aplica o mesmo na tela e na cópia "publicada", sem marcar como alteração pendente
+  atualizaLocal: f => { f(D); if (salvo) { const S = JSON.parse(salvo); f(S); salvo = JSON.stringify(S); } marca(); } });
+
 // ---------- pedidos do site (Mercado Pago): quadro ao vivo ----------
 const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', expirado: 'Expirado (não pago em 3 dias)', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };
 const COLS = [['aguarda', 'Aguardando pagamento', ['aguardando_pagamento', 'em_analise']], ['separar', 'A separar', ['pago', 'conferir_valor']], ['rota', 'Em rota / retirada', ['enviado']], ['entregue', 'Entregues', ['entregue']]];
@@ -547,7 +561,8 @@ function vigiaPedidos() {
   pararPed = onSnapshot(query(collection(db, 'pedidos'), orderBy('criadoEm', 'desc'), limit(300)), s => {
     PED = s.docs.map(d => ({ id: d.id, ...d.data() }));
     const pagos = new Set(PED.filter(x => ['pago', 'conferir_valor'].includes(x.status)).map(x => x.id));
-    if (vistos) PED.filter(x => pagos.has(x.id) && !vistos.has(x.id)).forEach(avisaNovo);
+    const novos = vistos ? PED.filter(x => pagos.has(x.id) && !vistos.has(x.id)) : [];
+    novos.forEach(avisaNovo); if (novos.length) VD.sincroniza().catch(() => { }); // o número anunciado acompanha a venda
     vistos = new Set([...(vistos || []), ...pagos]);
     // pedidos não pagos em 3 dias saem do quadro sozinhos (o link de pagamento já expirou em 48 h; se o Mercado Pago aprovar depois, o aviso traz o pedido de volta)
     const lim = Date.now() - 3 * 864e5;
@@ -614,7 +629,7 @@ async function move(id, para) {
   const x = PED.find(k => k.id === id); if (!x) return;
   const up = { status: para, atualizadoEm: serverTimestamp() };
   if (para === 'enviado') { up.enviadoEm = serverTimestamp(); const r = $(`[data-r="${id}"]`); if (r && r.value.trim()) up.rastreio = r.value.trim().slice(0, 40); }
-  if (para === 'entregue') up.entregueEm = serverTimestamp();
+  if (para === 'entregue') return VD.entrega(x);
   await updateDoc(doc(db, 'pedidos', id), up);
 }
 async function pedidos() {
