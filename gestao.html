@@ -95,7 +95,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 3</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 4</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -108,7 +108,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-import { criaVendas } from './js/gestao-vendas.js?v=202612212300';
+import { criaVendas, baixadoDoPedido } from './js/gestao-vendas.js?v=202612212330';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -672,21 +672,21 @@ function cartao(x, col) {
   const metodo = x.metodo === 'bank_transfer' ? 'Pix' : x.metodo === 'credit_card' ? 'Cartão' + (x.parcelas > 1 ? ' ' + x.parcelas + 'x' : '') : (x.metodo || '');
   const linkAcomp = `https://belleusar.com.br/checkout.html?r=acompanhar&p=${x.id}`;
   const msgRota = retira(x) ? `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar está pronto para retirada. Qual o melhor horário para você? Acompanhe aqui: ${linkAcomp}` : `Oi, ${String(c.nome || '').split(' ')[0]}! Seu pedido ${x.numero} da Belle Usar saiu para entrega (${x.frete && x.frete.nome})${x.rastreio ? '. Rastreio: ' + x.rastreio : ''}. Acompanhe aqui: ${linkAcomp} Obrigada pela compra! 💗`;
-  if (col === 'aguarda') return `<article class="kc" data-id="${x.id}"><div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div><ul class="ki">${(x.itens || []).map(i => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div>${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</div></li>`).join('')}</ul><p class="mute">${esc(c.nome)} · ${esc(ST[x.status] || x.status)}. Vai sozinho para "A separar" quando o pagamento for aprovado.</p></article>`;
+  if (col === 'aguarda') return `<article class="kc" data-id="${x.id}"><div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div><ul class="ki">${(x.itens || []).map(i => `<li>${fotoItem(i) ? `<img class="kf" src="${esc(fotoSrc(fotoItem(i)))}" alt="" loading="lazy">` : '<span class="kf"></span>'}<div>${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b>${i.q > 1 ? ' ×' + i.q : ''}</div></li>`).join('')}</ul><p class="mute">${esc(c.nome)} · ${esc(ST[x.status] || x.status)}. Vai sozinho para "A separar" quando o pagamento for aprovado.</p><div class="ka"><button class="peq perigo" data-exc="${x.id}">Excluir pedido</button></div></article>`;
   return `<article class="kc${x.status === 'conferir_valor' ? ' alerta' : ''}" draggable="true" data-id="${x.id}">
    <div class="row"><b>${esc(x.numero)}</b><span class="mute">${quando(x.pagoEm || x.criadoEm)}</span><b class="fix">${brlG(x.total)}</b></div>
-   ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}${x.faltouEstoque ? `<p class="bad">Estoque insuficiente na hora do pagamento: ${esc(x.faltouEstoque)}. Confira antes de separar e combine com a cliente.</p>` : ''}
+   ${x.status === 'conferir_valor' ? '<p class="bad">Valor pago diferente do pedido: confira no Mercado Pago antes de enviar.</p>' : ''}${x.excluido ? '<p class="bad">Vocês tinham excluído este pedido, mas a cliente pagou depois. Separe a peça ou devolva o valor.</p>' : ''}${x.faltouEstoque ? `<p class="bad">Estoque insuficiente na hora do pagamento: ${esc(x.faltouEstoque)}. Confira antes de separar e combine com a cliente.</p>` : ''}
    <ul class="ki">${itens}</ul>
    <p><b>${esc(c.nome)}</b> · <a href="${waCli(x, `Oi, ${String(c.nome || '').split(' ')[0]}! Aqui é da Belle Usar, sobre o seu pedido ${x.numero}.`)}" target="_blank" rel="noopener">WhatsApp</a></p>
    <p class="mute">${e ? `${esc(e.cidade)}/${esc(e.uf)} · ${esc(x.frete && x.frete.nome)}` : '<b>Retirada combinada</b>'} · ${esc(metodo)}${x.rastreio ? ' · rastreio ' + esc(x.rastreio) : ''}</p>
    ${blocoNF(x, col === 'separar')}
-   <div class="ka">${col === 'separar' ? `<button class="peq" data-nf="${x.id}">Copiar dados p/ NF</button>${e ? `<button class="peq" data-copia="${x.id}">Copiar etiqueta</button>` : ''}${e ? `<input placeholder="Rastreio (opcional)" data-r="${x.id}" maxlength="40">` : ''}<button class="peq pri" data-mv="${x.id}" data-para="enviado" ${pronto ? '' : 'title="Marque as peças separadas"'}>${retira(x) ? 'Pronto p/ retirada →' : 'Saiu para entrega →'}</button>`
-      : col === 'rota' ? `<a class="peq btn" href="${waCli(x, msgRota)}" target="_blank" rel="noopener">Avisar cliente</a><button class="peq" data-nf="${x.id}">Copiar dados p/ NF</button><button class="peq" data-mv="${x.id}" data-para="pago">← Voltar</button><button class="peq pri" data-mv="${x.id}" data-para="entregue">Entregue ✓</button>`
+   <div class="ka">${col === 'separar' ? `<button class="peq" data-nf="${x.id}">Copiar dados p/ NF</button>${e ? `<button class="peq" data-copia="${x.id}">Copiar etiqueta</button>` : ''}${e ? `<input placeholder="Rastreio (opcional)" data-r="${x.id}" maxlength="40">` : ''}<button class="peq pri" data-mv="${x.id}" data-para="enviado" ${pronto ? '' : 'title="Marque as peças separadas"'}>${retira(x) ? 'Pronto p/ retirada →' : 'Saiu para entrega →'}</button><button class="peq perigo" data-exc="${x.id}">Excluir pedido</button>`
+      : col === 'rota' ? `<a class="peq btn" href="${waCli(x, msgRota)}" target="_blank" rel="noopener">Avisar cliente</a><button class="peq" data-nf="${x.id}">Copiar dados p/ NF</button><button class="peq" data-mv="${x.id}" data-para="pago">← Voltar</button><button class="peq pri" data-mv="${x.id}" data-para="entregue">Entregue ✓</button><button class="peq perigo" data-exc="${x.id}">Excluir pedido</button>`
       : `<a class="peq btn" href="${waCli(x, `Oi, ${String(c.nome || '').split(' ')[0]}! Gostou da sua peça da Belle Usar? Se puder, deixe sua avaliação aqui: https://belleusar.com.br/produto.html?p=${encodeURIComponent((x.itens || [{}])[0].id || '')}#avaliar 💗`)}" target="_blank" rel="noopener">Pedir avaliação</a><button class="peq" data-mv="${x.id}" data-para="enviado">← Voltar</button>`}</div></article>`;
 }
 function desenhaPed() {
   const M = $('#main'); if (!$('#kb')) return;
-  const tem = st => PED.filter(x => st.includes(x.status));
+  const tem = st => PED.filter(x => st.includes(x.status) && !(x.excluido && COLS[0][2].includes(x.status)));
   $('#kb').innerHTML = COLS.map(([k, t, st]) => { const L = k === 'entregue' ? tem(st).slice(0, 30) : tem(st); return `<section class="kcol${k === 'aguarda' ? ' esp' : ''}" data-col="${k}"><h3>${t} <span>${tem(st).length}</span></h3>${L.map(x => cartao(x, k)).join('') || '<p class="mute">Nada aqui.</p>'}</section>`; }).join('');
   $('#ag').innerHTML = '';
 }
@@ -697,6 +697,27 @@ async function move(id, para) {
   if (para === 'entregue') return VD.entrega(x);
   await updateDoc(doc(db, 'pedidos', id), up);
 }
+// excluir pedido: sempre pergunta antes e diz o que vai acontecer com o estoque e com o dinheiro
+function excluiPed(x) {
+  const volta = baixadoDoPedido(x), pago = ['pago', 'conferir_valor', 'enviado'].includes(x.status), c = x.cliente || {}, m = document.createElement('div');
+  m.className = 'modal';
+  m.innerHTML = `<div class="card" role="alertdialog" aria-modal="true" aria-labelledby="xt" style="width:min(460px,100%)"><h3 id="xt">Tem certeza que quer excluir?</h3>
+   <p><b>Pedido ${esc(x.numero)}</b> · ${esc(c.nome)} · ${brlG(x.total)}<br><span class="mute">${esc(ST[x.status] || x.status)}</span></p>
+   <ul>${(x.itens || []).map(i => `<li>${i.q || 1} × ${esc(i.nome)} · ${esc(i.cor)} · <b>${esc(i.tam)}</b></li>`).join('')}</ul>
+   ${volta.length ? `<label style="color:var(--ink)"><input type="checkbox" id="xdev" checked> Devolver ao estoque e ao site: ${volta.map(i => `${i.q} × ${esc(i.nome)} ${esc(i.tam)}`).join(', ')}</label><p class="mute">Desmarque se a peça não está mais com vocês.</p>`
+     : `<p class="mute">${x.estoqueBaixado ? 'Este pedido foi pago quando a peça já estava zerada, então não há o que devolver ao estoque.' : 'Este pedido ainda não tinha tirado nada do estoque. A peça continua disponível no site e a quantidade não muda.'}</p>`}
+   ${pago ? '<p style="color:var(--bad);font-weight:600">Excluir aqui não devolve o dinheiro. Se a cliente pagou, faça o reembolso no Mercado Pago.</p>' : '<p class="mute">Se a cliente ainda pagar pelo link, o pedido volta sozinho para "A separar".</p>'}
+   <p id="xerr" role="alert" style="color:var(--bad)"></p>
+   <div class="row"><button class="fix" id="xnao">Não, manter</button><span></span><button class="fix perigo" id="xsim">Sim, excluir</button></div></div>`;
+  document.body.appendChild(m); m.querySelector('#xnao').focus();
+  const fecha = () => { m.remove(); document.removeEventListener('keydown', esq); }, esq = e => { if (e.key === 'Escape') fecha(); };
+  document.addEventListener('keydown', esq);
+  m.querySelector('#xnao').onclick = fecha;
+  m.querySelector('#xsim').onclick = async e => {
+    const b = e.target, dev = m.querySelector('#xdev'); b.disabled = true; b.textContent = 'Excluindo…';
+    try { await VD.excluiPedido(x, !!(dev && dev.checked)); fecha(); } catch (err) { m.querySelector('#xerr').textContent = VD.erroTxt(err); b.disabled = false; b.textContent = 'Sim, excluir'; }
+  };
+}
 async function pedidos() {
   const M = $('#main');
   M.innerHTML = `<div class="row"><h2>Pedidos do site</h2><span class="mute">Atualiza sozinho: quando o pagamento é aprovado, o pedido passa para "A separar". Role para o lado para ver todas as colunas.</span>${window.Notification && Notification.permission !== 'granted' ? '<button class="peq fix" id="alertas">Ativar alerta de novo pedido</button>' : ''}</div>
@@ -705,7 +726,8 @@ async function pedidos() {
   vigiaPedidos(); desenhaPed();
   const kb = $('#kb');
   kb.onclick = async e => {
-    const b = e.target.closest('[data-mv],[data-copia],[data-esg],[data-nf]'); if (!b) return;
+    const b = e.target.closest('[data-mv],[data-copia],[data-esg],[data-nf],[data-exc]'); if (!b) return;
+    if (b.dataset.exc) return excluiPed(PED.find(k => k.id === b.dataset.exc));
     if (b.dataset.mv) { b.disabled = true; await move(b.dataset.mv, b.dataset.para); return; }
     if (b.dataset.copia) { const x = PED.find(k => k.id === b.dataset.copia), en = x.endereco, c = x.cliente || {}; await navigator.clipboard.writeText(`DESTINATÁRIO\n${c.nome}\n${en.rua}, ${en.numero}${en.complemento ? ' – ' + en.complemento : ''}\n${en.bairro} – ${en.cidade}/${en.uf}\nCEP ${fmtCepG(en.cep)}\nTel. ${c.whatsapp}\n\nREMETENTE\nBelle Usar\nGoiânia/GO – CEP 74485-070\nPedido ${x.numero}`); b.textContent = 'Copiado ✓'; return; }
     if (b.dataset.nf) { await navigator.clipboard.writeText(textoNF(PED.find(k => k.id === b.dataset.nf))); b.textContent = 'Copiado ✓'; return; }

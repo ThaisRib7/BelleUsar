@@ -87,6 +87,17 @@ export function mexeEstoque(est, itens, sinal) {
   return { falta, baixas };
 }
 
+// o que o pedido do site realmente tirou do estoque (se faltou peça na hora, tirou menos do que a quantidade pedida)
+export function baixadoDoPedido(x) {
+  if (!x.estoqueBaixado) return [];
+  const f = String(x.faltouEstoque || '');
+  return (x.itens || []).map(i => {
+    const q = i.q || 1, a = `${i.nome} ${i.cor} ${i.tam} (tinha `, k = f.indexOf(a);
+    if (f.includes(`${i.nome} · ${i.cor} · ${i.tam}:`)) return { ...i, q: 0 };
+    return { ...i, q: k < 0 ? q : Math.min(q, Math.max(0, parseInt(f.slice(k + a.length)) || 0)) };
+  }).filter(i => i.q > 0);
+}
+
 // ---------- planilha .xlsx (sem biblioteca externa) ----------
 const X = t => String(t ?? '').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const col = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
@@ -180,6 +191,12 @@ export function criaVendas(k) {
     await comEstoque((x.itens || []).map(i => ({ ...i, q: i.q || 1 })), -1, (t, m) => { feito = true; t.update(r, { ...base, estoqueBaixado: true, ...(m.falta.length ? { faltouEstoque: m.falta.join('; ') } : {}) }); },
       async t => (await t.get(r)).data().estoqueBaixado ? null : { aceitaFalta: true });
     if (!feito) await updateDoc(r, base);
+  }
+  // tira o pedido do quadro. O registro fica guardado: se a cliente ainda pagar pelo link, o aviso do Mercado Pago traz o pedido de volta
+  async function excluiPedido(x, devolve) {
+    const r = doc(db, 'pedidos', x.id), lista = devolve ? baixadoDoPedido(x) : [];
+    await comEstoque(lista, 1, t => t.update(r, { status: 'cancelado', excluido: true, statusAntes: x.status, excluidoEm: serverTimestamp(), excluidoPor: k.usuario(), atualizadoEm: serverTimestamp(), ...(devolve && x.estoqueBaixado ? { estoqueBaixado: false, faltouEstoque: '' } : {}) }),
+      async t => { const s = await t.get(r), a = s.exists() ? s.data() : null; if (!a || a.status !== x.status || !!a.estoqueBaixado !== !!x.estoqueBaixado) throw Object.assign(new Error('Este pedido acabou de mudar de situação. Feche e confira de novo antes de excluir.'), { humano: true }); return {}; });
   }
   async function lerFin() { const s = await getDoc(doc(db, 'financeiro', 'config')); if (s.exists()) FIN = { custos: {}, taxas: {}, embalagem: 0, fornecedores: {}, fixos: [], precos: {}, ...s.data() }; return FIN; }
   // custo e fornecedor da peça: ficam só em financeiro/config, nunca no catálogo que o site lê
@@ -307,5 +324,5 @@ export function criaVendas(k) {
     $('#dok').onclick = async () => { const v = num($('#dv').value); if (!v || !$('#dd').value) { $('#dm').textContent = 'Informe a data e o valor.'; return; } $('#dok').disabled = true; try { await addDoc(collection(db, 'despesas'), { data: $('#dd').value, categoria: $('#dc').value, descricao: $('#dn').value.trim().slice(0, 120), valor: v, criadoEm: serverTimestamp(), por: k.usuario() }); financeiro(); } catch (e) { $('#dm').textContent = erroTxt(e); $('#dok').disabled = false; } };
     if ($('#dl')) $('#dl').onclick = async e => { const b = e.target.closest('[data-dx]'); if (!b || !confirma(b, 'Confirmar')) return; await deleteDoc(doc(db, 'despesas', b.dataset.dx)); financeiro(); };
   }
-  return { vendas, financeiro, entrega, sincroniza, privado, gravaPrivado, conta };
+  return { vendas, financeiro, entrega, excluiPedido, erroTxt, sincroniza, privado, gravaPrivado, conta };
 }
