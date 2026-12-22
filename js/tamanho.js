@@ -5,7 +5,10 @@
     { tamanho: 'P', busto: '84 a 88', cintura: '64 a 68', quadril: '92 a 96' },
     { tamanho: 'M', busto: '89 a 94', cintura: '69 a 74', quadril: '97 a 102' },
     { tamanho: 'G', busto: '95 a 100', cintura: '75 a 80', quadril: '103 a 108' },
-    { tamanho: 'GG', busto: '101 a 106', cintura: '81 a 86', quadril: '109 a 114' }];
+    { tamanho: 'GG', busto: '101 a 106', cintura: '81 a 86', quadril: '109 a 114' },
+    { tamanho: 'G1', busto: '107 a 110', cintura: '87 a 101', quadril: '115 a 124' },
+    { tamanho: 'G2', busto: '111 a 114', cintura: '102 a 109', quadril: '125 a 132' },
+    { tamanho: 'G3', busto: '115 a 118', cintura: '110 a 117', quadril: '133 a 140' }];
   const CK = 'bu_tamanho';
   const faixa = t => { const n = String(t || '').match(/\d+(?:[.,]\d+)?/g); return n && n.length ? [parseFloat(n[0].replace(',', '.')), parseFloat((n[1] || n[0]).replace(',', '.'))] : null; };
   const tabela = () => (window.BU_TAM && window.BU_TAM.length ? window.BU_TAM : PADRAO).filter(t => (t.tamanho || '').trim());
