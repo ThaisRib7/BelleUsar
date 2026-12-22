@@ -183,8 +183,10 @@ export function criaVendas(k) {
   }
   async function lerFin() { const s = await getDoc(doc(db, 'financeiro', 'config')); if (s.exists()) FIN = { custos: {}, taxas: {}, embalagem: 0, fornecedores: {}, fixos: [], precos: {}, ...s.data() }; return FIN; }
   // custo e fornecedor da peça: ficam só em financeiro/config, nunca no catálogo que o site lê
-  async function privado(id) { await lerFin(); const nomes = {}; Object.values(FIN.fornecedores).forEach(f => { if (f && f.nome) nomes[f.nome] = f.local || nomes[f.nome] || ''; }); return { custo: FIN.custos[id] ?? null, ...(FIN.fornecedores[id] || {}), nomes }; }
-  const gravaPrivado = (id, v) => setDoc(doc(db, 'financeiro', 'config'), { custos: { [id]: v.custo === '' ? null : num(v.custo) }, fornecedores: { [id]: { nome: v.nome.trim().slice(0, 80), local: v.local.trim().slice(0, 120) } }, atualizadoEm: serverTimestamp(), por: k.usuario() }, { merge: true });
+  async function privado(id) { await lerFin(); const nomes = {}; Object.values(FIN.fornecedores).forEach(f => { if (f && f.nome) nomes[f.nome] = f.local || nomes[f.nome] || ''; }); return { custo: FIN.custos[id] ?? null, ...(FIN.fornecedores[id] || {}), compra: (FIN.compras || {})[id] || null, nomes }; }
+  // conta do preço para o cadastro da peça (usa os custos da loja do Financeiro)
+  const conta = (custo, preco) => ({ b: base(FIN), x: precifica(custo, preco, FIN), falta: [!(FIN.fixos || []).length && 'custos fixos', !(Number(FIN.embalagem) > 0) && 'embalagem', !base(FIN).taxa && 'taxas de pagamento'].filter(Boolean) });
+  const gravaPrivado = (id, v) => setDoc(doc(db, 'financeiro', 'config'), { custos: { [id]: v.custo == null ? null : c2(v.custo) }, fornecedores: { [id]: { nome: v.nome.trim().slice(0, 80), local: v.local.trim().slice(0, 120) } }, compras: { [id]: v.compra }, atualizadoEm: serverTimestamp(), por: k.usuario() }, { merge: true });
   async function dados() {
     await lerFin(); const [a, b] = faixa(), ini = new Date((a < '2020' ? '2020-01-01' : a) + 'T00:00:00-03:00');
     const [p, v, d] = await Promise.all([getDocs(query(collection(db, 'pedidos'), where('criadoEm', '>=', Timestamp.fromMillis(ini.getTime() - 7 * 864e5)))), getDocs(query(collection(db, 'vendas'), where('data', '>=', a), where('data', '<=', b))), getDocs(query(collection(db, 'despesas'), where('data', '>=', a), where('data', '<=', b)))]);
@@ -305,5 +307,5 @@ export function criaVendas(k) {
     $('#dok').onclick = async () => { const v = num($('#dv').value); if (!v || !$('#dd').value) { $('#dm').textContent = 'Informe a data e o valor.'; return; } $('#dok').disabled = true; try { await addDoc(collection(db, 'despesas'), { data: $('#dd').value, categoria: $('#dc').value, descricao: $('#dn').value.trim().slice(0, 120), valor: v, criadoEm: serverTimestamp(), por: k.usuario() }); financeiro(); } catch (e) { $('#dm').textContent = erroTxt(e); $('#dok').disabled = false; } };
     if ($('#dl')) $('#dl').onclick = async e => { const b = e.target.closest('[data-dx]'); if (!b || !confirma(b, 'Confirmar')) return; await deleteDoc(doc(db, 'despesas', b.dataset.dx)); financeiro(); };
   }
-  return { vendas, financeiro, entrega, sincroniza, privado, gravaPrivado };
+  return { vendas, financeiro, entrega, sincroniza, privado, gravaPrivado, conta };
 }

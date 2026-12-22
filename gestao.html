@@ -78,6 +78,13 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
 .estq{border-collapse:collapse;width:100%}.estq th,.estq td{padding:4px 6px;border-bottom:1px solid var(--soft);text-align:left}.estq input{width:64px;padding:4px 6px}
 .recorte{display:flex;gap:14px;align-items:center;margin-top:10px;flex-wrap:wrap}.rec-bola{width:110px;height:110px;border-radius:50%;border:1px solid #0003;cursor:grab;touch-action:none;flex:none}.rec-mini{display:inline-block;flex:0 0 36px!important;width:36px!important;height:36px;border-radius:50%;border:1px solid #0002}
 .tams.qtd{display:flex;flex-wrap:wrap;gap:8px 14px}.tams.qtd label{display:flex;align-items:center;gap:6px;color:var(--ink)}.tams.qtd input{width:70px}
+.passos{display:flex;gap:6px;margin:14px 0 6px;padding:0;list-style:none}.passos li{flex:1}.passos button{width:100%;border:0;border-top:4px solid var(--rose);border-radius:0;background:none;padding:6px 2px;font-size:13px;color:var(--mute);text-align:left}.passos button[aria-current]{border-color:var(--deep);color:var(--ink);font-weight:600}.passos .feito{border-color:var(--ok)}
+.passo h3{margin:10px 0 2px;font-size:20px}
+.conta{width:100%;margin:4px 0 10px}.conta td{padding:7px 8px}.conta .sug td{background:var(--pink);font-weight:600;font-size:17px}
+.veredito{border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--bg)}.veredito.bom{background:#e6f5ec;color:#14663a}.veredito.medio{background:#fff7e6;color:#6b4a10}.veredito.ruim{background:#fdeaec;color:var(--bad)}
+.confere{list-style:none;padding:0;margin:8px 0}.confere li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--soft)}.confere li>span:nth-child(2){flex:1}
+.pe{position:sticky;bottom:0;background:var(--card);padding:12px 0 2px;margin-top:14px;border-top:1px solid var(--soft);z-index:2}.grande{font-size:20px;padding:10px 12px}[hidden]{display:none!important}
+@media(max-width:560px){.passos button{font-size:11px}.passos button b{display:block}}
 </style>
 </head>
 <body>
@@ -88,7 +95,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 2</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 3</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -101,7 +108,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-import { criaVendas } from './js/gestao-vendas.js?v=202612212240';
+import { criaVendas } from './js/gestao-vendas.js?v=202612212300';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -230,27 +237,79 @@ function editaPeca(i) {
   const novo = i < 0;
   const p = novo ? { id: '', n: '', c: 'Pijamas', p: 0, d: '', cores: [['', '#f2b8c6', '', []]], novo: true, ativo: true, soEstoque: true } : JSON.parse(JSON.stringify(D.produtos[i]));
   const m = document.createElement('div'); m.className = 'modal';
-  m.innerHTML = `<div class="card"><div class="row"><h2>${novo ? 'Nova peça' : 'Editar peça'}</h2><button class="fix" data-x>Fechar</button></div>
-  <label>Nome</label><input id="fn" value="${esc(p.n)}">
-  <div class="row"><div><label>Categoria</label><select id="fc">${CATS.concat(CATS.includes(p.c) ? [] : [p.c]).map(c => `<option ${c === p.c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></div>
-  <div><label>Preço (R$)</label><input id="fp" type="number" step="0.01" min="0" value="${p.p}"></div></div>
-  <div class="card" style="background:var(--bg);margin:12px 0 4px"><b>Só para a administração</b> <span class="mute">não aparece no site</span>
-   <div class="row"><div style="flex:1 1 110px"><label for="fcusto">Custo por peça (R$)</label><input id="fcusto" type="number" step="0.01" min="0" disabled></div><div style="flex:2 1 170px"><label for="fforn">Fornecedor</label><input id="fforn" maxlength="80" list="fornL" autocomplete="off" disabled><datalist id="fornL"></datalist></div><div style="flex:2 1 170px"><label for="floc">Localização do fornecedor</label><input id="floc" maxlength="120" placeholder="cidade, endereço ou loja" disabled></div></div><div class="mute" id="fpriv" role="status">Carregando…</div></div>
-  <label>Descrição</label><textarea id="fd">${esc(p.d)}</textarea>
-  <div class="row"><div><label>Preço promocional (R$) <span class="mute">vazio = sem promoção</span></label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div>
-  <div><label>Promoção válida até <span class="mute">opcional</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
-  <div class="row" style="margin-top:8px"><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Marcar como novidade</label><label class="fix" style="color:var(--ink)" title="Peça de estoque com desconto. Precisa de preço promocional; só vende os tamanhos em estoque."><input type="checkbox" id="flq" ${p.liquida ? 'checked' : ''}> Colocar na Liquida</label><label class="fix" style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site</label></div>
-  <label class="fix" style="color:var(--ink);margin-top:6px;display:block"><input type="checkbox" id="fse" ${p.soEstoque ? 'checked' : ''}> Vender só o que tenho em estoque <span class="mute">(cada cor aparece só nos tamanhos com quantidade; o resto fica riscado e cor sem nenhum tamanho some. Desmarcado: tamanho sem estoque vira "por encomenda")</span></label>
-  <h3 style="margin-top:14px">Cores <span class="mute">(cada cor com sua foto e a quantidade de cada tamanho)</span></h3><div id="cores"></div>
-  <button class="peq" id="maiscor" style="margin-top:8px">+ Cor</button>
-  <h3 style="margin-top:14px">Fotos extras <span class="mute">(detalhe da renda, costas, no corpo; aparecem na galeria da página da peça)</span></h3>
-  <div class="row" id="extras" style="justify-content:flex-start"></div><input type="file" accept="image/*" multiple id="maisfotos"><div class="mute" id="mfmsg"></div>
-  <div class="row" style="margin-top:16px">${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="pri fix" data-ok>Salvar peça</button></div><p class="erro" id="ferr"></p></div>`;
+  const PASSOS = ['A peça', 'Custo', 'Preço', 'Cores e estoque', 'Conferir'];
+  m.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${novo ? 'Nova peça' : 'Editar peça'}"><div class="row"><h2>${novo ? 'Nova peça' : 'Editar peça'}</h2><button class="fix" data-x>Fechar</button></div>
+  <ol class="passos">${PASSOS.map((t, k) => `<li><button type="button" data-ir="${k}"><b>${k + 1}</b> ${t}</button></li>`).join('')}</ol>
+  <section class="passo" data-passo="0"><h3>Que peça é essa?</h3><p class="mute">É assim que a cliente vai ver no site.</p>
+   <label for="fn">Nome da peça</label><input id="fn" value="${esc(p.n)}" placeholder="ex.: Baby Doll Beatrice">
+   <label for="fc">Categoria</label><select id="fc">${CATS.concat(CATS.includes(p.c) ? [] : [p.c]).map(c => `<option ${c === p.c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
+   <label for="fd">Descrição <span class="mute">tecido, detalhes, o que acompanha</span></label><textarea id="fd" placeholder="ex.: Cetim com renda no decote e alças reguláveis. Acompanha short.">${esc(p.d)}</textarea>
+   <label style="color:var(--ink)"><input type="checkbox" id="fnv" ${p.novo ? 'checked' : ''}> Mostrar o selo "Novidade"</label></section>
+  <section class="passo" data-passo="1" hidden><h3>Quanto ela custou?</h3><p class="mute">Só quem administra vê. Nada desta etapa aparece no site.</p>
+   <div class="row"><div style="flex:1 1 150px"><label for="fct">Total pago nas peças (R$)</label><input id="fct" type="number" step="0.01" min="0" placeholder="ex.: 350" disabled></div><div style="flex:1 1 120px"><label for="fcq">Quantas peças vieram</label><input id="fcq" type="number" step="1" min="1" value="1" disabled></div><div style="flex:1 1 150px"><label for="fcf">Frete até vocês (R$)</label><input id="fcf" type="number" step="0.01" min="0" placeholder="0" disabled></div></div>
+   <div class="veredito" id="fcr" role="status">Carregando…</div>
+   <div class="row"><div style="flex:1 1 200px"><label for="fforn">Fornecedor</label><input id="fforn" maxlength="80" list="fornL" autocomplete="off" disabled><datalist id="fornL"></datalist></div><div style="flex:1 1 200px"><label for="floc">Onde fica o fornecedor</label><input id="floc" maxlength="120" placeholder="cidade, endereço ou loja" disabled></div></div></section>
+  <section class="passo" data-passo="2" hidden><h3>Por quanto vender?</h3><p class="mute">A conta soma tudo o que a venda custa até chegar no preço sugerido.</p><div id="fcam"></div>
+   <label for="fp" style="font-size:15px;color:var(--ink)"><b>Preço no site (R$)</b></label><input id="fp" class="grande" type="number" step="0.01" min="0" value="${p.p || ''}"><div id="fver" role="status"></div>
+   <details style="margin-top:12px" ${p.promo || p.liquida ? 'open' : ''}><summary style="cursor:pointer">Colocar em promoção (opcional)</summary>
+    <div class="row"><div><label for="fpr">Preço promocional (R$)</label><input id="fpr" type="number" step="0.01" min="0" value="${p.promo || ''}"></div><div><label for="fpa">Válido até <span class="mute">vazio = sem data</span></label><input id="fpa" type="date" value="${esc(p.promoAte || '')}"></div></div>
+    <label style="color:var(--ink)"><input type="checkbox" id="flq" ${p.liquida ? 'checked' : ''}> Colocar na Liquida <span class="mute">peça que não será reposta; precisa de preço promocional</span></label></details></section>
+  <section class="passo" data-passo="3" hidden><h3>Cores, fotos e quantidades</h3><p class="mute">Uma caixa para cada cor ou estampa. Em cada uma, ponha a foto e quantas peças vocês têm de cada tamanho.</p><div id="cores"></div>
+   <button class="peq" id="maiscor" style="margin-top:8px">+ Outra cor ou estampa</button>
+   <label style="color:var(--ink);margin-top:12px"><input type="checkbox" id="fse" ${p.soEstoque ? 'checked' : ''}> Vender só o que tem em estoque <span class="mute">desmarcado: tamanho sem estoque vira "por encomenda"</span></label>
+   <details style="margin-top:10px" ${(p.fotos || []).length ? 'open' : ''}><summary style="cursor:pointer">Mais fotos (opcional): costas, detalhe da renda, no corpo</summary><div class="row" id="extras" style="justify-content:flex-start;margin-top:8px"></div><input type="file" accept="image/*" multiple id="maisfotos" aria-label="Mais fotos"><div class="mute" id="mfmsg"></div></details></section>
+  <section class="passo" data-passo="4" hidden><h3>Tudo certo?</h3><p class="mute">Confira antes de salvar. Toque em "Mudar" para voltar à etapa.</p><ul class="confere" id="fconf"></ul>
+   <label style="color:var(--ink)"><input type="checkbox" id="fat" ${p.ativo !== false ? 'checked' : ''}> Mostrar no site <span class="mute">desmarcado: a peça fica guardada, mas escondida</span></label></section>
+  <p class="erro" id="ferr" role="alert"></p>
+  <div class="row pe"><button class="fix" data-volta>← Voltar</button>${novo ? '' : '<button class="perigo fix" data-del>Excluir peça</button>'}<span></span><button class="fix" data-ok>Só salvar</button><button class="pri fix" data-okp>Salvar e publicar</button><button class="pri fix" data-prox>Continuar →</button></div></div>`;
   document.body.appendChild(m);
   // custo e fornecedor: lidos e gravados à parte, nunca entram em D (que vira o catálogo público)
-  let priv = null; const pv = s => m.querySelector(s), ganho = () => { const c = pv('#fcusto').value, v = parseFloat(pv('#fpr').value) || parseFloat(pv('#fp').value) || 0; pv('#fpriv').textContent = c === '' ? '' : `Ganho por peça no preço atual: ${brl(v - parseFloat(c))}`; };
-  VD.privado(p.id).then(x => { priv = x; pv('#fcusto').value = x.custo ?? ''; pv('#fforn').value = x.nome || ''; pv('#floc').value = x.local || ''; pv('#fornL').innerHTML = Object.keys(x.nomes).map(n => `<option value="${esc(n)}">`).join(''); ['#fcusto', '#fforn', '#floc'].forEach(s => pv(s).disabled = false); ganho(); }).catch(() => { pv('#fpriv').textContent = 'Não foi possível carregar o custo agora. Feche e abra a peça de novo para editar.'; });
-  ['#fcusto', '#fp', '#fpr'].forEach(s => pv(s).addEventListener('input', () => { if (priv) ganho(); }));
+  let priv = null, passo = 0, pulouCusto = false; const pv = x => m.querySelector(x), nm = x => { const v = parseFloat(pv(x).value); return v > 0 ? v : 0; };
+  const custoAt = () => pv('#fct').value === '' && !nm('#fcf') ? null : Math.round((nm('#fct') + nm('#fcf')) / Math.max(1, Math.round(nm('#fcq'))) * 100) / 100;
+  const pct = v => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
+  const mostraCusto = () => { const c = custoAt(), k = Math.max(1, Math.round(nm('#fcq'))); pv('#fcr').innerHTML = !priv ? 'Carregando…' : c == null ? 'Digite quanto vocês pagaram. Se foram várias peças iguais, ponha o total e a quantidade: a conta por peça sai aqui.' : `Cada peça custou <b>${brl(c)}</b>${k > 1 || nm('#fcf') ? ` <span class="mute">(${brl(nm('#fct'))}${nm('#fcf') ? ' + ' + brl(nm('#fcf')) + ' de frete' : ''}${k > 1 ? ' ÷ ' + k + ' peças' : ''})</span>` : ''}`; };
+  const mostraPreco = () => {
+    const c = custoAt(), cheio = nm('#fp'), pr = nm('#fpr'), venda = pr > 0 && pr < cheio ? pr : cheio, box = pv('#fcam'), ver = pv('#fver');
+    if (c == null || !priv) { box.innerHTML = `<div class="veredito medio">${priv ? 'Sem o custo não dá para sugerir um preço. <button type="button" class="link" data-ir="1" style="font-size:inherit;color:inherit">Informar o custo</button>' : 'Os custos ainda não carregaram.'}</div>`; ver.className = ''; ver.textContent = ''; return; }
+    const { b, x, falta } = VD.conta(c, venda), L = (t, v, k) => v || k ? `<tr${k ? ` class="${k}"` : ''}><td>${t}</td><td class="n">${brl(v)}</td></tr>` : '', S = x.sugerido;
+    const tx = S ? Math.round(S * (b.taxa + b.imposto)) / 100 : 0, soma = c + b.embalagem + b.anuncio + b.fixoPeca;
+    box.innerHTML = `<table class="conta">${L('Custo da peça', c, 'ini')}${L('+ Embalagem', b.embalagem)}${L('+ Anúncio por venda', b.anuncio)}${L('+ Parte dos custos fixos', b.fixoPeca)}${S ? `${L(`+ Taxas e impostos (${pct(b.taxa + b.imposto)})`, tx)}${L('+ Lucro', S - tx - soma)}${L('= Preço sugerido', S, 'sug')}` : ''}</table>
+     ${S ? `<button type="button" class="pri" data-usa="${S.toFixed(2)}">Usar ${brl(S)}</button> <span class="mute">Menos que ${brl(x.minimo)} dá prejuízo.</span>` : '<div class="veredito ruim">Lucro, taxa e imposto somam 100% ou mais no Financeiro. Corrija lá para ver o preço sugerido.</div>'}
+     ${falta.length ? `<p class="mute">Ainda falta informar ${esc(falta.join(', ').replace(/, ([^,]*)$/, ' e $1'))} no Financeiro. Com esses valores, o preço sugerido vai subir.</p>` : ''}`;
+    if (!venda) { ver.className = ''; ver.textContent = ''; return; }
+    ver.className = 'veredito ' + (x.sobra < 0 ? 'ruim' : x.margem * 100 + 0.05 < b.lucro ? 'medio' : 'bom');
+    ver.innerHTML = (pr && venda === pr ? `Na promoção, a ${brl(venda)}: ` : '') + (x.sobra < 0 ? `<b>${pr && venda === pr ? 'prejuízo' : 'Prejuízo'} de ${brl(-x.sobra)}</b> por peça. Cobre pelo menos ${brl(x.minimo)}.` : `${pr && venda === pr ? 'sobram' : 'Sobram'} <b>${brl(x.sobra)}</b> por peça (${pct(x.margem * 100)}). ${x.margem * 100 + 0.05 < b.lucro ? `Abaixo dos ${pct(b.lucro)} de lucro que vocês querem.` : 'Dentro do lucro que vocês querem.'}`);
+  };
+  const mostraConf = () => {
+    const c = custoAt(), pr = nm('#fpr'), cheio = nm('#fp'), semFoto = p.cores.filter(k => !k[2]).length, tot = q.reduce((a, o) => a + SIZES.reduce((n, t) => n + (o ? Number(o[t]) || 0 : 0), 0), 0), forn = pv('#fforn').value.trim(), loc = pv('#floc').value.trim();
+    const perde = c != null && priv && cheio && VD.conta(c, pr && pr < cheio ? pr : cheio).x.sobra < 0;
+    const L = [[!!pv('#fn').value.trim(), `<b>${esc(pv('#fn').value.trim() || 'Sem nome')}</b><br><span class="mute">${esc(pv('#fc').value)}${pv('#fd').value.trim() ? '' : ' · sem descrição'}</span>`],
+      [c != null, (c == null ? 'Sem custo: o lucro desta peça não será calculado' : `Custo de <b>${brl(c)}</b> por peça`) + (forn ? `<br><span class="mute">${esc(forn)}${loc ? ' · ' + esc(loc) : ''}</span>` : '')],
+      [cheio > 0 && !perde, (cheio ? `Vender por <b>${brl(cheio)}</b>${pr ? `, em promoção por <b>${brl(pr)}</b>` : ''}` : 'Sem preço') + (perde ? '<br><span class="erro">esse preço dá prejuízo</span>' : '')],
+      [!semFoto && tot > 0, `${p.cores.length} ${p.cores.length === 1 ? 'cor' : 'cores'}, <b>${tot} ${tot === 1 ? 'peça' : 'peças'}</b> em estoque${semFoto ? `<br><span class="erro">${semFoto} sem foto</span>` : ''}${tot ? '' : '<br><span class="erro">nenhuma quantidade informada</span>'}`]];
+    pv('#fconf').innerHTML = L.map(([ok, t], k) => `<li><span class="${ok ? 'ok' : 'erro'}" role="img" aria-label="${ok ? 'certo' : 'atenção'}"><b>${ok ? '✓' : '!'}</b></span><span>${t}</span><button type="button" class="peq" data-ir="${k}">Mudar</button></li>`).join('');
+  };
+  const vaiPara = k => {
+    passo = k; m.querySelectorAll('[data-passo]').forEach(x => x.hidden = +x.dataset.passo !== k);
+    m.querySelectorAll('.passos button').forEach(x => { const n = +x.dataset.ir; n === k ? x.setAttribute('aria-current', 'step') : x.removeAttribute('aria-current'); x.classList.toggle('feito', n < k); });
+    const fim = k === PASSOS.length - 1; pv('[data-volta]').hidden = !k; pv('[data-prox]').hidden = fim; pv('[data-okp]').hidden = !fim; pv('[data-ok]').hidden = novo && !fim; if (pv('[data-del]')) pv('[data-del]').hidden = !fim;
+    pv('#ferr').textContent = ''; if (k === 1) mostraCusto(); if (k === 2) mostraPreco(); if (fim) mostraConf();
+  };
+  const erroEm = (k, t) => { if (passo !== k) vaiPara(k); pv('#ferr').textContent = t; return false; };
+  // o que falta em cada etapa para seguir
+  const podeSair = k => {
+    if (k === 0 && !pv('#fn').value.trim()) return erroEm(0, 'Dê um nome à peça.');
+    if (k === 1 && priv && custoAt() == null && !pulouCusto) { pulouCusto = true; return erroEm(1, 'Sem o custo não dá para sugerir o preço nem calcular o lucro. Se não souber agora, toque em Continuar de novo.'); }
+    if (k === 2) { if (!nm('#fp')) return erroEm(2, 'Informe o preço.'); if (nm('#fpr') && nm('#fpr') >= nm('#fp')) return erroEm(2, 'O preço promocional precisa ser menor que o preço.'); if (pv('#flq').checked && !nm('#fpr')) return erroEm(2, 'Para colocar na Liquida, informe o preço promocional.'); }
+    return true;
+  };
+  VD.privado(p.id).then(x => { const k = x.compra; pv('#fct').value = k ? k.total : x.custo ?? ''; pv('#fcq').value = k ? k.qtd : 1; pv('#fcf').value = k && k.frete ? k.frete : '';
+    if (x.custo !== (k ? custoAt() : x.custo)) { pv('#fct').value = x.custo ?? ''; pv('#fcq').value = 1; pv('#fcf').value = ''; } // custo mudado direto na tabela do Financeiro
+    pv('#fforn').value = x.nome || ''; pv('#floc').value = x.local || ''; pv('#fornL').innerHTML = Object.keys(x.nomes).map(n => `<option value="${esc(n)}">`).join(''); priv = x; ['#fct', '#fcq', '#fcf', '#fforn', '#floc'].forEach(y => pv(y).disabled = false); if (passo) vaiPara(passo); else mostraCusto(); })
+    .catch(() => { pv('#fcr').textContent = 'Não foi possível carregar o custo agora. Feche e abra a peça de novo para editar.'; });
+  ['#fct', '#fcq', '#fcf'].forEach(y => pv(y).addEventListener('input', () => { pv('#ferr').textContent = ''; mostraCusto(); }));
+  ['#fp', '#fpr'].forEach(y => pv(y).addEventListener('input', () => { pv('#ferr').textContent = ''; mostraPreco(); }));
+  pv('#fn').addEventListener('input', () => { pv('#ferr').textContent = ''; });
   pv('#fforn').onchange = e => { const l = priv && priv.nomes[e.target.value]; if (l && !pv('#floc').value) pv('#floc').value = l; };
   // quantidades por cor (índice da cor → { P, M, G, GG }), vindas da coleção estoque
   const q = p.cores.map(c => { const e = ((ESTQ[p.id] || {}).cores || {})[c[0] || 'Única']; return e ? { ...e } : null; });
@@ -258,7 +317,7 @@ function editaPeca(i) {
     const box = m.querySelector('#cores'); box.innerHTML = '';
     p.cores.forEach((c, k) => {
       const d = document.createElement('div'); d.className = 'cor';
-      d.innerHTML = `<div class="row"><div><label>Nome da cor</label><input data-cn value="${esc(c[0])}"></div><div class="fix"><label>Bolinha no site</label><select data-md style="width:auto"><option value="cor">Cor</option><option value="est" ${/^est:/.test(c[1] || '') ? 'selected' : ''}>Estampa (recorte da foto)</option></select></div><div class="fix" data-tomw><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
+      d.innerHTML = `<div class="row"><div style="flex:1 1 200px"><label>Nome da cor ou estampa</label><input data-cn value="${esc(c[0])}" placeholder="ex.: Rosa, Floral azul"></div><div class="fix"><label>Bolinha no site</label><select data-md style="width:auto"><option value="cor">Cor</option><option value="est" ${/^est:/.test(c[1] || '') ? 'selected' : ''}>Estampa (recorte da foto)</option></select></div><div class="fix" data-tomw><label>Tom</label><input type="color" data-ch value="${/^#[0-9a-f]{6}$/i.test(c[1]) ? c[1] : '#f2b8c6'}"></div><button class="peq perigo fix" data-rm title="Remover cor">✕</button></div>
       <label>Quantidade em estoque <span class="mute">(0 ou vazio = não tem nessa cor)</span></label><div class="tams qtd">${SIZES.map(t => `<label>${t} <input type="number" min="0" max="999" step="1" inputmode="numeric" data-q="${t}" value="${q[k] && q[k][t] != null ? q[k][t] : ''}" placeholder="${(c[3] || []).includes(t) ? 'tem' : '0'}"></label>`).join('')}</div><label>Foto</label>`;
       // bolinha com recorte da estampa: guarda só a posição e o zoom (est:x:y:zoom); o site monta a imagem a partir da foto da cor
       const rec = document.createElement('div'); rec.className = 'recorte';
@@ -282,7 +341,7 @@ function editaPeca(i) {
       box.appendChild(d);
     });
   };
-  desenhaCores();
+  desenhaCores(); vaiPara(0);
   m.querySelector('#maiscor').onclick = () => { p.cores.push(['', '#f2b8c6', '', []]); q.push(null); desenhaCores(); };
   p.fotos = p.fotos || [];
   const desenhaExtras = () => { const b = m.querySelector('#extras'); b.innerHTML = p.fotos.map((u, k) => `<div class="fix" style="position:relative"><img class="thumb" src="${esc(fotoSrc(u))}" alt=""><button class="peq perigo" data-rmf="${k}" style="position:absolute;top:2px;right:2px;padding:0 7px" title="Remover">✕</button></div>`).join('') || '<span class="mute">Nenhuma foto extra.</span>';
@@ -290,9 +349,15 @@ function editaPeca(i) {
   desenhaExtras();
   m.querySelector('#maisfotos').onchange = async e => { const fs = [...e.target.files]; const msg = m.querySelector('#mfmsg'); for (let k = 0; k < fs.length; k++) { msg.textContent = `Enviando ${k + 1} de ${fs.length}…`; try { p.fotos.push(await enviaFoto(fs[k])); desenhaExtras(); } catch (er) { msg.textContent = er.message; return; } } msg.textContent = 'Fotos enviadas. Salve a peça e publique.' + (enviaFoto.aviso ? ' ' + enviaFoto.aviso : ''); e.target.value = ''; };
   m.onclick = e => {
-    if (e.target.closest('[data-x]') || e.target === m) m.remove();
+    const ir = e.target.closest('[data-ir]'), usa = e.target.closest('[data-usa]'), fecha = e.target.closest('[data-x]');
+    if (fecha) { if (novo && pv('#fn').value.trim() && !fecha.dataset.conf) { fecha.dataset.conf = 1; fecha.textContent = 'Sair sem salvar?'; return; } m.remove(); }
+    else if (usa) { pv('#fp').value = usa.dataset.usa; mostraPreco(); }
+    else if (ir) { const k = +ir.dataset.ir; if (novo) for (let n = passo; n < k; n++) if (!podeSair(n)) return; vaiPara(k); m.scrollTop = 0; }
+    else if (e.target.closest('[data-volta]')) { vaiPara(passo - 1); m.scrollTop = 0; }
+    else if (e.target.closest('[data-prox]')) { if (podeSair(passo)) { vaiPara(passo + 1); m.scrollTop = 0; } }
     else if (e.target.closest('[data-del]')) { const b = e.target.closest('[data-del]'); if (b.dataset.conf) { if (ESTQ[p.id]) { deleteDoc(doc(db, 'estoque', p.id)).catch(() => { }); delete ESTQ[p.id]; } D.produtos.splice(i, 1); m.remove(); marca(); pecas(); } else { b.dataset.conf = 1; b.textContent = 'Clique de novo para excluir'; } }
-    else if (e.target.closest('[data-ok]')) {
+    else if (e.target.closest('[data-ok],[data-okp]')) {
+      const publica = !!e.target.closest('[data-okp]'); if (!podeSair(0) || !podeSair(2)) return;
       p.n = m.querySelector('#fn').value.trim(); p.c = m.querySelector('#fc').value; p.p = Math.round(parseFloat(m.querySelector('#fp').value || 0) * 100) / 100;
       p.d = m.querySelector('#fd').value.trim(); { const pr = parseFloat(m.querySelector('#fpr').value || 0); if (pr > 0 && pr < p.p) { p.promo = Math.round(pr * 100) / 100; p.promoAte = m.querySelector('#fpa').value || ''; } else { delete p.promo; delete p.promoAte; if (pr >= p.p && pr > 0) { m.querySelector('#ferr').textContent = 'O preço promocional precisa ser menor que o preço.'; return; } } } p.novo = m.querySelector('#fnv').checked; p.ativo = m.querySelector('#fat').checked; if (m.querySelector('#fse').checked) p.soEstoque = true; else delete p.soEstoque;
       if (m.querySelector('#flq').checked) { if (!p.promo) { m.querySelector('#ferr').textContent = 'Para colocar na Liquida, informe o preço promocional.'; return; } p.liquida = true; } else delete p.liquida; // a data de validade preenchida continua valendo
@@ -302,12 +367,12 @@ function editaPeca(i) {
       if (!p.id) { let b = slug(p.n) || 'peca', id = b, k = 2; while (D.produtos.some(x => x.id === id)) id = b + '-' + k++; p.id = id; }
       // grava as quantidades (se alguma cor tiver quantidade) antes de fechar; o site é atualizado ao Publicar
       const cores = {}; p.cores.forEach((c, k) => { if (q[k]) cores[c[0]] = Object.fromEntries(SIZES.map(t => [t, Number(q[k][t]) || 0])); });
-      const okb = m.querySelector('[data-ok]'), fim = () => { if (novo) D.produtos.unshift(p); else D.produtos[i] = p; m.remove(); marca(); pecas(); const pm = $('#pubMsg'); if (pm) pm.textContent = 'Peça salva' + (Object.keys(cores).length ? ' com o estoque' : '') + '. Clique em Publicar para o site mostrar.'; };
+      const okb = e.target.closest('[data-ok],[data-okp]'), okt = okb.textContent, fim = () => { if (novo) D.produtos.unshift(p); else D.produtos[i] = p; m.remove(); marca(); pecas(); const pm = $('#pubMsg'); if (pm) pm.textContent = 'Peça salva' + (Object.keys(cores).length ? ' com o estoque' : '') + '. Clique em Publicar para o site mostrar.'; if (publica) $('#publicar').click(); };
       okb.disabled = true; okb.textContent = 'Salvando…'; m.querySelector('#ferr').textContent = '';
-      Promise.resolve(priv ? VD.gravaPrivado(p.id, { custo: pv('#fcusto').value, nome: pv('#fforn').value, local: pv('#floc').value }) : null)
+      Promise.resolve(priv ? VD.gravaPrivado(p.id, { custo: custoAt(), compra: custoAt() == null ? null : { total: nm('#fct'), qtd: Math.max(1, Math.round(nm('#fcq'))), frete: nm('#fcf') }, nome: pv('#fforn').value, local: pv('#floc').value }) : null)
         .then(() => Object.keys(cores).length ? setDoc(doc(db, 'estoque', p.id), { cores, atualizadoEm: serverTimestamp() }).then(() => { ESTQ[p.id] = { cores }; }) : null)
         .then(fim)
-        .catch(err => { okb.disabled = false; okb.textContent = 'Salvar peça'; m.querySelector('#ferr').textContent = 'Não salvou (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; m.querySelector('#ferr').scrollIntoView({ block: 'center' }); });
+        .catch(err => { okb.disabled = false; okb.textContent = okt; m.querySelector('#ferr').textContent = 'Não salvou (' + (err.code || err.message) + '). Confira a internet e tente de novo; se continuar, saia e entre de novo na Gestão.'; m.querySelector('#ferr').scrollIntoView({ block: 'center' }); });
     }
   };
 }
