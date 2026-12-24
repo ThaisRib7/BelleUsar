@@ -95,7 +95,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 24/12 · 2</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 24/12 · 3</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -786,11 +786,11 @@ async function config() {
 let dias = 30;
 const ROT = {
   ev_clique_comprar_whatsapp: 'Cliques em "comprar" (WhatsApp)', ev_clique_enviar_pedido: 'Pedidos enviados pela sacola', ev_adicionou_sacola: 'Peças adicionadas à sacola',
-  ev_clique_whatsapp_menu: 'WhatsApp pelo menu', ev_clique_whatsapp_duvida: 'WhatsApp para dúvidas', ev_calculou_frete: 'Cálculos de frete', ev_cadastro_enviado: 'Cadastros enviados',
+  ev_clique_whatsapp_menu: 'WhatsApp pelo menu', ev_clique_whatsapp_topo: 'WhatsApp pelo topo do site', ev_viu_peca: 'Páginas de peça abertas', ev_clique_comprar_agora: 'Cliques em "Comprar agora"', ev_clique_sacola_topo: 'Aberturas da sacola', ev_abriu_checkout: 'Chegaram à finalização da compra', ev_iniciou_pagamento: 'Foram para o pagamento', ev_pagamento_aprovado: 'Voltaram com pagamento aprovado', ev_sacola_whatsapp: 'Sacolas montadas pelo WhatsApp', ev_clique_faixa_liquida: 'Cliques na faixa da Liquida', ev_abriu_guia_tamanho: 'Aberturas do guia de tamanhos', ev_descobriu_tamanho: 'Descobriram o tamanho', ev_clique_whatsapp_duvida: 'WhatsApp para dúvidas', ev_calculou_frete: 'Cálculos de frete', ev_cadastro_enviado: 'Cadastros enviados',
   ev_clique_campanha: 'Cliques no carrossel', ev_abriu_foto: 'Fotos ampliadas', ev_zoom_foto: 'Zoom nas fotos', ev_filtro_categoria: 'Filtros de categoria', ev_filtro_tamanho: 'Filtros de tamanho',
   ev_escolheu_cor: 'Escolhas de cor', ev_escolheu_tamanho: 'Escolhas de tamanho', ev_abriu_menu: 'Aberturas do menu'
 };
-const PAG = { pg_index: 'Início', pg_catalogo: 'Catálogo', pg_pagamento: 'Pagamento e entrega', pg_tamanhos: 'Guia de tamanhos', 'pg_quem_somos': 'Quem somos', pg_cadastro: 'Cadastre-se' };
+const PAG = { pg_index: 'Início', pg_catalogo: 'Catálogo', pg_produto: 'Página da peça', pg_checkout: 'Finalização da compra', pg_trocas: 'Trocas e privacidade', pg_pagamento: 'Pagamento e entrega', pg_tamanhos: 'Guia de tamanhos', 'pg_quem_somos': 'Quem somos', pg_cadastro: 'Cadastre-se' };
 async function indicadores() {
   const M = $('#main');
   M.innerHTML = `<div class="row" style="margin-bottom:12px"><h2>Indicadores do site</h2><select id="per" class="fix" style="width:auto">${[7, 30, 90].map(n => `<option value="${n}" ${n === dias ? 'selected' : ''}>Últimos ${n} dias</option>`).join('')}</select></div><div id="ind">Carregando…</div>`;
@@ -801,7 +801,7 @@ async function indicadores() {
   const porDia = {}; s.docs.forEach(d => porDia[d.id] = d.data());
   const T = {}; Object.values(porDia).forEach(x => { for (const k in x) T[k] = (T[k] || 0) + x[k]; });
   const g = k => T[k] || 0;
-  const contatos = g('ev_clique_comprar_whatsapp') + g('ev_clique_enviar_pedido') + g('ev_clique_whatsapp_menu') + g('ev_clique_whatsapp_duvida');
+  const contatos = g('ev_clique_comprar_whatsapp') + g('ev_clique_enviar_pedido') + g('ev_clique_whatsapp_menu') + g('ev_clique_whatsapp_duvida') + g('ev_clique_whatsapp_topo');
   const conv = g('sessoes') ? (100 * contatos / g('sessoes')) : 0;
   const lista = [];
   for (let t = ini.getTime(); t <= hoje.getTime() + 1; t += 864e5) lista.push(fmt(new Date(t)));
@@ -812,7 +812,7 @@ async function indicadores() {
     <text x="0" y="${H + 16}" font-size="12" fill="#7d5560">${uniq[0].split('-').reverse().slice(0, 2).join('/')}</text><text x="${W}" y="${H + 16}" font-size="12" fill="#7d5560" text-anchor="end">${uniq[uniq.length - 1].split('-').reverse().slice(0, 2).join('/')}</text><text x="0" y="12" font-size="12" fill="#7d5560">máx. ${mx}/dia</text></svg>`;
   const prods = {}; for (const k in T) { const m = k.match(/^prod_(.+?)__(.+)$/); if (m) { (prods[m[1]] = prods[m[1]] || {})[m[2]] = (prods[m[1]][m[2]] || 0) + T[k]; } }
   const nomeP = id => { const x = D.produtos.find(p => p.id.replace(/-/g, '_') === id); return x ? x.n : id.replace(/_/g, ' '); };
-  const PR = Object.entries(prods).map(([id, v]) => ({ n: nomeP(id), ver: (v.abriu_foto || 0) + (v.zoom_foto || 0), cor: (v.escolheu_cor || 0) + (v.escolheu_tamanho || 0), sac: v.adicionou_sacola || 0, wa: v.clique_comprar_whatsapp || 0 })).sort((a, b) => (b.wa + b.sac) - (a.wa + a.sac) || b.ver - a.ver);
+  const PR = Object.entries(prods).map(([id, v]) => ({ n: nomeP(id), ver: v.viu_peca || 0, cor: (v.escolheu_cor || 0) + (v.escolheu_tamanho || 0), sac: v.adicionou_sacola || 0, wa: (v.clique_comprar_whatsapp || 0) + (v.clique_comprar_agora || 0) })).sort((a, b) => (b.wa + b.sac) - (a.wa + a.sac) || b.ver - a.ver);
   const tab = (titulo, linhas, cab) => `<div class="card"><h3>${titulo}</h3>${linhas.length ? `<table><tr>${cab.map((c, i) => `<th${i ? ' style="text-align:right"' : ''}>${c}</th>`).join('')}</tr>${linhas.map(l => `<tr>${l.map((c, i) => `<td${i ? ' class="n"' : ''}>${typeof c === 'number' ? c.toLocaleString('pt-BR') : esc(c)}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="mute">Sem dados no período.</p>'}</div>`;
   const orig = Object.keys(T).filter(k => k.startsWith('orig_')).map(k => [k.slice(5).replace(/_/g, ' '), T[k]]).sort((a, b) => b[1] - a[1]);
   const pags = Object.keys(PAG).map(k => [PAG[k], g(k)]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
@@ -822,14 +822,15 @@ async function indicadores() {
    <div class="kpi"><b>${g('visitas').toLocaleString('pt-BR')}</b><span>Páginas vistas</span></div>
    <div class="kpi"><b>${g('sessoes').toLocaleString('pt-BR')}</b><span>Visitas (sessões)</span></div>
    <div class="kpi"><b>${contatos.toLocaleString('pt-BR')}</b><span>Contatos pelo WhatsApp</span></div>
-   <div class="kpi"><b>${g('ev_clique_enviar_pedido').toLocaleString('pt-BR')}</b><span>Pedidos enviados pela sacola</span></div>
+   <div class="kpi"><b>${g('ev_clique_comprar_agora').toLocaleString('pt-BR')}</b><span>Cliques em "Comprar agora"</span></div>
+   <div class="kpi"><b>${g('ev_iniciou_pagamento').toLocaleString('pt-BR')}</b><span>Foram para o pagamento</span></div>
    <div class="kpi"><b>${g('ev_adicionou_sacola').toLocaleString('pt-BR')}</b><span>Adições à sacola</span></div>
    <div class="kpi"><b>${conv.toLocaleString('pt-BR', { maximumFractionDigits: 1 })}%</b><span>Visitas que chamaram no WhatsApp</span></div>
    <div class="kpi"><b>${g('ev_cadastro_enviado').toLocaleString('pt-BR')}</b><span>Cadastros de clientes</span></div>
    <div class="kpi"><b>${g('sessoes') ? Math.round(100 * g('disp_celular') / g('sessoes')) : 0}%</b><span>Visitas pelo celular</span></div>
   </div>
   <div class="card"><h3>Páginas vistas por dia</h3>${svg}</div>
-  ${tab('Peças que mais atraem', PR.slice(0, 15).map(x => [x.n, x.ver, x.cor, x.sac, x.wa]), ['Peça', 'Fotos abertas', 'Cor/tamanho', 'Sacola', 'WhatsApp'])}
+  ${tab('Peças que mais atraem', PR.slice(0, 15).map(x => [x.n, x.ver, x.cor, x.sac, x.wa]), ['Peça', 'Abriram a página', 'Cor/tamanho', 'Sacola', 'Quiseram comprar'])}
   <div class="grid">${tab('De onde vêm as visitas', orig, ['Origem', 'Visitas'])}${tab('Páginas mais vistas', pags, ['Página', 'Vistas'])}</div>
   ${tab('Tudo o que as clientes fizeram no site', evs, ['Ação', 'Vezes'])}
   <p class="mute">Para mapas de calor e gravações das visitas, use o <a href="https://clarity.microsoft.com/projects/view/zpka8mhp7g/dashboard" target="_blank" rel="noopener">Microsoft Clarity</a>. Dica: nos links do Instagram, use <code>belleusar.com.br/?origem=instagram</code> para ver quantas visitas vieram de lá.</p>`;

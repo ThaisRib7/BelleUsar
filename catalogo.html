@@ -119,8 +119,8 @@ function renderBag(){
   if(ON&&n&&!enc){sd.href='checkout.html';sd.removeAttribute('target');sd.textContent='Finalizar compra'}else{sd.href=waPed;sd.target='_blank';sd.textContent='Enviar pedido'}
   if(ON&&n&&!enc)$('pagarbox').insertAdjacentHTML('beforeend',`<p class="hint" style="margin-top:6px"><a href="${waPed}" target="_blank" rel="noopener">Prefere enviar o pedido pelo WhatsApp?</a></p>`);
 }
-const ev=(n,tags)=>{try{if(!window.clarity)return;for(const k in tags||{})clarity('set',k,String(tags[k]));clarity('event',n)}catch(_){}};
-try{const q=new URLSearchParams(location.search);const o=q.get('origem')||q.get('utm_source');if(o)ev('origem_'+o.replace(/\W/g,'').slice(0,20),{origem:o})}catch(_){}
+// eventos: usa o contador do site (js/dados.js), que soma na Gestão e também avisa o Clarity
+const ev=(n,tags)=>window.ev(n,tags);
 document.addEventListener('click',e=>{
   const a=e.target.closest('a');
   if(a&&a.dataset.agora){e.preventDefault();const x=P.find(p=>p.id===a.dataset.agora),z=sel[x.id],c=x.cores[z.c][0];if(x.so&&!est(x).includes(z.s))return;if(!bag.some(i=>i.id===x.id&&i.cor===c&&i.tam===z.s))bag.push({t:line(x),p:x.p,id:x.id,cor:c,tam:z.s,e:0});renderBag();ev('clique_comprar_agora',{produto:x.n,local:'catalogo'});location.href='checkout.html';return}

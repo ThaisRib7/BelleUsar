@@ -129,6 +129,7 @@ $('ppbar-wa').onclick=e=>{if(ON&&pronta()){e.preventDefault();compraAgora('barra
 document.addEventListener('bu:tamanho',e=>{meu=e.detail||'';if(tamsDe(x).includes(meu)){if(x.so&&!est0(cor).includes(meu)){const k=x.cores.findIndex(c=>(c[3]||[]).includes(meu));if(k>=0){cor=k;tam=meu}}else tam=meu}render()});
 render();mostraSac();
 ev('viu_peca',{produto:x.id});
+document.addEventListener('click',e=>{if(e.target.closest('.pp-wa2 a'))ev('clique_comprar_whatsapp',{produto:x.id,local:'pagina_peca'})});
 const abreAval=()=>{if(location.hash==='#avaliar'){const d=$('avaliar');if(d){d.open=true;setTimeout(()=>d.scrollIntoView({block:'start'}),80)}}};abreAval();addEventListener('hashchange',abreAval);
 });
 </script>
