@@ -25,7 +25,7 @@ export function linhaVenda(x, tipo, fin) {
   return { id: x.id, tipo, numero: site ? x.numero : 'V-' + String(x.id).slice(0, 5).toUpperCase(), data: site ? (dt && dt.toDate ? ymd(dt.toDate()) : '') : x.data,
     canal: site ? 'Site' : x.canal, metodo: site ? ({ bank_transfer: 'Pix', credit_card: 'Crédito', debit_card: 'Débito' }[x.metodo] || '') : x.metodo, itens: itensC, pecas: itensC.reduce((a, i) => a + i.q, 0),
     produtos: c2(produtos), frete, total, custo, semCusto: itensC.some(i => i.custo == null), taxa, fretePago, embalagem, lucro: c2(total - custo - taxa - fretePago - embalagem),
-    entregue: x.status === 'entregue', fora: !!x.naoContar };
+    entregue: x.status === 'entregue', fora: !!x.naoContar, divulgacao: x.divulgacao || '' };
 }
 // ---------- preço sugerido ----------
 // preço = (custo da peça + embalagem + anúncio por venda + parte dos fixos) ÷ (1 − taxa% − imposto% − lucro desejado%)
@@ -206,13 +206,13 @@ export function criaVendas(k) {
   // conta do preço para o cadastro da peça (usa os custos da loja do Financeiro)
   const conta = (custo, preco) => ({ b: base(FIN), x: precifica(custo, preco, FIN), falta: [!(FIN.fixos || []).length && 'custos fixos', !(Number(FIN.embalagem) > 0) && 'embalagem', !base(FIN).taxa && 'taxas de pagamento'].filter(Boolean) });
   const gravaPrivado = (id, v) => setDoc(doc(db, 'financeiro', 'config'), { custos: { [id]: v.custo == null ? null : c2(v.custo) }, fornecedores: { [id]: { nome: v.nome.trim().slice(0, 80), local: v.local.trim().slice(0, 120) } }, compras: { [id]: v.compra }, atualizadoEm: serverTimestamp(), por: k.usuario() }, { merge: true });
-  async function dados() {
-    await lerFin(); const [a, b] = faixa(), ini = new Date((a < '2020' ? '2020-01-01' : a) + 'T00:00:00-03:00');
+  async function dados(fx) {
+    await lerFin(); const [a, b] = fx || faixa(), ini = new Date((a < '2020' ? '2020-01-01' : a) + 'T00:00:00-03:00');
     const [p, v, d] = await Promise.all([getDocs(query(collection(db, 'pedidos'), where('criadoEm', '>=', Timestamp.fromMillis(ini.getTime() - 7 * 864e5)))), getDocs(query(collection(db, 'vendas'), where('data', '>=', a), where('data', '<=', b))), getDocs(query(collection(db, 'despesas'), where('data', '>=', a), where('data', '<=', b)))]);
     const dentro = l => l.data >= a && l.data <= b, D = s => s.docs.map(x => ({ id: x.id, ...x.data() }));
     const linhas = [...D(p).filter(x => PAGOS.includes(x.status)).map(x => linhaVenda(x, 'site', FIN)), ...D(v).map(x => ({ ...linhaVenda(x, 'fora', FIN), baixas: x.baixas || [] }))].filter(dentro).sort((x, y) => x.data < y.data ? 1 : -1);
     const despesas = D(d).sort((x, y) => x.data < y.data ? 1 : -1);
-    return ult = { linhas, despesas, r: resumo(linhas, despesas), periodo: PER[per] };
+    if (fx) return { linhas }; return ult = { linhas, despesas, r: resumo(linhas, despesas), periodo: PER[per] };
   }
   async function estoqueAtual() {
     const est = await k.lerEstoque(), L = [];
@@ -230,9 +230,10 @@ export function criaVendas(k) {
     <div class="card"><h3>Anotar venda feita fora do site</h3><p class="mute">WhatsApp, Instagram ou pessoalmente. Ao salvar, a peça sai do estoque e do número anunciado no site. As vendas pagas no site entram sozinhas: não anote de novo aqui.</p>
      <div class="row"><div style="flex:2 1 200px"><label for="vp">Peça</label><select id="vp"><option value="">Escolha…</option>${P.map(p => `<option value="${esc(p.id)}">${esc(p.n)}${p.ativo === false ? ' (oculta)' : ''}</option>`).join('')}</select></div><div style="flex:1 1 130px"><label for="vc">Cor</label><select id="vc"></select></div><div style="flex:1 1 120px"><label for="vt">Tamanho</label><select id="vt"></select></div><div style="flex:0 1 80px"><label for="vq">Qtd.</label><input id="vq" type="number" min="1" max="99" value="1"></div><div style="flex:0 1 120px"><label for="vv">Preço unit. (R$)</label><input id="vv" type="number" min="0" step="0.01"></div><button class="fix" id="vadd" style="align-self:end">+ Incluir peça</button></div>
      <div id="vit"></div>
-     <div class="row"><div style="flex:1 1 130px"><label for="vd">Data</label><input id="vd" type="date" value="${hoje()}" max="${hoje()}"></div><div style="flex:1 1 130px"><label for="vcan">Canal</label><select id="vcan"><option>WhatsApp</option><option>Instagram</option><option>Pessoalmente</option><option>Outro</option></select></div><div style="flex:1 1 130px"><label for="vm">Pagamento</label><select id="vm"><option>Pix</option><option>Dinheiro</option><option>Crédito</option><option>Débito</option></select></div><div style="flex:1 1 110px"><label for="vdesc">Desconto (R$)</label><input id="vdesc" type="number" min="0" step="0.01"></div><div style="flex:1 1 110px"><label for="vfr">Frete cobrado (R$)</label><input id="vfr" type="number" min="0" step="0.01"></div><div style="flex:1 1 110px"><label for="vtx">Taxa da maquininha (%)</label><input id="vtx" type="number" min="0" max="100" step="0.01" placeholder="ex.: 3,5"><span id="vtxr" class="mute" role="status"></span></div></div>
+     <div class="row"><div style="flex:1 1 130px"><label for="vd">Data</label><input id="vd" type="date" value="${hoje()}" max="${hoje()}"></div><div style="flex:1 1 130px"><label for="vcan">Canal</label><select id="vcan"><option>WhatsApp</option><option>Instagram</option><option>Pessoalmente</option><option>Outro</option></select></div><div style="flex:1 1 200px"><label for="vdiv">Veio de qual divulgação?</label><select id="vdiv"><option value="">Não sei / nenhuma</option></select></div><div style="flex:1 1 130px"><label for="vm">Pagamento</label><select id="vm"><option>Pix</option><option>Dinheiro</option><option>Crédito</option><option>Débito</option></select></div><div style="flex:1 1 110px"><label for="vdesc">Desconto (R$)</label><input id="vdesc" type="number" min="0" step="0.01"></div><div style="flex:1 1 110px"><label for="vfr">Frete cobrado (R$)</label><input id="vfr" type="number" min="0" step="0.01"></div><div style="flex:1 1 110px"><label for="vtx">Taxa da maquininha (%)</label><input id="vtx" type="number" min="0" max="100" step="0.01" placeholder="ex.: 3,5"><span id="vtxr" class="mute" role="status"></span></div></div>
      <div class="row" style="margin-top:10px"><label class="fix" style="margin:0;color:var(--ink)"><input type="checkbox" id="vent" checked> Já foi entregue</label><label class="fix" style="margin:0;color:var(--ink)"><input type="checkbox" id="venc"> É encomenda (não tira do estoque)</label><span></span><b class="fix" id="vtot"></b><button class="pri fix" id="vsal">Salvar venda</button></div><p id="vmsg" class="mute" role="status"></p></div>
     <div id="vlis">Carregando…</div>`;
+    if (k.divulgacoes) k.divulgacoes().then(o => { if ($('#vdiv')) $('#vdiv').innerHTML = o; }).catch(() => { });
     const est = await k.lerEstoque(); if (!$('#vp')) return;
     const prod = () => P.find(p => p.id === $('#vp').value), cores = p => p.cores && p.cores.length ? p.cores : [['Única', '', '', []]];
     const tams = () => { const p = prod(); if (!p) { $('#vt').innerHTML = ''; return; } const q = ((est[p.id] || {}).cores || {})[$('#vc').value]; $('#vt').innerHTML = SIZES.map(t => `<option value="${t}">${t}${q ? ` (${Number(q[t]) || 0})` : ''}</option>`).join(''); const c = q && SIZES.find(t => Number(q[t]) > 0); if (c) $('#vt').value = c; };
@@ -252,7 +253,7 @@ export function criaVendas(k) {
       b.disabled = true; msg.className = 'mute'; msg.textContent = 'Salvando…';
       try {
         await lerFin(); const enc = $('#venc').checked, ref = doc(collection(db, 'vendas'));
-        const v = { data: $('#vd').value, canal: $('#vcan').value, metodo: $('#vm').value, desconto: num($('#vdesc').value), freteCobrado: num($('#vfr').value), taxa: taxaRs(tot()), status: $('#vent').checked ? 'entregue' : 'a_entregar', encomenda: enc, itens: itens.map(i => ({ ...i, custo: FIN.custos[i.id] ?? null })), criadoEm: serverTimestamp(), por: k.usuario() };
+        const v = { data: $('#vd').value, canal: $('#vcan').value, divulgacao: $('#vdiv').value, metodo: $('#vm').value, desconto: num($('#vdesc').value), freteCobrado: num($('#vfr').value), taxa: taxaRs(tot()), status: $('#vent').checked ? 'entregue' : 'a_entregar', encomenda: enc, itens: itens.map(i => ({ ...i, custo: FIN.custos[i.id] ?? null })), criadoEm: serverTimestamp(), por: k.usuario() };
         let sem = 0;
         if (enc) await setDoc(ref, { ...v, baixas: [] }); else await comEstoque(itens, -1, (t, m) => { sem = itens.length - m.baixas.length; t.set(ref, { ...v, baixas: m.baixas }); });
         itens = []; await vendas(); $('#vmsg').className = 'ok'; $('#vmsg').textContent = 'Venda salva ✓' + (enc ? '' : sem ? ` ${sem} peça(s) sem quantidade cadastrada: confira a aba Estoque.` : ' Estoque e site atualizados.');
@@ -328,5 +329,5 @@ export function criaVendas(k) {
     $('#dok').onclick = async () => { const v = num($('#dv').value); if (!v || !$('#dd').value) { $('#dm').textContent = 'Informe a data e o valor.'; return; } $('#dok').disabled = true; try { await addDoc(collection(db, 'despesas'), { data: $('#dd').value, categoria: $('#dc').value, descricao: $('#dn').value.trim().slice(0, 120), valor: v, criadoEm: serverTimestamp(), por: k.usuario() }); financeiro(); } catch (e) { $('#dm').textContent = erroTxt(e); $('#dok').disabled = false; } };
     if ($('#dl')) $('#dl').onclick = async e => { const b = e.target.closest('[data-dx]'); if (!b || !confirma(b, 'Confirmar')) return; await deleteDoc(doc(db, 'despesas', b.dataset.dx)); financeiro(); };
   }
-  return { vendas, financeiro, entrega, excluiPedido, erroTxt, sincroniza, privado, gravaPrivado, conta };
+  return { vendas, financeiro, entrega, excluiPedido, erroTxt, sincroniza, privado, gravaPrivado, conta, linhasEntre: async fx => (await dados(fx)).linhas };
 }

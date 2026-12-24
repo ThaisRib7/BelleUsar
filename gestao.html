@@ -95,7 +95,7 @@ a.btn{border:1px solid var(--rose);border-radius:999px;padding:3px 10px;font-siz
   <p id="loginMsg" class="erro"></p>
 </div>
 <div id="app" hidden>
-  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 21/12 · 5</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
+  <header><h1>Gestão Belle Usar</h1><span class="mute" style="font-size:12px" title="Se não aparecer esta data, atualize a página">versão 24/12 · 1</span><span class="quem" id="quem"></span><a href="index.html?fresco" target="_blank" rel="noopener">Ver site</a><button class="peq" id="sair">Sair</button></header>
   <nav class="abas" role="tablist"></nav>
   <main id="main"></main>
 </div>
@@ -108,7 +108,8 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, onSnapshot, collection, getDocs, query, orderBy, limit, where, deleteDoc, documentId, serverTimestamp, runTransaction, Timestamp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { getStorage, ref as sref, uploadString, getDownloadURL } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js';
 
-import { criaVendas, baixadoDoPedido } from './js/gestao-vendas.js?v=202612231930';
+import { criaVendas, baixadoDoPedido } from './js/gestao-vendas.js?v=202612240930';
+import { criaDivulgacoes } from './js/gestao-divulgacoes.js?v=202612240930';
 
 const $ = s => document.querySelector(s);
 const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -171,13 +172,13 @@ $('#descartar').onclick = () => { if (!salvo) return; D = JSON.parse(salvo); mar
 addEventListener('beforeunload', e => { if (sujo()) { e.preventDefault(); e.returnValue = ''; } });
 
 // ---------- abas ----------
-const ABAS = [['indicadores', 'Indicadores'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['liquida', 'Liquida'], ['pedidos', 'Pedidos'], ['vendas', 'Vendas'], ['financeiro', 'Financeiro'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
+const ABAS = [['indicadores', 'Indicadores'], ['divulgacoes', 'Divulgações'], ['pecas', 'Peças'], ['estoque', 'Estoque'], ['promocoes', 'Promoções'], ['liquida', 'Liquida'], ['pedidos', 'Pedidos'], ['vendas', 'Vendas'], ['financeiro', 'Financeiro'], ['avaliacoes', 'Avaliações'], ['carrossel', 'Carrossel'], ['textos', 'Textos'], ['frete', 'Frete'], ['clientes', 'Clientes'], ['config', 'Configurações']];
 function desenhaAbas() {
   $('nav.abas').innerHTML = ABAS.map(([k, t]) => `<button role="tab" data-aba="${k}" aria-selected="${k === aba}">${t}</button>`).join('');
   $('nav.abas').onclick = e => { const b = e.target.closest('[data-aba]'); if (b) { aba = b.dataset.aba; desenhaAbas(); mostra(); } };
   if (typeof contaPed === 'function' && PED.length) contaPed();
 }
-function mostra() { ({ vendas: () => VD.vendas(), financeiro: () => VD.financeiro(), indicadores, pecas, estoque, pedidos, promocoes, liquida, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
+function mostra() { ({ vendas: () => VD.vendas(), financeiro: () => VD.financeiro(), divulgacoes: () => DV.tela(), indicadores, pecas, estoque, pedidos, promocoes, liquida, avaliacoes, carrossel, textos, frete, clientes, config })[aba](); }
 
 // ---------- fotos (Firebase Storage, pasta fotos/) ----------
 async function enviaFoto(file, max = 2000) {
@@ -601,9 +602,10 @@ async function estoque() {
 }
 
 // ---------- vendas e financeiro (js/gestao-vendas.js) ----------
-const VD = criaVendas({ db, fs: { doc, collection, getDoc, getDocs, query, where, runTransaction, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp }, $, esc, brl, emPromo: p => emPromo(p), lerEstoque, D: () => D, usuario: () => usuario.email,
+const VD = criaVendas({ db, fs: { doc, collection, getDoc, getDocs, query, where, runTransaction, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp, Timestamp }, $, esc, brl, emPromo: p => emPromo(p), lerEstoque, D: () => D, usuario: () => usuario.email, divulgacoes: () => DV.le().then(() => DV.opcoes('')),
   // o banco já foi atualizado: aplica o mesmo na tela e na cópia "publicada", sem marcar como alteração pendente
   atualizaLocal: f => { f(D); if (salvo) { const S = JSON.parse(salvo); f(S); salvo = JSON.stringify(S); } marca(); } });
+const DV = criaDivulgacoes({ db, fs: { doc, collection, getDocs, setDoc, updateDoc, deleteDoc, query, where, documentId, serverTimestamp }, $, esc, brl, D: () => D, usuario: () => usuario.email, vendas: fx => VD.linhasEntre(fx) });
 
 // ---------- pedidos do site (Mercado Pago): quadro ao vivo ----------
 const ST = { aguardando_pagamento: 'Aguardando pagamento', em_analise: 'Pagamento em análise', pago: 'Pago', conferir_valor: 'Pago com valor diferente: conferir no Mercado Pago', enviado: 'Em rota', entregue: 'Entregue', recusado: 'Recusado', cancelado: 'Cancelado', expirado: 'Expirado (não pago em 3 dias)', devolvido: 'Devolvido', contestado: 'Contestado: ver no Mercado Pago' };

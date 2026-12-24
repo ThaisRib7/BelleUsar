@@ -12,6 +12,8 @@ Vitrine pública da Belle Usar (belleusar.com.br): pijamas, babydolls, camisolas
 - **Cadastro de clientes:** a página "Cadastre-se" grava a cliente no Firebase (aba **Clientes** da Gestão, com download em planilha) e continua abrindo o WhatsApp.
 - **Segurança de reserva:** se o Firebase não responder, o site mostra a última versão salva no navegador ou os arquivos `js/produtos.js`, `js/campanhas.js` e `js/frete.js`.
 
+- **Divulgações:** a aba **Divulgações** da Gestão guarda cada post, mensagem ou anúncio (coleção `divulgacoes`, só administração), mede as visitas pelo código do link (`?origem=`), liga vendas (campo `divulgacao` em `vendas` e `pedidos`) e mostra o retorno por estratégia, canal, lugar e semana. Não guarda dados de cliente.
+
 ## Arquivos
 
 - `gestao.html`: painel com login Google (Peças, Carrossel, Textos, Frete, Clientes, Indicadores, Configurações).
