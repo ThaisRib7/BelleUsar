@@ -81,3 +81,9 @@ A coexistência só pode ser ativada por parceira oficial da Meta. `functions/yc
 O Financeiro também guarda custos fixos e calcula preço mínimo, sugerido, margem e markup por peça (`precifica`).
 
 Abas **Vendas** e **Financeiro** da Gestão (`js/gestao-vendas.js`). Venda paga no site baixa o estoque no pagamento; venda feita fora do site é anotada na aba Vendas e baixa o estoque ao salvar. Nos dois casos o número anunciado acompanha, e "Entregue" nunca desconta duas vezes (`estoqueBaixado`). Coleções `vendas`, `despesas` e `financeiro/config` (custos, fornecedores e taxas): só as sócias leem. Custos nunca vão para `publicado/site`.
+
+## Google
+
+- `tools/meta.py`: descrição, imagem de prévia (`previa.jpg`) e ícone das páginas. Rode de novo se mudar os textos do arquivo.
+- `js/google.js`: dados de cada peça (nome, preço, estoque, foto) para a busca do Google.
+- `tools/google.py` + `.github/workflows/google.yml`: todo dia, às 6h17, geram `sitemap.xml` e `google-produtos.xml` (lista para o Merchant Center, só pijamas e babydolls a pronta entrega) a partir do catálogo público. Não usam custo, fornecedor nem dado de cliente.
