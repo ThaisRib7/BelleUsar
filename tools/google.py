@@ -8,7 +8,8 @@ PAGINAS = ['', 'catalogo.html', 'tamanhos.html', 'pagamento.html', 'quem-somos.h
 SIZES = ['P', 'M', 'G', 'GG', 'G1', 'G2', 'G3']
 # o Google restringe lingerie com apelo sensual: a lista começa só com pijamas e babydolls
 CATEGORIAS = {'Pijamas', 'Babydolls'}
-FORA = ('ondinha', 'mickey', 'stitch', 'minnie', 'disney')  # estampas de personagens ficam de fora
+FORA = ('ondinha', 'mickey', 'stitch', 'minnie', 'disney', 'netflix')  # estampas de personagens e marcas ficam de fora
+FORA_ID = {'pijama-americano-especial-liquida', 'pijama-sofi'}  # têm fotos com personagens ou logotipos
 
 def slug(s):
     s = unicodedata.normalize('NFD', str(s or '').lower()); s = ''.join(c for c in s if not unicodedata.combining(c))
@@ -43,7 +44,7 @@ def main():
     open('sitemap.xml', 'w', encoding='utf-8').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'<url><loc>{e(u)}</loc></url>\n' for u in locs) + '</urlset>\n')
     itens = []
     for x in L:
-        if x['c'] not in CATEGORIAS or x['preco'] <= 0 or any(f in slug(x['n'] + ' ' + x['d'] + ' ' + ' '.join(c[0] for c in x['cores'])) for f in FORA): continue
+        if x['c'] not in CATEGORIAS or x['id'] in FORA_ID or x['preco'] <= 0 or any(f in slug(x['n'] + ' ' + x['d'] + ' ' + ' '.join(c[0] for c in x['cores'])) for f in FORA): continue
         for cor, foto, tams in x['cores']:
             if not foto: continue
             for t in tams:  # só o que está a pronta entrega
